@@ -1,5 +1,7 @@
 # Collection integration
 
+[PR #126](https://github.com/pinedra-collection/collection/pull/126)
+tracks the initial port on `asturur/collection:codex/openxw`.
 The [Collection change](pinedra-collection.patch) applies to
 [main at c73ce71](https://github.com/pinedra-collection/collection/tree/c73ce7171017fbd94baa2b89758c73654ac951a2).
 The recipe builds only the title. Config supplies the catalogue entry and
@@ -32,5 +34,7 @@ identical ARM game and host binaries with runtime 0.5.83. The local Collection
 build used pre-fetched Git repositories and the verified runtime archive.
 Config cross-linked and the 21 Linux host checks passed. ARM emulation
 verified the frame, keyboard, audio callback and file checks with synthetic
-inputs. The draft still needs a retail install, pilot creation and persistence,
+inputs. Running the packaged launcher with Collection's settings script in
+the ARM container also created the user directory and passed the self-test.
+The draft still needs a retail install, pilot creation and persistence,
 mission flight, audio, physical input and exit/relaunch tests on MiSTer.

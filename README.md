@@ -9,7 +9,8 @@ at 640 × 480. Bring your own game files.
 The ARM title builds and passes synthetic input, framebuffer, audio and
 installation tests. **Gameplay on MiSTer is unverified.** The 1998 edition
 and desktop remaster are outside this first build.
-See [installation and controls](port/README.md) and [Collection integration](release/README.md).
+See [installation and controls](port/README.md), [Collection PR #126](https://github.com/pinedra-collection/collection/pull/126)
+and [reproduction notes](release/README.md).
 
 ## Build
 
