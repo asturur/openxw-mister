@@ -1,0 +1,2 @@
+upstream/engine/** -text -whitespace linguist-vendored
+release/*.patch -text -whitespace
