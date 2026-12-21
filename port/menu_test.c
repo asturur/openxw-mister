@@ -1,6 +1,7 @@
 // Capture-only integration tests. Use the same snapshots as the SDL adapter.
 #include "menu.h"
 #include "gl98.h"
+#include "effects.h"
 #include "xw_runtime/runtime/flight_sim.h"
 #include "xw_runtime/input/input_bridge.h"
 #include "xw_runtime/input/controller_mapping.h"
@@ -22,6 +23,11 @@ static void check(int ok,const char *reason)
 }
 void test_menu_input(AeronInputSnapshot *in)
 {
+    static int initialized;
+    if(!initialized && getenv("XW_FX_TEST")) {
+        initialized=1;
+        fx_mask=atoi(getenv("XW_FX_TEST"));
+    }
     const char *test=getenv("XW_MENU_TEST");
     if(!test) return;
     AeronControllerSnapshot *p=in->controllers;
@@ -46,6 +52,37 @@ void test_menu_input(AeronInputSnapshot *in)
     }
     if(!menu_open() && !XwFlightSim_IsPlayerControl()) return;
     if(++tick>440) check(0,"timeout");
+    if(!strcmp(test,"effects") || !strcmp(test,"effectsmenu")) {
+        if(tick==5 || tick==34) key(in,AERON_KEY_ESCAPE);
+        if(tick==7) key(in,AERON_KEY_TAB);
+        if(tick>=9 && tick<=31 && tick%2) {
+            key(in,tick%4==1?AERON_KEY_DOWN:AERON_KEY_RIGHT);
+        }
+        if(tick==33 && !strcmp(test,"effectsmenu")) done=1;
+        if(tick==37) {
+            check(!menu_open() && fx_mask==63,"effects not enabled");
+            fx_mask=0;
+            menu_load_effects();
+            check(fx_mask==63,"effects not saved");
+            key(in,AERON_KEY_TAB);
+        }
+        if(tick==43) {
+            for(int i=0;i<FX_COUNT;i++) check(!fx_enabled(i),"Classic leaked a Modern effect");
+            key(in,AERON_KEY_TAB);
+        }
+        if(tick==49) {
+            for(int i=0;i<FX_COUNT;i++) check(fx_enabled(i),"Modern effect lost after Tab");
+            // Optional isolated effect capture from the same chase camera.
+            if(getenv("XW_CHASE_FX")) fx_mask=atoi(getenv("XW_CHASE_FX"));
+            key(in,AERON_KEY_F1+2);
+        }
+        if(tick>=52 && tick<=82) {
+            p->gamepad_buttons=1u<<AERON_GAMEPAD_BUTTON_SOUTH;
+            if(tick==52) p->gamepad_pressed_buttons=p->gamepad_buttons;
+        }
+        if(tick==80) done=1;
+        return;
+    }
     if(!strcmp(test,"axes")) {
         // Move the virtual menu mouse down, invert pitch on Pad, repeat.
         static int original;

@@ -1,6 +1,7 @@
 // Fixed-function implementation of the Aeron calls used by classic DirectDraw and DX5.
 // The engine still owns the execute-buffer interpreter, texture decoding and draw order.
 #include "gl98.h"
+#include "effects.h"
 #include "hud.h"
 #include <aeron/aeron.h>
 #include <pinedra_gl.h>
@@ -74,6 +75,7 @@ static AeronTexture *direct;
 static void finish_frame(void)
 {
     if (!direct) return;
+    fx_draw_glows(0);
     glEndList();
     direct->retained = 1;
     direct = NULL;
@@ -254,13 +256,15 @@ static void upload_patch(const AeronPixelLayerDesc *l, GLuint texture, HudRect r
     part.coverage_pitch = l->coverage_pitch ? l->coverage_pitch : 640;
     part.coverage = l->coverage + r.y*part.coverage_pitch + r.x;
     cockpit_pixels(&part);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
 #ifdef XW_CAPTURE
+    // Validate the unfiltered instruments before altering the upload.
     for (int j = 0; j < h; ++j)
         memcpy(expected + (r.y+j)*640 + r.x, pixels + j*w, w*4);
 #endif
+    if(fx_enabled(FX_SMOOTH) && w==640 && h==480) fx_smooth(pixels,w,h);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
     ++gl98_updates;
     gl98_pixels += w*h;
 }
@@ -269,7 +273,9 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
 {
     uint64_t stamp = Aeron_NowUs();
     ++gl98_cockpits;
-    int reset = !cockpit || last_format != l->frame.format;
+    static int smoothed;
+    int reset = !cockpit || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
+    smoothed=fx_enabled(FX_SMOOTH);
     for (unsigned i = 0; !reset && i < hud_count; ++i) {
         HudRect r = hud_rects[i];
         r.x &= ~7;
@@ -319,8 +325,8 @@ static int layer(const AeronPixelLayerDesc *l)
         f->pitch == w && !l->coverage && !l->color_key_enabled && l->blend_mode == AERON_LAYER_BLEND_OPAQUE) {
         static const void *previous;
         static uint64_t generation;
-        unsigned faces=dos_hd_draw(f,pixels);
-        if (faces) {
+        unsigned faces;
+        if (dos_hd_draw(f,pixels,&faces)) {
             if (!dos_overlay) glGenTextures(1,&dos_overlay);
             glBindTexture(GL_TEXTURE_2D,dos_overlay);
             params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
@@ -708,6 +714,9 @@ AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
         glClearDepthf(d->clear_depth_value);
         glClear(GL_DEPTH_BUFFER_BIT);
     }
+    // Departure and return skip FlightStarfield_Render. Consume any
+    // pending tunnel here before the first depth-tested world batch.
+    if(color->wide && d->depth_target && fx_enabled(FX_HYPER)) fx_sky();
     glEnableClientState(GL_VERTEX_ARRAY);
     glEnableClientState(GL_COLOR_ARRAY);
     glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -824,6 +833,27 @@ void Aeron_DrawIndexed(AeronRenderPass *p, uint32_t count, uint32_t first, int32
 {
     p->color->cleared = 0;
     const Vertex *v = (const Vertex *)p->vertices + base;
+    if(p->color->wide && (fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR))) {
+        // Vertices shared by adjacent triangles need separate face normals.
+        // Leave the DX5 stream untouched for repeat submissions.
+        static Vertex lit[384];
+        for(unsigned start=0; start<count; ) {
+            unsigned n=count-start;
+            if(n>384) n=384;
+            for(unsigned i=0;i<n;i++) lit[i]=v[p->indices[first+start+i]];
+            for(unsigned i=0;i+2<n;i+=3) {
+                Vertex *a=lit+i;
+                fx_shade(a[0].xyzw,a[1].xyzw,a[2].xyzw,a[0].rgba,a[1].rgba,a[2].rgba,0);
+            }
+            glVertexPointer(4,GL_FLOAT,sizeof *lit,lit->xyzw);
+            glColorPointer(4,GL_UNSIGNED_BYTE,sizeof *lit,lit->rgba);
+            glTexCoordPointer(2,GL_FLOAT,sizeof *lit,lit->uv);
+            glDrawArrays(GL_TRIANGLES,0,n);
+            start+=n;
+        }
+        triangles+=count/3;
+        return;
+    }
     glVertexPointer(4, GL_FLOAT, sizeof *v, v->xyzw);
     glColorPointer(4, GL_UNSIGNED_BYTE, sizeof *v, v->rgba);
     glTexCoordPointer(2, GL_FLOAT, sizeof *v, v->uv);

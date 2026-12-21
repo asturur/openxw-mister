@@ -227,7 +227,7 @@ index a41efdca93ff4690665d2541cbcd47c457983179..0249f3eb92ba72db7050f06be8d800f6
      for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 diff --git a/ports/openxw/CMakeLists.txt b/ports/openxw/CMakeLists.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..eaa3a83b90a6b5878e087b6df1b2dd59a7eab5f6
+index 0000000000000000000000000000000000000000..6ea85f1109af80c355d6e936e4a8f6295ae8fa4f
 --- /dev/null
 +++ b/ports/openxw/CMakeLists.txt
 @@ -0,0 +1,111 @@
@@ -312,15 +312,15 @@ index 0000000000000000000000000000000000000000..eaa3a83b90a6b5878e087b6df1b2dd59
 +    if(NOT (XW_DIAGNOSTIC AND XW_REFERENCE_AUDIO))
 +        include(audio48.cmake)
 +    endif()
-+    target_sources(openxw PRIVATE gl98.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
-+    foreach(hook replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
++    target_sources(openxw PRIVATE gl98.c effects.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
++    foreach(hook XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
 +            XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
 +            rtsrgb_restoreboxRGB rtsrgb_drawblipsRGB rtsrgb_removeblipsRGB rtsvga2_drawdotVGA)
 +        target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")
 +    endforeach()
 +    target_compile_definitions(xw_io PRIVATE XW_GL98)
 +    set_source_files_properties(host.c PROPERTIES COMPILE_DEFINITIONS XW_GL98)
-+    set_source_files_properties(gl98.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
++    set_source_files_properties(gl98.c effects.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
 +    if(XW_DIAGNOSTIC AND NOT XW_DRIVER)
 +        target_sources(openxw PRIVATE audio_profile.c)
 +        set_property(SOURCE host.c audio.c APPEND PROPERTY COMPILE_DEFINITIONS XW_AUDIO_PROFILE)
@@ -344,10 +344,10 @@ index 0000000000000000000000000000000000000000..eaa3a83b90a6b5878e087b6df1b2dd59
 +endif()
 diff --git a/ports/openxw/README.md b/ports/openxw/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..39f0a4e420e6c607e747d9ade37d01a6497fa19e
+index 0000000000000000000000000000000000000000..986e9653eb2df43ad3f3e8b04f3f6a9612fd5d36
 --- /dev/null
 +++ b/ports/openxw/README.md
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,61 @@
 +# Star Wars X-Wing on MiSTer
 +
 +One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
@@ -382,6 +382,11 @@ index 0000000000000000000000000000000000000000..39f0a4e420e6c607e747d9ade37d01a6
 +  mission retains its edition until the next mission selection.
 +* **Game → Flight renderer** saves Classic or Modern for all editions.
 +  **Video** also offers this setting. Tab toggles temporarily during flight.
++* **Video → Flight renderer → Modern** unlocks six independent switches
++  for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
++  star halos and the hyperspace tunnel. They start off and save across
++  all three editions. Classic bypasses them and keeps your choices.
++  In 1998, estimated nozzle positions can leave some exhaust halos offset.
 +* **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.
 +  **Modern** draws 3D geometry at 960 × 720 using Pinedra fixed-function GL.
 +  Both use the edition's cockpit artwork and a fixed 960 × 720 display.
@@ -779,7 +784,7 @@ index 0000000000000000000000000000000000000000..fd0878d7cf23cc13e6369d2bf6ab4b60
 +}
 diff --git a/ports/openxw/capture.cmake b/ports/openxw/capture.cmake
 new file mode 100644
-index 0000000000000000000000000000000000000000..cbc10c7a84d650321210ce50fd160c55d1992a47
+index 0000000000000000000000000000000000000000..7083e19395009954b774481c02c49d58da3df7a4
 --- /dev/null
 +++ b/ports/openxw/capture.cmake
 @@ -0,0 +1,16 @@
@@ -797,7 +802,7 @@ index 0000000000000000000000000000000000000000..cbc10c7a84d650321210ce50fd160c55
 +target_compile_options(pnd_capture PRIVATE -ffp-contract=off -fno-fast-math -fwrapv -fno-strict-aliasing)
 +target_link_libraries(openxw PRIVATE pnd_capture)
 +target_compile_definitions(xw_io PRIVATE XW_CAPTURE)
-+set_source_files_properties(gl98.c host.c capture.c PROPERTIES COMPILE_DEFINITIONS "XW_GL98;XW_CAPTURE")
++set_source_files_properties(gl98.c effects.c host.c capture.c PROPERTIES COMPILE_DEFINITIONS "XW_GL98;XW_CAPTURE")
 +target_sources(openxw PRIVATE capture.c menu_test.c)
 diff --git a/ports/openxw/cockpit.c b/ports/openxw/cockpit.c
 new file mode 100644
@@ -926,14 +931,15 @@ index 0000000000000000000000000000000000000000..f3fa4fcec3cbeed4377a2d9b05109fdb
 +fi
 diff --git a/ports/openxw/dos_hd.c b/ports/openxw/dos_hd.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..18f73cd2be443ae3969801c13c5c59940777bc9f
+index 0000000000000000000000000000000000000000..40379224e6ef66ae2098ddfd1265582e80b20c17
 --- /dev/null
 +++ b/ports/openxw/dos_hd.c
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,196 @@
 +// Fixed-function DOS flight. Keep the engine's object poses, lighting,
 +// visibility, palette, cockpit masks and sprite pass. Reproject mesh vertices
 +// from eye space before integer VGA rounding and draw them at output resolution.
 +#include "gl98.h"
++#include "effects.h"
 +#include "xw_remaster/dos_mesh_internal.h"
 +#include "xw_remaster/render_math.h"
 +#include "xw/render/flight_view.h"
@@ -1014,6 +1020,14 @@ index 0000000000000000000000000000000000000000..18f73cd2be443ae3969801c13c5c5994
 +    uint32_t tri[3*(128-2)];
 +    XwDosMeshBuild build={.indices=tri,.index_capacity=sizeof tri/sizeof tri[0]};
 +    if (!XwDosMesh_Triangulate(uv,n,0,&build) || !build.index_count) return;
++    if(fx_enabled(FX_EXHAUST) && colors[0]>=244 && colors[0]<=246) {
++        float x=0,y=0,z=0;
++        for(unsigned i=0;i<n;i++) {
++            x+=uv[i][0]; y+=uv[i][1]; z+=poly[i].position[2];
++        }
++        x/=n; y/=n;
++        fx_exhaust(x,y,z/n,hypotf(uv[0][0]-x,uv[0][1]-y)*2.5f,colors[0]);
++    }
 +    faces[slot][id]=(Face){material,smooth};
 +    for (unsigned j=0; j<build.index_count; ++j) {
 +        points[used] = poly[tri[j]];
@@ -1040,30 +1054,67 @@ index 0000000000000000000000000000000000000000..18f73cd2be443ae3969801c13c5c5994
 +void __wrap_Dos94_XTRANS2_drawxtrans(void)
 +{
 +    __real_Dos94_XTRANS2_drawxtrans();
-+    if (!collecting || !used) return;
++    if (!collecting || (!used && !fx_enabled(FX_STARS) && !fx_enabled(FX_HYPER) &&
++                         !fx_enabled(FX_SMOOTH))) return;
 +    background=owner->raster.backgroundColor;
 +    // Preserve the swept color under later star, laser, bracket and HUD writes.
 +    memcpy(original,owner->screen,sizeof original);
 +    ready=1;
 +}
 +
-+unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay)
++int dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay, unsigned *triangles)
 +{
 +    if (!gl98_modern || !ready || !Dos94_display || owner!=Dos94_display ||
 +        frame->pixels!=owner->published) return 0;
 +    const uint8_t *src=frame->pixels;
 +    const AeronPaletteEntry *palette=frame->palette;
++    // Build the static filter once per cockpit. Apply it in the existing
++    // palette expansion, leaving live instruments and the sky untouched.
++    static uint32_t base[64000],filtered[64000],revision;
++    static const Dos94Display *view;
++    int smooth=fx_enabled(FX_SMOOTH);
++    if(!smooth) view=NULL;
++    if(smooth && (view!=owner || revision!=owner->viewportGeneration)) {
++        view=owner;
++        revision=owner->viewportGeneration;
++        for(unsigned i=0;i<64000;i++) {
++            if(covered[i]) base[i]=0;
++            else memcpy(base+i,palette+src[i],4);
++        }
++        memcpy(filtered,base,sizeof base);
++        fx_smooth(filtered,320,200);
++    }
 +    for (unsigned i=0; i<64000; ++i) {
 +        uint8_t c=src[i];
 +        if ((covered[i]==1 && c==background) || (covered[i]==2 && c==original[i])) overlay[i]=0;
-+        else memcpy(overlay+i,palette+c,4);
++        else {
++            memcpy(overlay+i,palette+c,4);
++            if(smooth && !covered[i] && overlay[i]==base[i]) overlay[i]=filtered[i];
++        }
++    }
++    if(fx_enabled(FX_STARS)) {
++        const Dos94Sky *sky=&owner->sky;
++        for(unsigned i=0;i<sky->previousCount;i++) {
++            unsigned at=sky->previous[i];
++            if(at>=64000 || !covered[at] || src[at]<248) continue;
++            fx_star((at%320+.5f)*3,(at/320+.5f)*3.6f,palette[src[at]].g);
++        }
 +    }
 +    for (unsigned i=0; i<used; ++i) points[i].color=palette[indices[i]];
++    if(fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR)) {
++        for(unsigned i=0;i<used;i+=3) {
++            Point *a=points+i;
++            fx_shade(a[0].position,a[1].position,a[2].position,
++                (uint8_t *)&a[0].color,(uint8_t *)&a[1].color,(uint8_t *)&a[2].color,1);
++        }
++    }
 +    AeronPaletteEntry bg=palette[background];
 +    glClearColor(bg.r/255.f,bg.g/255.f,bg.b/255.f,1.f);
 +    glDepthMask(GL_TRUE);
 +    glClearDepthf(1);
 +    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
++    fx_sky();
++    glDepthMask(GL_TRUE);
 +    glDisable(GL_TEXTURE_2D);
 +    glDisable(GL_ALPHA_TEST);
 +    glDisable(GL_BLEND);
@@ -1074,9 +1125,11 @@ index 0000000000000000000000000000000000000000..18f73cd2be443ae3969801c13c5c5994
 +    glEnableClientState(GL_COLOR_ARRAY);
 +    glVertexPointer(4, GL_FLOAT, sizeof(Point), points->position);
 +    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Point), &points->color);
-+    glDrawArrays(GL_TRIANGLES, 0, used);
++    if(used) glDrawArrays(GL_TRIANGLES, 0, used);
++    fx_draw_glows(1);
 +    glEnable(GL_TEXTURE_2D);
-+    return used/3;
++    *triangles=used/3;
++    return 1;
 +}
 diff --git a/ports/openxw/dos_hd.cmake b/ports/openxw/dos_hd.cmake
 new file mode 100644
@@ -1111,10 +1164,10 @@ index 0000000000000000000000000000000000000000..4085786ca1a582ceb6282d3b520c94a2
 +    "${xw}/src/xw_remaster/dos_triangulate.c")
 diff --git a/ports/openxw/editions.c b/ports/openxw/editions.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..c14d5a082b5e8b007a8cf175c6c3837884dd60aa
+index 0000000000000000000000000000000000000000..c3465c64663df62a02a3c090593eec09c7e59649
 --- /dev/null
 +++ b/ports/openxw/editions.c
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,96 @@
 +#include <unistd.h>
 +#include "menu.h"
 +#include "gl98.h"
@@ -1200,6 +1253,7 @@ index 0000000000000000000000000000000000000000..c14d5a082b5e8b007a8cf175c6c38378
 +        !menu_apply(&settings, 0, -1, error, sizeof error)) goto done;
 +    fprintf(stderr, "OpenXW: requested flight %s, frontend %s\n",
 +            settings.flight_version, settings.frontend_version);
++    menu_load_effects();
 +    gl98_set_modern(AeronConfigFile_GetBool(XwConfig_UserDocument(), XW_MODERN_KEY, 1));
 +    status = check ? 0 : play(skip);
 +done:
@@ -1210,15 +1264,358 @@ index 0000000000000000000000000000000000000000..c14d5a082b5e8b007a8cf175c6c38378
 +    XwInstallation_CloseSet(&games);
 +    return status;
 +}
+diff --git a/ports/openxw/effects.c b/ports/openxw/effects.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..6980f3c1c57a1d86a0081d002c01406edbcfd336
+--- /dev/null
++++ b/ports/openxw/effects.c
+@@ -0,0 +1,318 @@
++#include "effects.h"
++#include "gl98.h"
++#include "xw/flight/object/anim.h"
++#include "xw/flight/object/object.h"
++#include "xw/render/std3d.h"
++#include "xw_runtime/snapshot/render_capture.h"
++#include "xw_runtime/runtime/flight_types.h"
++#include "xw/assets/model_mesh.h"
++#include "xw_remaster/render_math.h"
++#include <pinedra_gl.h>
++#include <math.h>
++#include <string.h>
++#include <stdlib.h>
++#ifdef XW_CAPTURE
++#include <stdio.h>
++#endif
++
++unsigned fx_mask;
++int fx_enabled(int effect) { return gl98_modern && (fx_mask & (1u<<effect)); }
++
++// Filter only opaque, low-contrast alternating diagonals. Four equal-weight
++// samples preserve brightness. The same operation works in BGRA and RGBA.
++void fx_smooth(uint32_t *p,int w,int h)
++{
++    uint32_t row[2][640];
++    if(w>640 || w<2 || h<2) return;
++    memcpy(row[0],p,w*4);
++    for(int y=1;y<h;y++) {
++        uint32_t *a=row[(y-1)&1], *b=row[y&1];
++        memcpy(b,p+y*w,w*4);
++        for(int x=1;x<w;x++) {
++            uint32_t u=a[x-1],v=a[x];
++            if(u==v || u!=b[x] || v!=b[x-1] || ((u&v)>>24)!=255) continue;
++            if(abs((int)(u&255)-(int)(v&255))>70 ||
++               abs((int)((u>>8)&255)-(int)((v>>8)&255))>70 ||
++               abs((int)((u>>16)&255)-(int)((v>>16)&255))>70) continue;
++            uint32_t mid=(u&v)+(((u^v)&0xfefefefeu)>>1);
++            uint32_t *q=p+y*w+x;
++            q[0]=q[-1]=q[-w]=q[-w-1]=mid;
++        }
++    }
++}
++
++typedef struct { float x,y,z; } V;
++static V sub(V a,V b) { return (V){a.x-b.x,a.y-b.y,a.z-b.z}; }
++static V mul(V a,float k) { return (V){k*a.x,k*a.y,k*a.z}; }
++static float dot(V a,V b) { return a.x*b.x+a.y*b.y+a.z*b.z; }
++static V unit(V v) { return mul(v,1.f/sqrtf(fmaxf(dot(v,v),1.e-12f))); }
++static V rotate(const float *m,V p)
++{
++    return (V){dot((V){m[0],m[1],m[2]},p),dot((V){m[3],m[4],m[5]},p),dot((V){m[6],m[7],m[8]},p)};
++}
++static uint8_t byte(float v) { return (uint8_t)fminf(255,fmaxf(0,v)); }
++
++typedef struct { V pos, color; float inv_range2; } Light;
++typedef struct { float xyzw[4]; uint8_t color[4]; } Pixel;
++enum { LIGHTS=16, ENGINES=128, STARS=768, SEGMENTS=32, RINGS=7 };
++static Light lights[LIGHTS];
++static unsigned nlights;
++static V sun;
++static int valid,hyper,dos_view;
++static float cx,cy,fx,fy,phase;
++static Pixel stars[STARS*12], engines[ENGINES*24];
++static unsigned ns,ne;
++static const float circle[8][2]={{1,0},{.7071f,.7071f},{0,1},{-.7071f,.7071f},
++    {-1,0},{-.7071f,-.7071f},{0,-1},{.7071f,-.7071f}};
++
++static void halo(Pixel *dst,int n,float x,float y,float z,float r,V color)
++{
++    Pixel centre={{x,y,z,1},{byte(color.x),byte(color.y),byte(color.z),255}};
++    for(int i=0;i<n;i++) {
++        *dst++=centre;
++        for(int j=0;j<2;j++) {
++            const float *d=circle[((i+j)*8/n)&7];
++            *dst++=(Pixel){{x+r*d[0],y+r*d[1],z,1},{0,0,0,255}};
++        }
++    }
++}
++void fx_star(float x,float y,unsigned brightness)
++{
++    if(!fx_enabled(FX_STARS) || ns>=STARS || brightness<32) return;
++    float b=brightness*.55f;
++    halo(stars+ns++*12,4,x,y,0,1.35f+brightness*.008f,(V){.72f*b,.85f*b,b});
++}
++
++// DOS engines use three palette-cycled materials. A visible exhaust face
++// supplies the actual centre, scale and depth even on an articulated wing.
++void fx_exhaust(float x,float y,float z,float radius,int material)
++{
++    if(!fx_enabled(FX_EXHAUST) || ne>=ENGINES || material<244 || material>246) return;
++    const V colors[]={{52,210,82},{255,86,54},{80,165,255}};
++    halo(engines+ne++*24,8,x,y,z-.0001f,fminf(45,fmaxf(3,radius)),colors[material-244]);
++}
++
++// The DX5 mesh stream omits emissive sockets. Approximate nozzle locations
++// in the model's side/aft/up frame using fractions of its loaded extent.
++static void drive(const XwRenderSnapshot *s,const XwSnapObject *o,V pos)
++{
++    if(o->craft_index>=s->craft_count || o->type>=MODEL_TYPE_RECORD_COUNT || pos.z<=0 ||
++       (!s->camera.external && XwRenderMath_SameObject(o->id,s->camera.focus))) return;
++    const XwSnapCraft *craft=s->crafts+o->craft_index;
++    if(!craft->engine_count || craft->engine_count>4) return;
++    float size=g_modelTypeTable[o->type].maxBoundsExtent;
++    if(size<1 || fx*size<pos.z*6) return;
++    float pose[16];
++    XwRenderMath_ObjectMatrix(o,s->flight_version,s->camera.world_pos,pose);
++    V axes[3];
++    for(int i=0;i<3;i++)
++        axes[i]=unit(rotate(s->camera.rows,(V){pose[i],pose[4+i],pose[8+i]}));
++    float facing=-dot(axes[1],unit(pos));
++    if(facing<=.12f) return;
++    int xwing=o->type==XW_OBJ_X_WING;
++    int tie=o->type>=XW_OBJ_TIE_FIGHTER && o->type<=XW_OBJ_TIE_ADVANCED;
++    int paired=o->type==XW_OBJ_Y_WING || o->type==XW_OBJ_A_WING;
++    V color=tie ? (V){56,207,110} : (V){240,88,58};
++    unsigned count=xwing?4:paired?2:1;
++    for(unsigned i=0;i<count && ne<ENGINES;i++) {
++        float power=craft->engine_output_q16[i%craft->engine_count]/65535.f;
++        if(power<=0) continue;
++        float offset=xwing?.098f:paired?.19f:0;
++        float height=xwing?.067f:0;
++        V tail=sub(pos,mul(axes[1],-size*(xwing?.334f:tie?.27f:.49f)));
++        tail=sub(tail,mul(axes[0],(i&1?offset:-offset)*size));
++        tail=sub(tail,mul(axes[2],(i&2?height:-height)*size));
++        if(tail.z<=1) continue;
++        float x=cx+fx*tail.x/tail.z,y=cy+fy*tail.y/tail.z;
++        float radius=fminf(43,fx*size*(xwing?.069f:.12f)/tail.z);
++        if(radius<1 || x<-radius || y<-radius || x>960+radius || y>720+radius) continue;
++        float depth=1/(1+tail.z/2048);
++        if(g_std3DZCmpMask==STD3D_ZCMP_LESS) depth=1-depth;
++        halo(engines+ne++*24,8,x,y,depth,radius,mul(color,facing*power));
++    }
++}
++
++static void add_light(const XwSnapObject *o,V pos)
++{
++    V color;
++    float range=2400;
++    if(o->genus==XW_GENUS_EXPLOSION_EFFECT) {
++        color=(V){185,93,35};
++        range=9600;
++    } else if(o->genus==XW_GENUS_PLAYER_PROJECTILE || o->genus==XW_GENUS_OTHER_PROJECTILE) {
++        switch(XwFlightTypes_CanonicalType(o->type)) {
++        case XW_OBJ_LASER_143: case XW_OBJ_LASER_144: color=(V){155,32,14}; break;
++        case XW_OBJ_LASER_145: case XW_OBJ_LASER_146: color=(V){18,148,42}; break;
++        case XW_OBJ_ION_147: case XW_OBJ_ION_148: color=(V){40,72,168}; break;
++        case XW_OBJ_WARHEAD_149: color=(V){106,60,203}; break;
++        case XW_OBJ_TRACKED_WARHEAD: color=(V){180,88,36}; break;
++        default: return;
++        }
++    } else return;
++    if(pos.z < -range) return;
++    unsigned slot=nlights;
++    if(slot==LIGHTS) {
++        float far=pos.z;
++        for(unsigned i=0;i<nlights;i++) if(lights[i].pos.z>far) {
++            far=lights[i].pos.z;
++            slot=i;
++        }
++        if(slot==LIGHTS) return;
++    } else ++nlights;
++    lights[slot]=(Light){pos,color,1/(range*range)};
++}
++
++// Both engines capture the world before submitting geometry. Copy only
++// numbers needed by this view, never retain a borrowed snapshot.
++void __real_XwRenderCapture_CaptureWorld(void);
++void __wrap_XwRenderCapture_CaptureWorld(void)
++{
++    __real_XwRenderCapture_CaptureWorld();
++    ns=ne=nlights=valid=hyper=0;
++    if(!gl98_modern || !(fx_mask & ~((1u<<FX_SMOOTH)|(1u<<FX_STARS)))) return;
++    const XwRenderSnapshot *s=XwRenderCapture_Pending();
++    if(!s || !s->camera.focal_x || !s->camera.screen_width || !s->camera.screen_height) return;
++    const XwSnapCamera *cam=&s->camera;
++    float sx=960.f/cam->screen_width,sy=720.f/cam->screen_height;
++    cx=(cam->viewport.x+cam->center_x)*sx;
++    cy=(cam->viewport.y+cam->center_y+cam->projection_offset_y)*sy;
++    fx=cam->focal_x*sx;
++    fy=cam->focal_x*sy*(cam->aspect_y_q16?cam->aspect_y_q16/65536.f:1.f);
++    const int32_t *d=s->appearance.direction_q15;
++    sun=unit(rotate(cam->rows,(V){d[0],d[1],d[2]}));
++    valid=1;
++    dos_view=s->flight_version!=98;
++    unsigned h=s->hyperspace.phase;
++    hyper=h==ANIM_HYPERSPACE_DEPART || h==ANIM_HYPERSPACE_EXTERNAL || h==ANIM_HYPERSPACE_RETURN;
++    phase=s->hyperspace.elapsed_ticks*.017f;
++#ifdef XW_CAPTURE
++    // Exercise the tunnel without jumping out of the training mission.
++    if(getenv("XW_TEST_TUNNEL")) {
++        hyper=1;
++        phase=s->simulation_ticks*.017f;
++    }
++#endif
++    for(unsigned i=0;i<s->object_count;i++) {
++        const XwSnapObject *o=s->objects+i;
++        if(o->slot_class==XW_SNAP_SLOT_MISSION) continue;
++        float delta[3];
++        XwRenderMath_Local(cam->world_pos,o->world_pos,delta);
++        V pos=rotate(cam->rows,(V){delta[0],delta[1],delta[2]});
++        if(fx_enabled(FX_LIGHTS)) add_light(o,pos);
++        if(fx_enabled(FX_EXHAUST) && s->flight_version==98) drive(s,o,pos);
++    }
++#ifdef XW_CAPTURE
++    fprintf(stderr,"FX view %u mask %u lights %u engines %u phase %u sun %.2f %.2f %.2f focal %.2f %.2f\n",
++            s->flight_version,fx_mask,nlights,ne,h,sun.x,sun.y,sun.z,fx,fy);
++#endif
++}
++
++// Inverse of the two projection paths. DOS stores z/(z+32768), while
++// Direct3D's reciprocal W is focal length in source pixels divided by Z.
++static V unproject(const float *v,int dos)
++{
++    float z=dos ? 32768*v[2]/fmaxf(.000001f,1-v[2]) : fx/(1.5f*fmaxf(v[3],.000001f));
++    return (V){(v[0]-cx)*z/fx,(v[1]-cy)*z/fy,z};
++}
++void fx_shade(float const *a,float const *b,float const *c,uint8_t *ca,uint8_t *cb,uint8_t *cc,int dos)
++{
++    if(!valid || dos_view!=dos || (!nlights && !fx_enabled(FX_SPECULAR))) return;
++    V p[]={unproject(a,dos),unproject(b,dos),unproject(c,dos)};
++    V u=sub(p[1],p[0]),v=sub(p[2],p[0]);
++    V normal=unit((V){u.y*v.z-u.z*v.y,u.z*v.x-u.x*v.z,u.x*v.y-u.y*v.x});
++    if(dot(normal,p[0])>0) normal=mul(normal,-1);
++    uint8_t *colors[]={ca,cb,cc};
++    for(int i=0;i<3;i++) {
++        V light={0};
++        if(fx_enabled(FX_SPECULAR)) {
++            V halfway=unit(sub(sun,unit(p[i])));
++            float f=fmaxf(0,dot(normal,halfway));
++            f*=f; f*=f; f*=f;
++            light=mul((V){64,70,78},f);
++        }
++        for(unsigned j=0;j<nlights;j++) {
++            V delta=sub(lights[j].pos,p[i]);
++            float falloff=1-dot(delta,delta)*lights[j].inv_range2;
++            if(falloff<=0) continue;
++            float facing=fmaxf(0,dot(normal,unit(delta)));
++            light=sub(light,mul(lights[j].color,-falloff*falloff*(.22f+.78f*facing)));
++        }
++        uint8_t *rgb=colors[i];
++        rgb[0]=byte(rgb[0]+light.x);
++        rgb[1]=byte(rgb[1]+light.y);
++        rgb[2]=byte(rgb[2]+light.z);
++    }
++}
++
++static void draw(const Pixel *p,unsigned count,int depth)
++{
++    if(!count) return;
++    if(depth) {
++        glEnable(GL_DEPTH_TEST);
++        glDepthFunc(depth==2 ? GL_GEQUAL : GL_LEQUAL);
++    } else glDisable(GL_DEPTH_TEST);
++    glDepthMask(GL_FALSE);
++    glDisable(GL_ALPHA_TEST);
++    glDisable(GL_TEXTURE_2D);
++    glEnable(GL_BLEND);
++    glBlendFunc(GL_ONE,GL_ONE);
++    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
++    glEnableClientState(GL_VERTEX_ARRAY);
++    glEnableClientState(GL_COLOR_ARRAY);
++    glVertexPointer(4,GL_FLOAT,sizeof *p,p->xyzw);
++    glColorPointer(4,GL_UNSIGNED_BYTE,sizeof *p,p->color);
++    glDrawArrays(GL_TRIANGLES,0,count);
++    glDisable(GL_BLEND);
++    glEnable(GL_TEXTURE_2D);
++}
++
++static void tunnel(void)
++{
++    // A small polar mesh with a travelling brightness wave. The game clock
++    // freezes the tunnel on pause and keeps playback independent of FPS.
++    Pixel ring[RINGS][SEGMENTS], strip[SEGMENTS*6];
++    for(int r=0;r<RINGS;r++) {
++        float t=r/(RINGS-1.f);
++        float radius=900*t*t;
++        for(int i=0;i<SEGMENTS;i++) {
++            float a=i*6.2831853f/SEGMENTS;
++            float b=t*(.55f+.21f*sinf(9*a+phase-7*t)+.18f*cosf(5*a+12*t-phase*2));
++            a+=t*.5f+phase*.14f;
++            ring[r][i]=(Pixel){{cx+radius*cosf(a),cy+radius*sinf(a),0,1},
++                {byte(33*b),byte(105*b),byte(245*b),255}};
++        }
++    }
++    for(int r=1;r<RINGS;r++) {
++        for(int i=0;i<SEGMENTS;i++) {
++            int j=(i+1)%SEGMENTS;
++            Pixel *p=strip+i*6;
++            p[0]=p[3]=ring[r-1][i]; p[1]=ring[r][i];
++            p[2]=p[4]=ring[r][j]; p[5]=ring[r-1][j];
++        }
++        draw(strip,SEGMENTS*6,0);
++    }
++}
++
++void fx_sky(void)
++{
++    if(!gl98_modern) return;
++    if(hyper && fx_enabled(FX_HYPER)) {
++        tunnel();
++        if(!dos_view) hyper=0;
++    }
++#ifdef XW_CAPTURE
++    if(ns && fx_enabled(FX_STARS)) fprintf(stderr,"FX stars %u\n",ns);
++#endif
++    if(fx_enabled(FX_STARS)) draw(stars,ns*12,0);
++    ns=0;
++}
++
++void fx_draw_glows(int dos)
++{
++#ifdef XW_CAPTURE
++    if(fx_enabled(FX_EXHAUST) && ne) fprintf(stderr,"FX exhaust %u\n",ne);
++#endif
++    if(!fx_enabled(FX_EXHAUST) || !ne || dos_view!=dos) return;
++    draw(engines,ne*24,dos || g_std3DZCmpMask==STD3D_ZCMP_LESS ? 1:2);
++    if(!dos) ne=0;
++}
+diff --git a/ports/openxw/effects.h b/ports/openxw/effects.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..497cf98723ce68b7344555615ec9860bb0d5f3ea
+--- /dev/null
++++ b/ports/openxw/effects.h
+@@ -0,0 +1,12 @@
++#pragma once
++#include <stdint.h>
++
++enum { FX_SMOOTH, FX_EXHAUST, FX_LIGHTS, FX_SPECULAR, FX_STARS, FX_HYPER, FX_COUNT };
++extern unsigned fx_mask;
++int fx_enabled(int effect);
++void fx_smooth(uint32_t *pixels,int width,int height);
++void fx_sky(void);
++void fx_star(float x,float y,unsigned brightness);
++void fx_exhaust(float x,float y,float depth,float radius,int material);
++void fx_draw_glows(int dos);
++void fx_shade(float const *a,float const *b,float const *c,uint8_t *ca,uint8_t *cb,uint8_t *cc,int dos);
 diff --git a/ports/openxw/gl98.c b/ports/openxw/gl98.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cbc83c1fe4
+index 0000000000000000000000000000000000000000..8b8cf17136dc7b79ed667eba896f0b3d1b00c253
 --- /dev/null
 +++ b/ports/openxw/gl98.c
-@@ -0,0 +1,832 @@
+@@ -0,0 +1,862 @@
 +// Fixed-function implementation of the Aeron calls used by classic DirectDraw and DX5.
 +// The engine still owns the execute-buffer interpreter, texture decoding and draw order.
 +#include "gl98.h"
++#include "effects.h"
 +#include "hud.h"
 +#include <aeron/aeron.h>
 +#include <pinedra_gl.h>
@@ -1292,6 +1689,7 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +static void finish_frame(void)
 +{
 +    if (!direct) return;
++    fx_draw_glows(0);
 +    glEndList();
 +    direct->retained = 1;
 +    direct = NULL;
@@ -1472,13 +1870,15 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +    part.coverage_pitch = l->coverage_pitch ? l->coverage_pitch : 640;
 +    part.coverage = l->coverage + r.y*part.coverage_pitch + r.x;
 +    cockpit_pixels(&part);
-+    glBindTexture(GL_TEXTURE_2D, texture);
-+    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
-+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
 +#ifdef XW_CAPTURE
++    // Validate the unfiltered instruments before altering the upload.
 +    for (int j = 0; j < h; ++j)
 +        memcpy(expected + (r.y+j)*640 + r.x, pixels + j*w, w*4);
 +#endif
++    if(fx_enabled(FX_SMOOTH) && w==640 && h==480) fx_smooth(pixels,w,h);
++    glBindTexture(GL_TEXTURE_2D, texture);
++    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
 +    ++gl98_updates;
 +    gl98_pixels += w*h;
 +}
@@ -1487,7 +1887,9 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +{
 +    uint64_t stamp = Aeron_NowUs();
 +    ++gl98_cockpits;
-+    int reset = !cockpit || last_format != l->frame.format;
++    static int smoothed;
++    int reset = !cockpit || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
++    smoothed=fx_enabled(FX_SMOOTH);
 +    for (unsigned i = 0; !reset && i < hud_count; ++i) {
 +        HudRect r = hud_rects[i];
 +        r.x &= ~7;
@@ -1537,8 +1939,8 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +        f->pitch == w && !l->coverage && !l->color_key_enabled && l->blend_mode == AERON_LAYER_BLEND_OPAQUE) {
 +        static const void *previous;
 +        static uint64_t generation;
-+        unsigned faces=dos_hd_draw(f,pixels);
-+        if (faces) {
++        unsigned faces;
++        if (dos_hd_draw(f,pixels,&faces)) {
 +            if (!dos_overlay) glGenTextures(1,&dos_overlay);
 +            glBindTexture(GL_TEXTURE_2D,dos_overlay);
 +            params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
@@ -1926,6 +2328,9 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +        glClearDepthf(d->clear_depth_value);
 +        glClear(GL_DEPTH_BUFFER_BIT);
 +    }
++    // Departure and return skip FlightStarfield_Render. Consume any
++    // pending tunnel here before the first depth-tested world batch.
++    if(color->wide && d->depth_target && fx_enabled(FX_HYPER)) fx_sky();
 +    glEnableClientState(GL_VERTEX_ARRAY);
 +    glEnableClientState(GL_COLOR_ARRAY);
 +    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -2042,6 +2447,27 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +{
 +    p->color->cleared = 0;
 +    const Vertex *v = (const Vertex *)p->vertices + base;
++    if(p->color->wide && (fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR))) {
++        // Vertices shared by adjacent triangles need separate face normals.
++        // Leave the DX5 stream untouched for repeat submissions.
++        static Vertex lit[384];
++        for(unsigned start=0; start<count; ) {
++            unsigned n=count-start;
++            if(n>384) n=384;
++            for(unsigned i=0;i<n;i++) lit[i]=v[p->indices[first+start+i]];
++            for(unsigned i=0;i+2<n;i+=3) {
++                Vertex *a=lit+i;
++                fx_shade(a[0].xyzw,a[1].xyzw,a[2].xyzw,a[0].rgba,a[1].rgba,a[2].rgba,0);
++            }
++            glVertexPointer(4,GL_FLOAT,sizeof *lit,lit->xyzw);
++            glColorPointer(4,GL_UNSIGNED_BYTE,sizeof *lit,lit->rgba);
++            glTexCoordPointer(2,GL_FLOAT,sizeof *lit,lit->uv);
++            glDrawArrays(GL_TRIANGLES,0,n);
++            start+=n;
++        }
++        triangles+=count/3;
++        return;
++    }
 +    glVertexPointer(4, GL_FLOAT, sizeof *v, v->xyzw);
 +    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof *v, v->rgba);
 +    glTexCoordPointer(2, GL_FLOAT, sizeof *v, v->uv);
@@ -2050,7 +2476,7 @@ index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cb
 +}
 diff --git a/ports/openxw/gl98.h b/ports/openxw/gl98.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..71e18ebe915c2b92efade8982b0a0ff4183e4e2a
+index 0000000000000000000000000000000000000000..e50a4097bd24ce7b0209e522c50bbff3a2dce9b1
 --- /dev/null
 +++ b/ports/openxw/gl98.h
 @@ -0,0 +1,24 @@
@@ -2076,7 +2502,7 @@ index 0000000000000000000000000000000000000000..71e18ebe915c2b92efade8982b0a0ff4
 +extern int gl98_modern;
 +extern float gl98_scale;
 +void gl98_set_modern(int enabled);
-+unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay);
++int dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay, unsigned *triangles);
 +void gl98_begin_sky(AeronRenderTarget *rt);
 diff --git a/ports/openxw/host.c b/ports/openxw/host.c
 new file mode 100644
@@ -2805,13 +3231,14 @@ index 0000000000000000000000000000000000000000..69cd913ca4727c1c1c341d5f3896ca8b
 +int io_test(void);
 diff --git a/ports/openxw/menu.c b/ports/openxw/menu.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e3ee59da6
+index 0000000000000000000000000000000000000000..3d49aaf24654e813996ecdbb2b910a908cc238fa
 --- /dev/null
 +++ b/ports/openxw/menu.c
-@@ -0,0 +1,601 @@
+@@ -0,0 +1,636 @@
 +#include <aeron/aeron.h>
 +#include "menu.h"
 +#include "gl98.h"
++#include "effects.h"
 +#include "panel.h"
 +#include "xw_runtime/config/config.h"
 +#include "xw_runtime/config/preference_apply.h"
@@ -2831,13 +3258,14 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +       COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
 +       RENDERER, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
 +       MUSIC, MUSIC_VOL, SFX, SFX_VOL, SPEECH, ENGINE_SFX, ENGINE_VOL, FILTER,
-+       MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, AXIS=100, INVERT=110,
++       MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, EFFECT=80, AXIS=100, INVERT=110,
 +       DEADZONE=120, BIND=200 };
 +typedef struct { int id; const char *label; char value[96]; } Row;
 +static struct {
 +    int open, mode, page, selected, first, count, model, changed, armed;
 +    int x,y,cursor;
 +    int modern, renderer_edited;
++    unsigned effects;
 +    uint64_t repeat;
 +    int held;
 +    char error[1024], source[48];
@@ -2847,6 +3275,21 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    XwSettings draft;
 +    Row rows[XW_INPUT_ACTION_COUNT+24];
 +} m;
++static const struct { const char *key,*name,*help; } effects[FX_COUNT]={
++    [FX_SMOOTH]={"pinedra.cockpit_smoothing","Cockpit smoothing","Smooth checkerboard shading on cockpit art."},
++    [FX_EXHAUST]={"pinedra.exhaust","Exhaust halos","Add soft light around visible engines."},
++    [FX_LIGHTS]={"pinedra.lights","Weapon lighting","Lasers and explosions light nearby hulls."},
++    [FX_SPECULAR]={"pinedra.specular","Hull highlights","Reflect sunlight on ship surfaces."},
++    [FX_STARS]={"pinedra.stars","Star halos","Add a soft fringe to bright stars."},
++    [FX_HYPER]={"pinedra.hyperspace","Hyperspace tunnel","Draw a moving blue tunnel during jumps."},
++};
++void menu_load_effects(void)
++{
++    fx_mask=0;
++    for(int i=0;i<FX_COUNT;i++)
++        if(AeronConfigFile_GetBool(XwConfig_UserDocument(),effects[i].key,0)) fx_mask|=1u<<i;
++    fprintf(stderr,"OpenXW: Modern effects mask 0x%02x\n",fx_mask);
++}
 +static const char *const axis_name[]={"Yaw","Pitch","Roll","Throttle"};
 +static const char *const sources[]={"None","Left X","Left Y","Right X","Right Y","L2","R2"};
 +static const char *const buttons[]={"A","B","X","Y","Select","Guide","Start","L3","R3",
@@ -2872,6 +3315,14 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    if (modern>=0 && !AeronConfigFile_SetBool(doc,XW_MODERN_KEY,modern,&detail)) {
 +        AeronConfigFile_Destroy(doc);
 +        return XwSettings_FileError(&detail,error,capacity);
++    }
++    for(int i=0;save && i<FX_COUNT;i++) {
++        unsigned bit=1u<<i;
++        if(((m.effects^fx_mask)&bit) &&
++           !AeronConfigFile_SetBool(doc,effects[i].key,!!(m.effects&bit),&detail)) {
++            AeronConfigFile_Destroy(doc);
++            return XwSettings_FileError(&detail,error,capacity);
++        }
 +    }
 +    int ok=XwSettings_WriteDocument(doc,draft,XwConfig_Settings(),XwConfig_DefaultSettings(),error,capacity)
 +           && XwConfig_UpdateUser(doc,save,error,capacity);
@@ -2968,11 +3419,13 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    case PAGE_VIDEO:
 +        renderer_row(XwProfile_HasMission()?
 +            XwGameVersion_Year(XwProfile_MissionFlight()->version):next_year());
++        for(int i=0;i<FX_COUNT;i++)
++            row(EFFECT+i,effects[i].name,m.modern?on(m.effects&(1u<<i)):"Modern only");
 +        number(BRIGHTNESS,"Brightness",g->brightness,0);
 +        row(BACKDROPS,"Backdrops",on(g->backdropsEnabled));
 +        row(STARS,"Detailed starfield",on(g->highDetailStarfield));
 +        row(DEBRIS,"Space debris",on(g->debrisEnabled));
-+        row(GLOW,"Engine glow",on(g->engineGlowEnabled));
++        row(GLOW,"Original engine glow",on(g->engineGlowEnabled));
 +        number(FIGHTERS,"Starfighter detail",g->starfighterDetail,0);
 +        number(SHIPS,"Starship detail",g->starshipDetail,0);
 +        number(STATION,"Death Star detail",g->deathStarDetail,0);
@@ -3131,6 +3584,10 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    XwSettings *s=&m.draft;
 +    XwShellPreferences *g=&s->game.preferences;
 +    int r=id();
++    if(r>=EFFECT && r<EFFECT+FX_COUNT) {
++        if(m.modern) m.effects^=1u<<(r-EFFECT);
++        return;
++    }
 +    switch(r) {
 +    case ENGINE: {
 +        const char *next=editions_next(s->flight_version,d);
@@ -3220,6 +3677,7 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    m.open=m.changed=1;
 +    m.draft=*XwConfig_Settings();
 +    m.modern=gl98_modern;
++    m.effects=fx_mask;
 +    m.model=-1;
 +    for(size_t j=0;j<m.draft.controller.count;j++)
 +        if(m.draft.controller.models[j].kind==AERON_CONTROLLER_KIND_GAMEPAD) { m.model=j; break; }
@@ -3240,6 +3698,7 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +        m.changed=1;
 +        return 1;
 +    }
++    fx_mask=m.effects;
 +    if(m.renderer_edited) gl98_set_modern(m.modern);
 +    XwPreferences_ApplyPending();
 +    fprintf(stderr,"OpenXW: settings saved, next flight %s, frontend %s\n",
@@ -3356,6 +3815,8 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +    if(r==ENGINE && XwProfile_HasMission())
 +        SET(p.help,"Flying %d now. Next mission uses %d.",
 +            XwGameVersion_Year(XwProfile_MissionFlight()->version),next_year());
++    if(r>=EFFECT && r<EFFECT+FX_COUNT)
++        SET(p.help,"%s",m.modern?effects[r-EFFECT].help:"Choose Modern above to enable these effects.");
 +    if(r==RENDERER) {
 +        int active=XwGameVersion_Year(XwProfile_MissionFlight()->version);
 +        if(XwProfile_HasMission() && active!=next_year())
@@ -3412,10 +3873,10 @@ index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e
 +}
 diff --git a/ports/openxw/menu.h b/ports/openxw/menu.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..7a725a20fe69a50fd707d950b6a526fd3bbb2732
+index 0000000000000000000000000000000000000000..c00f768910af65da1aac3f9c347e9cfc1cafe0f0
 --- /dev/null
 +++ b/ports/openxw/menu.h
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,16 @@
 +#pragma once
 +#include "xw_runtime/config/settings.h"
 +int editions_has_cd(void);
@@ -3426,6 +3887,7 @@ index 0000000000000000000000000000000000000000..7a725a20fe69a50fd707d950b6a526fd
 +int menu_input(const AeronInputSnapshot *in);
 +int menu_draw(void);
 +int menu_open(void);
++void menu_load_effects(void);
 +void menu_request(void);
 +#ifdef XW_CAPTURE
 +void test_menu_input(AeronInputSnapshot *in);
@@ -3433,13 +3895,14 @@ index 0000000000000000000000000000000000000000..7a725a20fe69a50fd707d950b6a526fd
 +#endif
 diff --git a/ports/openxw/menu_test.c b/ports/openxw/menu_test.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..41d84714dc2c29a2861e2f21204650cf126122a9
+index 0000000000000000000000000000000000000000..3fb791b858b4cf7ad2f11612eb5bb109ad5fe9bd
 --- /dev/null
 +++ b/ports/openxw/menu_test.c
-@@ -0,0 +1,160 @@
+@@ -0,0 +1,197 @@
 +// Capture-only integration tests. Use the same snapshots as the SDL adapter.
 +#include "menu.h"
 +#include "gl98.h"
++#include "effects.h"
 +#include "xw_runtime/runtime/flight_sim.h"
 +#include "xw_runtime/input/input_bridge.h"
 +#include "xw_runtime/input/controller_mapping.h"
@@ -3461,6 +3924,11 @@ index 0000000000000000000000000000000000000000..41d84714dc2c29a2861e2f21204650cf
 +}
 +void test_menu_input(AeronInputSnapshot *in)
 +{
++    static int initialized;
++    if(!initialized && getenv("XW_FX_TEST")) {
++        initialized=1;
++        fx_mask=atoi(getenv("XW_FX_TEST"));
++    }
 +    const char *test=getenv("XW_MENU_TEST");
 +    if(!test) return;
 +    AeronControllerSnapshot *p=in->controllers;
@@ -3485,6 +3953,37 @@ index 0000000000000000000000000000000000000000..41d84714dc2c29a2861e2f21204650cf
 +    }
 +    if(!menu_open() && !XwFlightSim_IsPlayerControl()) return;
 +    if(++tick>440) check(0,"timeout");
++    if(!strcmp(test,"effects") || !strcmp(test,"effectsmenu")) {
++        if(tick==5 || tick==34) key(in,AERON_KEY_ESCAPE);
++        if(tick==7) key(in,AERON_KEY_TAB);
++        if(tick>=9 && tick<=31 && tick%2) {
++            key(in,tick%4==1?AERON_KEY_DOWN:AERON_KEY_RIGHT);
++        }
++        if(tick==33 && !strcmp(test,"effectsmenu")) done=1;
++        if(tick==37) {
++            check(!menu_open() && fx_mask==63,"effects not enabled");
++            fx_mask=0;
++            menu_load_effects();
++            check(fx_mask==63,"effects not saved");
++            key(in,AERON_KEY_TAB);
++        }
++        if(tick==43) {
++            for(int i=0;i<FX_COUNT;i++) check(!fx_enabled(i),"Classic leaked a Modern effect");
++            key(in,AERON_KEY_TAB);
++        }
++        if(tick==49) {
++            for(int i=0;i<FX_COUNT;i++) check(fx_enabled(i),"Modern effect lost after Tab");
++            // Optional isolated effect capture from the same chase camera.
++            if(getenv("XW_CHASE_FX")) fx_mask=atoi(getenv("XW_CHASE_FX"));
++            key(in,AERON_KEY_F1+2);
++        }
++        if(tick>=52 && tick<=82) {
++            p->gamepad_buttons=1u<<AERON_GAMEPAD_BUTTON_SOUTH;
++            if(tick==52) p->gamepad_pressed_buttons=p->gamepad_buttons;
++        }
++        if(tick==80) done=1;
++        return;
++    }
 +    if(!strcmp(test,"axes")) {
 +        // Move the virtual menu mouse down, invert pitch on Pad, repeat.
 +        static int original;
@@ -3885,14 +4384,15 @@ index 0000000000000000000000000000000000000000..43311bbf13c3f30008c552352f9b7174
 +}
 diff --git a/ports/openxw/stars.c b/ports/openxw/stars.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4179a2937
+index 0000000000000000000000000000000000000000..9747b106044926652bacf966d21786d6ebe01304
 --- /dev/null
 +++ b/ports/openxw/stars.c
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,100 @@
 +// DirectDraw synchronizes both copies on clear, then the original game
 +// locks the back buffer just to plot stars. Keep the CPU writes for reads
 +// and submit their coordinates instead of uploading the 640x480 surface.
 +#include "gl98.h"
++#include "effects.h"
 +#include "compat/internal.h"
 +#include "xw/render/flight_starfield.h"
 +#include "xw/render/flight_view.h"
@@ -3906,6 +4406,7 @@ index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4
 +} Star;
 +static Star points[FLIGHT_STARFIELD_STAR_COUNT];
 +static unsigned count;
++static uint8_t sparkle[FLIGHT_STARFIELD_STAR_COUNT];
 +static AeronRenderTarget *destination;
 +static AeronPixelFrameView source;
 +unsigned gl98_stars;
@@ -3925,7 +4426,7 @@ index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4
 +    __real_FlightStarfield_Render();
 +}
 +
-+void gl98_star(int x, int y, unsigned c)
++void gl98_star(int x, int y, unsigned c, unsigned id)
 +{
 +    if (!destination) return;
 +    if (count == FLIGHT_STARFIELD_STAR_COUNT) {
@@ -3934,6 +4435,11 @@ index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4
 +    }
 +    int six = source.format == AERON_PIXEL_FORMAT_RGB565;
 +    unsigned r = (c >> (10+six)) & 31, g = (c >> 5) & (six ? 63 : 31);
++    // A stable subset of stars gets a larger halo. The DX5 palette can
++    // assign the same brightness to every point. Use the original star ID
++    // so camera motion and clipping never change which ones stand out.
++    unsigned rank=(id*2654435761u)>>24;
++    sparkle[count]=rank<40 ? 88+rank*3 : 0;
 +    points[count++] = (Star){{x + .5f, y + .5f, 0, 1},
 +        {r*255/31, g*255/(six ? 63 : 31), (c & 31)*255/31, 255}};
 +}
@@ -3954,6 +4460,13 @@ index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4
 +    gl98_begin_sky(rt);
 +    glClearColor(rgb[0], rgb[1], rgb[2], 1);
 +    glClear(GL_COLOR_BUFFER_BIT);
++    if (gl98_scale!=1) {
++        if(fx_enabled(FX_STARS))
++            for(unsigned i=0;i<count;i++)
++                if(sparkle[i])
++                    fx_star(points[i].xyzw[0]*gl98_scale,points[i].xyzw[1]*gl98_scale,sparkle[i]);
++        fx_sky();
++    }
 +    if (!count) return 1;
 +    glDisable(GL_TEXTURE_2D);
 +    glDisable(GL_DEPTH_TEST);
@@ -3977,7 +4490,7 @@ index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4
 +}
 diff --git a/ports/openxw/stars.cmake b/ports/openxw/stars.cmake
 new file mode 100644
-index 0000000000000000000000000000000000000000..abc1cbf0aac24228f94d4ecac4228167772c9e7a
+index 0000000000000000000000000000000000000000..faf32849f44a5b8df36e4ea2c06c7a7f5696767c
 --- /dev/null
 +++ b/ports/openxw/stars.cmake
 @@ -0,0 +1,16 @@
@@ -3987,12 +4500,12 @@ index 0000000000000000000000000000000000000000..abc1cbf0aac24228f94d4ecac4228167
 +set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sky}")
 +file(READ "${sky}" original)
 +set(write_star "*pixel = ((uint16_t*)starColors)[starIndex];")
-+string(REPLACE "${write_star}" "{ ${write_star} gl98_star(g_flightVpX + screenX, g_flightVpY + screenY, *pixel); }" patched "${original}")
++string(REPLACE "${write_star}" "{ ${write_star} gl98_star(g_flightVpX + screenX, g_flightVpY + screenY, *pixel, starIndex); }" patched "${original}")
 +if(patched STREQUAL original)
 +    message(FATAL_ERROR "OpenXW starfield pixel write changed")
 +endif()
 +file(CONFIGURE OUTPUT flight_starfield.c CONTENT
-+    "void gl98_star(int, int, unsigned);\n${patched}" @ONLY)
++    "void gl98_star(int, int, unsigned, unsigned);\n${patched}" @ONLY)
 +set_source_files_properties("${sky}" PROPERTIES HEADER_FILE_ONLY TRUE)
 +target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/flight_starfield.c" stars.c)
 +target_link_options(openxw PRIVATE "-Wl,--wrap=FlightStarfield_Render")

@@ -2,6 +2,7 @@
 // visibility, palette, cockpit masks and sprite pass. Reproject mesh vertices
 // from eye space before integer VGA rounding and draw them at output resolution.
 #include "gl98.h"
+#include "effects.h"
 #include "xw_remaster/dos_mesh_internal.h"
 #include "xw_remaster/render_math.h"
 #include "xw/render/flight_view.h"
@@ -82,6 +83,14 @@ void __wrap_Dos94_TRACE2_drawface(Dos94MeshProjection *p, Dos94Lighting *light, 
     uint32_t tri[3*(128-2)];
     XwDosMeshBuild build={.indices=tri,.index_capacity=sizeof tri/sizeof tri[0]};
     if (!XwDosMesh_Triangulate(uv,n,0,&build) || !build.index_count) return;
+    if(fx_enabled(FX_EXHAUST) && colors[0]>=244 && colors[0]<=246) {
+        float x=0,y=0,z=0;
+        for(unsigned i=0;i<n;i++) {
+            x+=uv[i][0]; y+=uv[i][1]; z+=poly[i].position[2];
+        }
+        x/=n; y/=n;
+        fx_exhaust(x,y,z/n,hypotf(uv[0][0]-x,uv[0][1]-y)*2.5f,colors[0]);
+    }
     faces[slot][id]=(Face){material,smooth};
     for (unsigned j=0; j<build.index_count; ++j) {
         points[used] = poly[tri[j]];
@@ -108,30 +117,67 @@ void __real_Dos94_XTRANS2_drawxtrans(void);
 void __wrap_Dos94_XTRANS2_drawxtrans(void)
 {
     __real_Dos94_XTRANS2_drawxtrans();
-    if (!collecting || !used) return;
+    if (!collecting || (!used && !fx_enabled(FX_STARS) && !fx_enabled(FX_HYPER) &&
+                         !fx_enabled(FX_SMOOTH))) return;
     background=owner->raster.backgroundColor;
     // Preserve the swept color under later star, laser, bracket and HUD writes.
     memcpy(original,owner->screen,sizeof original);
     ready=1;
 }
 
-unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay)
+int dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay, unsigned *triangles)
 {
     if (!gl98_modern || !ready || !Dos94_display || owner!=Dos94_display ||
         frame->pixels!=owner->published) return 0;
     const uint8_t *src=frame->pixels;
     const AeronPaletteEntry *palette=frame->palette;
+    // Build the static filter once per cockpit. Apply it in the existing
+    // palette expansion, leaving live instruments and the sky untouched.
+    static uint32_t base[64000],filtered[64000],revision;
+    static const Dos94Display *view;
+    int smooth=fx_enabled(FX_SMOOTH);
+    if(!smooth) view=NULL;
+    if(smooth && (view!=owner || revision!=owner->viewportGeneration)) {
+        view=owner;
+        revision=owner->viewportGeneration;
+        for(unsigned i=0;i<64000;i++) {
+            if(covered[i]) base[i]=0;
+            else memcpy(base+i,palette+src[i],4);
+        }
+        memcpy(filtered,base,sizeof base);
+        fx_smooth(filtered,320,200);
+    }
     for (unsigned i=0; i<64000; ++i) {
         uint8_t c=src[i];
         if ((covered[i]==1 && c==background) || (covered[i]==2 && c==original[i])) overlay[i]=0;
-        else memcpy(overlay+i,palette+c,4);
+        else {
+            memcpy(overlay+i,palette+c,4);
+            if(smooth && !covered[i] && overlay[i]==base[i]) overlay[i]=filtered[i];
+        }
+    }
+    if(fx_enabled(FX_STARS)) {
+        const Dos94Sky *sky=&owner->sky;
+        for(unsigned i=0;i<sky->previousCount;i++) {
+            unsigned at=sky->previous[i];
+            if(at>=64000 || !covered[at] || src[at]<248) continue;
+            fx_star((at%320+.5f)*3,(at/320+.5f)*3.6f,palette[src[at]].g);
+        }
     }
     for (unsigned i=0; i<used; ++i) points[i].color=palette[indices[i]];
+    if(fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR)) {
+        for(unsigned i=0;i<used;i+=3) {
+            Point *a=points+i;
+            fx_shade(a[0].position,a[1].position,a[2].position,
+                (uint8_t *)&a[0].color,(uint8_t *)&a[1].color,(uint8_t *)&a[2].color,1);
+        }
+    }
     AeronPaletteEntry bg=palette[background];
     glClearColor(bg.r/255.f,bg.g/255.f,bg.b/255.f,1.f);
     glDepthMask(GL_TRUE);
     glClearDepthf(1);
     glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+    fx_sky();
+    glDepthMask(GL_TRUE);
     glDisable(GL_TEXTURE_2D);
     glDisable(GL_ALPHA_TEST);
     glDisable(GL_BLEND);
@@ -142,7 +188,9 @@ unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay)
     glEnableClientState(GL_COLOR_ARRAY);
     glVertexPointer(4, GL_FLOAT, sizeof(Point), points->position);
     glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Point), &points->color);
-    glDrawArrays(GL_TRIANGLES, 0, used);
+    if(used) glDrawArrays(GL_TRIANGLES, 0, used);
+    fx_draw_glows(1);
     glEnable(GL_TEXTURE_2D);
-    return used/3;
+    *triangles=used/3;
+    return 1;
 }

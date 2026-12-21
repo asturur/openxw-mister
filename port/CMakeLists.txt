@@ -79,15 +79,15 @@ if(XW_GL98)
     if(NOT (XW_DIAGNOSTIC AND XW_REFERENCE_AUDIO))
         include(audio48.cmake)
     endif()
-    target_sources(openxw PRIVATE gl98.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
-    foreach(hook replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
+    target_sources(openxw PRIVATE gl98.c effects.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
+    foreach(hook XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
             XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
             rtsrgb_restoreboxRGB rtsrgb_drawblipsRGB rtsrgb_removeblipsRGB rtsvga2_drawdotVGA)
         target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")
     endforeach()
     target_compile_definitions(xw_io PRIVATE XW_GL98)
     set_source_files_properties(host.c PROPERTIES COMPILE_DEFINITIONS XW_GL98)
-    set_source_files_properties(gl98.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
+    set_source_files_properties(gl98.c effects.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
     if(XW_DIAGNOSTIC AND NOT XW_DRIVER)
         target_sources(openxw PRIVATE audio_profile.c)
         set_property(SOURCE host.c audio.c APPEND PROPERTY COMPILE_DEFINITIONS XW_AUDIO_PROFILE)

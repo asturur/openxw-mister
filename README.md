@@ -103,6 +103,24 @@ and `bash scripts/test.sh`.
 
 ### Rendering
 
+Open **Select/Back or F11 → Video** and choose **Modern** under **Flight
+renderer**. The six switches below it start off. Save by closing settings
+with **Select** or **Esc**. Your choices apply to 1993, 1994 and 1998.
+Switching to Classic bypasses all six and keeps the choices for next time.
+
+| Effect | What changes in Modern |
+| --- | --- |
+| Cockpit smoothing | Blends low-contrast checkerboard shading on cockpit art. Instrument updates remain separate. |
+| Exhaust halos | Adds a soft glow to visible engine nozzles. |
+| Weapon lighting | Nearby lasers, ion shots, warheads and explosions cast colored light on hulls. |
+| Hull highlights | Adds highlights that move as a ship turns relative to the sun and camera. |
+| Star halos | Adds a faint glow around selected bright stars. |
+| Hyperspace tunnel | Draws a moving blue tunnel during jumps. |
+
+Lighting is calculated at triangle vertices. DOS exhaust follows the
+original engine materials. In 1998 the port estimates nozzle positions
+from the ship model, so some glows can be offset.
+
 Modern on MiSTer uses Pinedra fixed-function GL. The cockpit, instruments
 and menus retain the source artwork. Desktop shader effects, HDR, MSAA
 and temporal upscaling are unavailable.
@@ -225,6 +243,12 @@ bash scripts/capture-gl98.sh pad
 bash scripts/capture-gl98.sh bindings
 bash scripts/capture-gl98.sh axes
 bash scripts/capture-gl98.sh renderer
+bash scripts/capture-gl98.sh effectsmenu
+bash scripts/capture-gl98.sh effects
+XW_MODE=320 bash scripts/capture-gl98.sh effects
+XW_MODE=1994 bash scripts/capture-gl98.sh effects
+# Force the jump phase in a training capture to inspect the tunnel.
+XW_TEST_TUNNEL=1 XW_FX_TEST=32 bash scripts/capture-gl98.sh flight
 XW_RETAIN_TEST=repeat XW_FRAME=4 bash scripts/capture-gl98.sh flight
 XW_RETAIN_TEST=copy XW_FRAME=4 bash scripts/capture-gl98.sh flight
 XW_MODE=1994 bash scripts/capture-gl98.sh flight

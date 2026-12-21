@@ -20,5 +20,5 @@ void gl98_panel(const uint32_t *rgba);
 extern int gl98_modern;
 extern float gl98_scale;
 void gl98_set_modern(int enabled);
-unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay);
+int dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay, unsigned *triangles);
 void gl98_begin_sky(AeronRenderTarget *rt);

@@ -32,6 +32,11 @@ rebind actions. Pitch inversion applies only in flight.
   mission retains its edition until the next mission selection.
 * **Game → Flight renderer** saves Classic or Modern for all editions.
   **Video** also offers this setting. Tab toggles temporarily during flight.
+* **Video → Flight renderer → Modern** unlocks six independent switches
+  for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
+  star halos and the hyperspace tunnel. They start off and save across
+  all three editions. Classic bypasses them and keeps your choices.
+  In 1998, estimated nozzle positions can leave some exhaust halos offset.
 * **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.
   **Modern** draws 3D geometry at 960 × 720 using Pinedra fixed-function GL.
   Both use the edition's cockpit artwork and a fixed 960 × 720 display.

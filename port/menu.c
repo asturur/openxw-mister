@@ -1,6 +1,7 @@
 #include <aeron/aeron.h>
 #include "menu.h"
 #include "gl98.h"
+#include "effects.h"
 #include "panel.h"
 #include "xw_runtime/config/config.h"
 #include "xw_runtime/config/preference_apply.h"
@@ -20,13 +21,14 @@ enum { ENGINE, TIMING, FRONTEND, INFLIGHT, INTRO, TRANSITIONS, SUBTITLES, CLASSI
        COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
        RENDERER, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
        MUSIC, MUSIC_VOL, SFX, SFX_VOL, SPEECH, ENGINE_SFX, ENGINE_VOL, FILTER,
-       MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, AXIS=100, INVERT=110,
+       MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, EFFECT=80, AXIS=100, INVERT=110,
        DEADZONE=120, BIND=200 };
 typedef struct { int id; const char *label; char value[96]; } Row;
 static struct {
     int open, mode, page, selected, first, count, model, changed, armed;
     int x,y,cursor;
     int modern, renderer_edited;
+    unsigned effects;
     uint64_t repeat;
     int held;
     char error[1024], source[48];
@@ -36,6 +38,21 @@ static struct {
     XwSettings draft;
     Row rows[XW_INPUT_ACTION_COUNT+24];
 } m;
+static const struct { const char *key,*name,*help; } effects[FX_COUNT]={
+    [FX_SMOOTH]={"pinedra.cockpit_smoothing","Cockpit smoothing","Smooth checkerboard shading on cockpit art."},
+    [FX_EXHAUST]={"pinedra.exhaust","Exhaust halos","Add soft light around visible engines."},
+    [FX_LIGHTS]={"pinedra.lights","Weapon lighting","Lasers and explosions light nearby hulls."},
+    [FX_SPECULAR]={"pinedra.specular","Hull highlights","Reflect sunlight on ship surfaces."},
+    [FX_STARS]={"pinedra.stars","Star halos","Add a soft fringe to bright stars."},
+    [FX_HYPER]={"pinedra.hyperspace","Hyperspace tunnel","Draw a moving blue tunnel during jumps."},
+};
+void menu_load_effects(void)
+{
+    fx_mask=0;
+    for(int i=0;i<FX_COUNT;i++)
+        if(AeronConfigFile_GetBool(XwConfig_UserDocument(),effects[i].key,0)) fx_mask|=1u<<i;
+    fprintf(stderr,"OpenXW: Modern effects mask 0x%02x\n",fx_mask);
+}
 static const char *const axis_name[]={"Yaw","Pitch","Roll","Throttle"};
 static const char *const sources[]={"None","Left X","Left Y","Right X","Right Y","L2","R2"};
 static const char *const buttons[]={"A","B","X","Y","Select","Guide","Start","L3","R3",
@@ -61,6 +78,14 @@ int menu_apply(const XwSettings *draft, int save, int modern, char *error, size_
     if (modern>=0 && !AeronConfigFile_SetBool(doc,XW_MODERN_KEY,modern,&detail)) {
         AeronConfigFile_Destroy(doc);
         return XwSettings_FileError(&detail,error,capacity);
+    }
+    for(int i=0;save && i<FX_COUNT;i++) {
+        unsigned bit=1u<<i;
+        if(((m.effects^fx_mask)&bit) &&
+           !AeronConfigFile_SetBool(doc,effects[i].key,!!(m.effects&bit),&detail)) {
+            AeronConfigFile_Destroy(doc);
+            return XwSettings_FileError(&detail,error,capacity);
+        }
     }
     int ok=XwSettings_WriteDocument(doc,draft,XwConfig_Settings(),XwConfig_DefaultSettings(),error,capacity)
            && XwConfig_UpdateUser(doc,save,error,capacity);
@@ -157,11 +182,13 @@ static void rows(void)
     case PAGE_VIDEO:
         renderer_row(XwProfile_HasMission()?
             XwGameVersion_Year(XwProfile_MissionFlight()->version):next_year());
+        for(int i=0;i<FX_COUNT;i++)
+            row(EFFECT+i,effects[i].name,m.modern?on(m.effects&(1u<<i)):"Modern only");
         number(BRIGHTNESS,"Brightness",g->brightness,0);
         row(BACKDROPS,"Backdrops",on(g->backdropsEnabled));
         row(STARS,"Detailed starfield",on(g->highDetailStarfield));
         row(DEBRIS,"Space debris",on(g->debrisEnabled));
-        row(GLOW,"Engine glow",on(g->engineGlowEnabled));
+        row(GLOW,"Original engine glow",on(g->engineGlowEnabled));
         number(FIGHTERS,"Starfighter detail",g->starfighterDetail,0);
         number(SHIPS,"Starship detail",g->starshipDetail,0);
         number(STATION,"Death Star detail",g->deathStarDetail,0);
@@ -320,6 +347,10 @@ static void change(int d,int activate)
     XwSettings *s=&m.draft;
     XwShellPreferences *g=&s->game.preferences;
     int r=id();
+    if(r>=EFFECT && r<EFFECT+FX_COUNT) {
+        if(m.modern) m.effects^=1u<<(r-EFFECT);
+        return;
+    }
     switch(r) {
     case ENGINE: {
         const char *next=editions_next(s->flight_version,d);
@@ -409,6 +440,7 @@ static void open_page(int initial, const AeronInputSnapshot *in)
     m.open=m.changed=1;
     m.draft=*XwConfig_Settings();
     m.modern=gl98_modern;
+    m.effects=fx_mask;
     m.model=-1;
     for(size_t j=0;j<m.draft.controller.count;j++)
         if(m.draft.controller.models[j].kind==AERON_CONTROLLER_KIND_GAMEPAD) { m.model=j; break; }
@@ -429,6 +461,7 @@ static int close_menu(int quit)
         m.changed=1;
         return 1;
     }
+    fx_mask=m.effects;
     if(m.renderer_edited) gl98_set_modern(m.modern);
     XwPreferences_ApplyPending();
     fprintf(stderr,"OpenXW: settings saved, next flight %s, frontend %s\n",
@@ -545,6 +578,8 @@ int menu_draw(void)
     if(r==ENGINE && XwProfile_HasMission())
         SET(p.help,"Flying %d now. Next mission uses %d.",
             XwGameVersion_Year(XwProfile_MissionFlight()->version),next_year());
+    if(r>=EFFECT && r<EFFECT+FX_COUNT)
+        SET(p.help,"%s",m.modern?effects[r-EFFECT].help:"Choose Modern above to enable these effects.");
     if(r==RENDERER) {
         int active=XwGameVersion_Year(XwProfile_MissionFlight()->version);
         if(XwProfile_HasMission() && active!=next_year())
