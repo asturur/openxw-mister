@@ -2,15 +2,9 @@
 
 An experimental ARMv7 port of [OpenXW](https://github.com/elyosh/OpenXW)
 for [Pinedra Collection](https://github.com/pinedra-collection/collection).
-This first build targets the **1994 X-Wing Collector's CD-ROM**. It uses
-the software flight renderer and Landru menus at 320 × 200 with output
-at 640 × 480. Bring your own game files.
-
-The ARM title builds and passes synthetic input, framebuffer, audio and
-installation tests. **Gameplay on MiSTer is unverified.** The 1998 edition
-and desktop remaster are outside this first build.
-See [installation and controls](port/README.md), [Collection PR #126](https://github.com/pinedra-collection/collection/pull/126)
-and [reproduction notes](release/README.md).
+Launch **OpenXW** once and use **F11 → Game → Flight engine** to choose
+1993, 1994 or 1998. All three engines use the same pilots, controls and settings.
+Bring your own game files. Each edition works on its own.
 
 ## Build
 
@@ -21,7 +15,6 @@ gh repo clone asturur/openxw-mister
 cd openxw-mister
 bash scripts/setup.sh
 JOBS=6 bash scripts/package.sh
-bash scripts/test.sh
 ```
 
 Setup retrieves [the engine fork](https://github.com/asturur/OpenXW),
@@ -31,13 +24,242 @@ and verifies the Pinedra 0.5.83 development runtime. It builds the
 Use `bash scripts/setup.sh --snapshot` instead on a fresh checkout to
 recover the engine inputs from the [source backup](upstream/README.md).
 
-`build/openxw-mister.tar.gz` holds the Collection title. The shared runtime,
-Config and launcher come from Collection. This archive alone does not install
-the catalogue entry. For tests on an existing Collection installation, copy
-the contents of `build/openxw-mister/` into `/media/fat/pinedra/openxw/`.
-With the 1994 files under `/media/fat/games/pinedra/openxw/` and Pinedra
-running, use `bash /media/fat/pinedra/openxw/run.sh --check-installation`
-to check the data. A local `game-data/` folder is ignored by Git.
+## Installation
+
+The default build creates `build/openxw-gl98-mister.tar.gz`. On an existing
+Pinedra Collection installation, copy the contents of the unpacked title
+folder to `/media/fat/pinedra/openxw-gl98/`. Copy `shortcuts/openxw-gl98.txt`
+to `/media/fat/pinedra/cores.d/` and `shortcuts/OpenXW.mgl` to
+`/media/fat/_Pinedra Collection/`. When upgrading, move the two old dated
+shortcuts out of the Collection folder and replace the old registration file.
+
+Install any combination of editions under `/media/fat/games/pinedra/openxw-gl98/`.
+The board outputs 960 × 720 throughout.
+
+| Flight engine | Artwork and flight | Extracted files |
+| --- | --- | --- |
+| 1993 | Original VGA cockpit, flat-shaded ships | B-Wing installation in `1993/` |
+| 1994 | VGA cockpit, Gouraud shading and CD speech | GOG disc image in `1994/game.gog` or full extracted CD under `1994/` |
+| 1998 | 640 × 480 cockpit and textured 3D | `IVFiles`, `X-Wing Data` and `XWINGCD` at the root or together under `1998/` |
+
+Run `bash /media/fat/pinedra/openxw-gl98/run.sh --check-installation` to
+list detected installations. A standalone floppy installation also works
+at the root. The DOS frontend and AdLib music use the CD when installed. Otherwise
+they use the floppy adapter when the 1993 data is available.
+Some floppy sound effects are missing because the banks differ.
+
+All engines use `user/` under the game data folder. Back up `user/` and
+`user93/` before upgrading. Copy any unique pilots you want to keep from
+`user93/` without overwriting existing names. The launcher leaves the old
+folder alone. Use the same flight engine to resume a saved mission or replay.
+
+### Settings and controls
+
+Press **F11** or **Select/Back** to open settings. **Esc** also works in
+ordinary menus and live flight. Dialogs, text entry and the recorder keep
+their own Esc behavior. **Start** pauses and resumes flight with the
+default mapping. It leaves settings alone.
+
+Choose **Flight engine** and **Flight renderer** together on **Game**.
+The menu shows only installed editions. Each renderer sets the 3D resolution
+automatically. MiSTer output stays at 960 × 720 so switching keeps the same
+display mode and pointer coordinates.
+
+| Flight engine | Classic | Modern (default) | Cockpit artwork |
+| --- | --- | --- | --- |
+| 1993 Floppy | 320 × 200 | 960 × 720 | 1993 |
+| 1994 CD | 320 × 200 | 960 × 720 | 1994 |
+| 1998 Windows | 640 × 480 | 960 × 720 | 1998 |
+
+* **Flight engine** applies at the next mission selection. A mission
+  already selected keeps its engine. Changing edition selects native timing
+  for DOS and unlocked timing for 1998. Adjust **Flight update rate** separately.
+* **Flight renderer** applies when you close settings and saves one preference
+  across editions. **Game** previews the next mission. **Video** shows the
+  same choice for your current mission. When the two differ, the help line
+  gives both render sizes. Press **Tab** during flight to toggle temporarily
+  without changing the saved preference. In settings, Tab changes pages.
+* **Menus and cutscenes** takes effect on the next launch. **In-flight
+  menus** follows that choice by default and can be set independently.
+* **Tab** or **L1/R1** changes pages. Use arrows, D-pad or mouse to navigate.
+  Page Up/Down and the wheel scroll. **Esc**, **Select** or **Save and
+  return** saves to `user/config.yaml` and resumes the game.
+* On **Pad**, set the stick axes, inversion and dead zones. Scroll down
+  past **Restore pad defaults** for the action list. Choose an action with
+  **Enter/A**, release the button, then press the desired control. Confirm
+  to move a binding from another action. **Delete/X** clears the selected
+  action. **Keys** works similarly for keyboard shortcuts. Menu navigation
+  stays available when flight commands change. Invert pitch affects
+  flight only. The stick-driven menu pointer follows the stick direction.
+* **C** records and **V** opens the flight recorder. **Esc** in the recorder
+  returns to the cockpit. **Game → Exit game** asks for confirmation.
+
+The earlier [1994 Collection recipe](port/README.md) is available separately
+with `bash scripts/package.sh dos` and `bash scripts/test.sh`. See
+[Collection PR #126](https://github.com/pinedra-collection/collection/pull/126)
+and [reproduction notes](release/README.md) for that build.
+
+### Rendering
+
+Modern on MiSTer uses Pinedra fixed-function GL. The cockpit, instruments
+and menus retain the source artwork. Desktop shader effects, HDR, MSAA
+and temporal upscaling are unavailable.
+
+* **1993 and 1994** share the DOS renderer. Classic presents its indexed
+  320 × 200 image. Modern reprojects the original mesh vertices in eye
+  space before VGA rounding. It uses OpenXW Modern's layout code and
+  polygon triangulation and draws the resulting triangles at 960 × 720.
+  The original visibility pass still runs on ARM to keep cockpit cutouts,
+  markings, sprites and HUD writes. Lines, faces crossing the near plane
+  and unsupported geometry retain the classic rasterization. This hybrid
+  can show small seams where the two resolutions meet.
+* **1998** uses Aeron's Direct3D execute-buffer interpreter. Modern scales
+  projected positions before rasterization and renders color and depth at
+  960 × 720. Classic uses 640 × 480. Pinedra draws the textured triangles
+  with depth, alpha testing and blending.
+
+The port retains the cockpit and its aperture for the current
+view. The remaster's glyph, fill, sprite and radar events plus the original
+restore and throttle writes identify the instrument regions to refresh.
+The game already checks speed changes before printing its digits.
+Small separate textures avoid a full driver-side texture copy after a
+sub-image write. Changing the view or exhausting the bounded region list
+rebuilds the base. The 1998 cockpit uses instrument events to avoid scanning for differences.
+
+The 1998 engine defaults to OpenXW's unlocked flight timing. Native mode waits
+for eight 4 ms ticks, typically two refreshes at 60 Hz. The DOS profiles
+retain native timing. The 1998 renderer records stars as the game plots
+them on the cleared back buffer and submits a batch of one-pixel GL points.
+Other CPU writes still take the full DirectDraw upload path.
+
+In 1998 Modern, the sky pass replaces a redundant clear and the scene
+draws directly into the 960 × 720 window. The port retains the draw commands
+for repeated frames and reconstructs the DirectDraw texture on demand for
+readback, copies and overlays.
+
+On MiSTer core 1.6.3, the 1998 Proving Grounds with unlocked timing, cockpit
+and 48 kHz audio reached about 49 new frames/s uncapped before these changes,
+61–62 with the clear deferred and 94.8–99.1 with direct rendering. With
+VSync enabled, seven consecutive three-second samples each measured 60.0 new
+frames/s and zero reported stream underruns. These short steady-flight tests
+exclude startup and do not predict performance in heavier missions or DOS.
+
+Short 640 × 480 Proving Grounds tests used core 1.6.3 and driver 0.5.81.
+In steady flight the native build submitted 29–30 new 3D frames per second.
+Unlocked timing reached 51–52 with the full starfield upload. Drawing
+the stars as points reached 60 with VSync, or about 90 with PND_VSYNC=0.
+These rates count frames with new 3D submissions, excluding loading.
+The normal launcher requests VSync. For a one-run throughput test, set
+`PND_VSYNC=0` after sourcing Pinedra settings and enable `XW_STATS=1`
+and `PND_STATS=45` before starting the game.
+
+The first training mission was entered directly with a temporary pilot.
+Normal registration was checked separately. Campaigns, other ships,
+saves and longer sessions need more testing. Aeron logs some unrecognized
+Direct3D state tokens. Texture handles can retain GPU memory until shutdown.
+
+The desktop remaster shader pipeline, external CD music and MT32-pi output
+are outside this build. For future MT32-pi work the iMUSE backend
+interface exposes channel events and Roland instrument data. The physical
+transport and audio return still need to be established.
+
+### Audio timing
+
+The dual-edition build runs the iMUSE output bus and SDL device at 48 kHz
+stereo. Digital effects still consume 22,050 source frames per second.
+The NEON renderer combines the original SB16 filter with fractional
+rate conversion. It skips silent blocks after the filter tail decays.
+When the filter is disabled the held waveform has one extra 44.1 kHz
+sample of delay. AdLib uses the first nine channels of the OPL emulator.
+At 48 kHz it interpolates just the two outputs the game uses. A constant
+divisor avoids software division on Cortex-A9. Other rates use the original
+resampler. FM4 retains both banks. The standalone 1994 package is unchanged.
+
+Run `bash scripts/test-audio48.sh` after setup to test synthetic stereo
+samples, input consumption, silence, queue wrap and nine-channel OPL
+output against the original chip at 48 and 44.1 kHz. This needs no game data.
+
+For on-board profiling, configure the GL build with `-DXW_DIAGNOSTIC=ON`
+and run with `XW_STATS=1`. The reference build also sets
+`-DXW_REFERENCE_AUDIO=ON`. In diagnostics only, `XW_NO_OUTPUT=1` leaves
+the device paused while the game's audio events continue. The wave time
+is included in the render time. Add advance, render and callback to get
+the measured CPU milliseconds per second across the three threads.
+
+| Proving Grounds, VSync off | Original audio | 48 kHz audio |
+| --- | ---: | ---: |
+| 1998 | 113 ms/s | 47 ms/s |
+| 1993 with AdLib | 367 ms/s | 274 ms/s |
+
+These flight measurements predate the stereo resampler change. Each value
+averages five three-second samples after startup and the first flight interval.
+The mixer reported zero stream underruns in the optimized tests. SDL
+occasionally reported another MrAudio writer during startup.
+These counters measure the game and mixer, excluding downstream device work.
+
+A standalone DE10-Nano test of the stereo resampler used three runs of
+three seconds each at 48 kHz with synthetic AdLib notes. With three voices,
+synthesis fell from 139 to 127 ms/s of CPU time. With nine voices it fell
+from 221 to 206 ms/s. All stereo samples matched. These results cover only
+the synthesizer. OpenXW renders the music on the `xw-imuse` worker and SDL
+consumes the queued audio on a separate thread. Pinedra's `PND_AUDIO_CORE`
+setting applies to the SDL thread.
+
+### Offline capture
+
+Use Python 3 and a local Pinedra GPU checkout with its model and driver
+(tested with 0.5.81 and production link headers from runtime 0.5.83).
+Place each game under `game-data/1993`, `game-data/1994` or `game-data/1998`,
+or set `XW_DATA` to an absolute path for one edition. The capture harness
+checks the packaged binary, then runs a separate ARM executable with an
+emulated device, read-only data and a temporary pilot.
+
+```sh
+export PINEDRA_DRIVER=/absolute/path/to/pinedra-gpu/driver
+bash scripts/capture-gl98.sh switch
+bash scripts/capture-gl98.sh shortcuts
+bash scripts/capture-gl98.sh settings
+bash scripts/capture-gl98.sh pad
+bash scripts/capture-gl98.sh bindings
+bash scripts/capture-gl98.sh axes
+bash scripts/capture-gl98.sh renderer
+XW_RETAIN_TEST=repeat XW_FRAME=4 bash scripts/capture-gl98.sh flight
+XW_RETAIN_TEST=copy XW_FRAME=4 bash scripts/capture-gl98.sh flight
+XW_MODE=1994 bash scripts/capture-gl98.sh flight
+XW_MODE=1994 bash scripts/capture-gl98.sh toggle
+XW_MODE=320 bash scripts/capture-gl98.sh classic
+XW_MODE=320 bash scripts/capture-gl98.sh menu
+XW_MODE=320 bash scripts/capture-gl98.sh flight
+XW_MODE=320 bash scripts/capture-gl98.sh replay
+XW_MODE=640 bash scripts/capture-gl98.sh replay
+bash scripts/capture-gl98.sh menu
+XW_THROTTLE_TEST=1 XW_FRAME=152 bash scripts/capture-gl98.sh flight
+```
+
+The switch test needs at least two edition folders. With all three it
+flies 1998 → 1993 → 1994 → 1998 in one process and checks that the active
+mission stays pinned until exit. The test runner bypasses the pilot picker
+and debrief. The bindings test moves a gamepad button and checks the
+saved profile. The settings and pad captures show the menu pages.
+
+The model writes the selected frame to `result.png` in `build/glmenu`,
+`build/glshot` or `build/glreplay` (add `93` or `94` for DOS).
+The axes test flips pitch through the Pad page and checks the sign of both
+flight and menu input. The renderer test saves Classic and verifies that a
+temporary Tab toggle survives an unrelated save without changing that
+preference. Compare the repeat and copy PNGs with a normal frame 4 capture
+to check retained commands and texture reconstruction.
+The toggle test switches to Classic and back during live flight.
+The replay test sends C, V and Esc via SDL. It checks that the recorder
+opened and that control returned to the pilot in the same flight.
+The capture build checks the updated cockpit against the complete CPU
+image on every frame. The throttle test also checks that the speed digits
+changed. To verify the starfield, run the same 1998 flight capture with
+`XW_REFERENCE_SKY=1` and compare the PNGs. Direct training uses a fixed
+backdrop seed for this comparison. The reference capture uploads the full
+sky. The harness rejects blank output, unsupported Pinedra calls,
+dropped vertices and bin overflow. Keep captures local as they contain
+game artwork.
 
 ## Development
 

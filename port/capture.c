@@ -1,0 +1,66 @@
+// The emulated driver records real Pinedra commands for offline model replay.
+#include "gl_int.h"
+#include "gl98.h"
+#include "hud.h"
+#include "menu.h"
+#include "xw_runtime/runtime/flight_sim.h"
+#include "xw/flight/replay/replay.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+static pnd_dev *device;
+
+int capture_init(void)
+{
+    device = dev_open(1, 0);
+    if (!device) return 0;
+    pnd_gl_config config = {
+        .width = 960, .height = 720, .framebuffers = 2,
+        .fast = 1, .discard_on_swap = 1, .vp_scale = {1, 1},
+        .capture_dir = getenv("XW_CAPTURE_DIR"), .capture_frame = UINT32_MAX
+    };
+    pnd_gl_create(device, &config);
+    return 1;
+}
+
+int capture_present(unsigned triangles, int indexed)
+{
+    static unsigned draws;
+    static int saw_replay;
+    if (g_replayviewmode) saw_replay = 1;
+    const char *limit = getenv("XW_FRAME");
+    unsigned frame = limit ? (unsigned)atoi(limit) : 10;
+    int training = getenv("XW_TRAIN") != NULL;
+    int done = (!training || triangles || indexed) && ++draws >= frame;
+    if (getenv("XW_MENU_TEST")) done=test_menu_done();
+    if (indexed && training) fprintf(stderr, "VGA frame %u\n", draws);
+    if (triangles) fprintf(stderr, "Flight frame %u: %u DX5 triangles\n", draws, triangles);
+    if (done) g->cfg.capture_frame = g->frame;
+    pnd_gl_swap();
+    const pnd_gl_stats *s = pnd_gl_get_stats();
+    if (done || s->frame > 600) {
+        fprintf(stderr, "Starfield: %u points\n", gl98_stars);
+        fprintf(stderr, "Cockpit: %u uploads in %u frames, %u speed glyphs\n", gl98_updates, gl98_cockpits, hud_speed_glyphs);
+        fprintf(stderr, "Frame %u: unsupported=%llu dropped=%llu overflow=%u\n", s->frame,
+                (unsigned long long)s->unsupported, (unsigned long long)s->vtx_dropped, s->bin_overflow);
+        if (getenv("XW_REPLAY_TEST")) {
+            if (!saw_replay || !XwFlightSim_IsPlayerControl() || XwFlightSim_IsPaused()) {
+                fprintf(stderr, "Replay test failed to return control to the pilot\n");
+                return -1;
+            }
+            fprintf(stderr, "Replay test returned to live flight\n");
+        }
+        if (getenv("XW_THROTTLE_TEST") && hud_speed_glyphs <= 3) {
+            fprintf(stderr, "Throttle test did not update the speed display\n");
+            return -1;
+        }
+        return done && !s->unsupported && !s->vtx_dropped && !s->bin_overflow ? 0 : -1;
+    }
+    return 1;
+}
+
+void capture_shutdown(void)
+{
+    pnd_gl_destroy();
+    dev_close(device);
+}

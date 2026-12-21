@@ -1,4 +1,6 @@
-# Star Wars: X-Wing on MiSTer
+# 1994 Collection recipe
+
+For the unified **1993, 1994 and 1998** release, see the [OpenXW installation and controls](../README.md#installation).
 
 This initial port targets the **1994 Collector's CD-ROM**. It uses
 [OpenXW](https://github.com/elyosh/OpenXW)'s original-resolution software

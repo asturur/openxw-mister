@@ -2,20 +2,32 @@
 #include "io.h"
 #include <SDL2/SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static SDL_Window *window;
+#ifdef XW_GL98
+static SDL_GLContext context;
+#else
 static SDL_Renderer *renderer;
+#endif
 static SDL_GameController *pad;
 static SDL_AudioDeviceID device;
+#ifndef XW_GL98
 static SDL_Texture *screen, *overlay;
 static int ow, oh;
+#endif
 
 int io_init(void)
 {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) < 0) goto fail;
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+    window = SDL_CreateWindow("OpenXW", 0, 0, 960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+    if (!window || !(context = SDL_GL_CreateContext(window)) || SDL_GL_SetSwapInterval(1)) goto fail;
+#else
     window = SDL_CreateWindow("OpenXW", 0, 0, 640, 480, 0);
     if (!window) goto fail;
+#ifndef XW_GL98
     int dummy = !strcmp(SDL_GetCurrentVideoDriver(), "dummy");
     renderer = SDL_CreateRenderer(window, -1, dummy ? SDL_RENDERER_SOFTWARE :
                                   SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
@@ -23,6 +35,8 @@ int io_init(void)
     screen = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, 320, 200);
     if (!screen) goto fail;
     SDL_SetTextureScaleMode(screen, SDL_ScaleModeNearest);
+#endif
+#endif
     SDL_ShowCursor(SDL_DISABLE);
     SDL_StartTextInput();
     return 1;
@@ -35,9 +49,13 @@ fail:
 void io_shutdown(void)
 {
     if (pad) SDL_GameControllerClose(pad);
+#ifdef XW_GL98
+    if (context) SDL_GL_DeleteContext(context);
+#else
     SDL_DestroyTexture(overlay);
     SDL_DestroyTexture(screen);
     SDL_DestroyRenderer(renderer);
+#endif
     SDL_DestroyWindow(window);
     SDL_Quit();
 }
@@ -53,6 +71,13 @@ int io_audio(void (*callback)(void *, uint8_t *, int), void *data)
 void io_close_audio(void) { if (device) SDL_CloseAudioDevice(device); device = 0; }
 int io_pause(int paused) { SDL_PauseAudioDevice(device, paused); return device != 0; }
 
+#ifdef XW_GL98
+int io_present(void)
+{
+    SDL_GL_SwapWindow(window);
+    return 1;
+}
+#else
 int io_layer(const AeronPixelLayerDesc *layer)
 {
     const AeronPixelFrameView *f = &layer->frame;
@@ -98,7 +123,16 @@ int io_present(void)
     SDL_RenderPresent(renderer);
     return SDL_RenderClear(renderer) == 0;
 }
-int io_warp(int x, int y) { SDL_WarpMouseInWindow(window, x, y); return 1; }
+#endif
+// Keep the virtual pointer aligned with Landru and the settings overlay.
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+static int logical(int n) { return n*2/3; }
+static int physical(int n) { return (n*3+1)/2; }
+#else
+static int logical(int n) { return n; }
+static int physical(int n) { return n; }
+#endif
+int io_warp(int x, int y) { SDL_WarpMouseInWindow(window, physical(x), physical(y)); return 1; }
 int io_relative(int on) { return !SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE); }
 
 static void controller(AeronControllerSnapshot *p)
@@ -132,6 +166,29 @@ static void controller(AeronControllerSnapshot *p)
 int io_events(AeronInputSnapshot *in)
 {
     SDL_Event e;
+#ifdef XW_CAPTURE
+    // Test the real SDL keyboard path with a temporary training pilot.
+    static int tick;
+    if (getenv("XW_REPLAY_TEST")) {
+        // Record, view the recording, then return to live flight.
+        ++tick;
+        if (tick == 18 || tick == 21 || tick == 38 || tick == 41 || tick == 67 || tick == 70) {
+            SDL_Event input = {0};
+            input.type = tick == 18 || tick == 38 || tick == 67 ? SDL_KEYDOWN : SDL_KEYUP;
+            input.key.keysym.scancode = tick < 30 ? SDL_SCANCODE_C :
+                                        tick < 50 ? SDL_SCANCODE_V : SDL_SCANCODE_ESCAPE;
+            SDL_PushEvent(&input);
+        }
+    } else if (getenv("XW_THROTTLE_TEST")) {
+        ++tick;
+        if (tick == 40 || tick == 47 || tick == 140 || tick == 147) {
+            SDL_Event input = {0};
+            input.type = tick == 40 || tick == 140 ? SDL_KEYDOWN : SDL_KEYUP;
+            input.key.keysym.scancode = tick < 100 ? SDL_SCANCODE_BACKSPACE : SDL_SCANCODE_BACKSLASH;
+            SDL_PushEvent(&input);
+        }
+    }
+#endif
     AeronMouseSnapshot *m = &in->mouse;
     while (SDL_PollEvent(&e)) {
         switch (e.type) {
@@ -160,8 +217,8 @@ int io_events(AeronInputSnapshot *in)
             in->text_length = strlen(in->text);
             break;
         case SDL_MOUSEMOTION:
-            m->raw_x = e.motion.x;
-            m->raw_y = e.motion.y;
+            m->raw_x = logical(e.motion.x);
+            m->raw_y = logical(e.motion.y);
             m->relative_x += e.motion.xrel;
             m->relative_y += e.motion.yrel;
             m->buttons = e.motion.state;
@@ -170,8 +227,8 @@ int io_events(AeronInputSnapshot *in)
         case SDL_MOUSEBUTTONUP: {
             if (!e.button.button || e.button.button > 32) break;
             uint32_t bit = 1u << (e.button.button - 1);
-            m->raw_x = e.button.x;
-            m->raw_y = e.button.y;
+            m->raw_x = logical(e.button.x);
+            m->raw_y = logical(e.button.y);
             if (e.type == SDL_MOUSEBUTTONDOWN) {
                 m->buttons |= bit;
                 m->pressed_buttons |= bit;
@@ -192,6 +249,7 @@ int io_events(AeronInputSnapshot *in)
     return 1;
 }
 
+#ifndef XW_GL98
 // Exercise the actual streaming texture, scale and button edges on SDL's dummy driver.
 int io_test(void)
 {
@@ -217,3 +275,4 @@ int io_test(void)
            io_events(&input) && input.key_pressed[AERON_KEY_SPACE] && input.key_released[AERON_KEY_SPACE] &&
            !input.key_down[AERON_KEY_SPACE];
 }
+#endif
