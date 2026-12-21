@@ -138,7 +138,7 @@ static void params(GLenum min, GLenum mag, GLenum wrap)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 }
 
-static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
+static void textured_quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend, float bias)
 {
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
@@ -153,12 +153,26 @@ static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
     float x = r.x*gl98_scale, y = r.y*gl98_scale;
     float x1 = (r.x+r.width)*gl98_scale, y1 = (r.y+r.height)*gl98_scale;
-    const float v[][6] = {{x,y,0,1,0,0}, {x1,y,0,1,1,0}, {x,y1,0,1,0,1}, {x1,y1,0,1,1,1}};
+    float u=bias/r.width, t=bias/r.height;
+    const float v[][6] = {{x,y,0,1,u,t}, {x1,y,0,1,1+u,t}, {x,y1,0,1,u,1+t}, {x1,y1,0,1,1+u,1+t}};
     glEnableClientState(GL_VERTEX_ARRAY);
     glEnableClientState(GL_TEXTURE_COORD_ARRAY);
     glVertexPointer(4, GL_FLOAT, sizeof v[0], v);
     glTexCoordPointer(2, GL_FLOAT, sizeof v[0], &v[0][4]);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
+{
+    textured_quad(name,r,blend,0);
+}
+
+// At 3:2 magnification every third output sample lands exactly between
+// texels. Different texture sizes can round that tie in opposite directions.
+// Bias by the same small fraction of a source texel for every cockpit layer.
+static void cockpit_quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
+{
+    textured_quad(name,r,blend,gl98_scale==1.5f ? -1.f/16 : 0);
 }
 
 // Exact floor(v * 255 / 31) for every 5-bit value. For 6 bits the
@@ -277,10 +291,17 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
     static int smoothed;
     int reset = !cockpit || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
     smoothed=fx_enabled(FX_SMOOTH);
+#ifdef XW_CAPTURE
+    if (getenv("XW_FULL_COCKPIT")) reset=1;
+#endif
     for (unsigned i = 0; !reset && i < hud_count; ++i) {
         HudRect r = hud_rects[i];
         r.x &= ~7;
         r.right = (r.right+7) & ~7;
+        // Even source edges have integer output coordinates. The first
+        // and last glyph rows must also cover the digits on the base.
+        r.y &= ~1;
+        r.bottom = (r.bottom+1) & ~1;
         if ((r.right-r.x) * (r.bottom-r.y) == 640*480 || !add_instrument(r)) reset = 1;
     }
     if (reset) {
@@ -290,7 +311,7 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
         upload_patch(l, cockpit, (HudRect){0,0,640,480});
     }
     hud_reset();
-    quad(cockpit, l->logical_rect, l->blend_mode);
+    cockpit_quad(cockpit, l->logical_rect, l->blend_mode);
     for (unsigned i = 0; i < instrument_count; ++i) {
         Instrument *p = &instruments[i];
         HudRect r = p->rect;
@@ -298,7 +319,7 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
             upload_patch(l, p->texture, r);
             p->changed = 0;
         }
-        quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
+        cockpit_quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
             r.right-r.x, r.bottom-r.y}, l->blend_mode);
     }
     gl98_times[4] += Aeron_NowUs() - stamp;

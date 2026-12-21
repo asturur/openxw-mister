@@ -153,6 +153,9 @@ The game already checks speed changes before printing its digits.
 Small separate textures avoid a full driver-side texture copy after a
 sub-image write. Changing the view or exhausting the bounded region list
 rebuilds the base. The 1998 cockpit uses instrument events to avoid scanning for differences.
+Its base and patch textures use the same nearest-neighbor sampling offset
+at 1.5× scale. Even source edges keep patch boundaries on whole output
+pixels and prevent remnants of earlier digits.
 
 The 1998 engine defaults to OpenXW's unlocked flight timing. Native mode waits
 for eight 4 ms ticks, typically two refreshes at 60 Hz. The DOS profiles
@@ -307,6 +310,16 @@ capture at the same tick using both `XW_DOS_READBACK=1` and
 `XW_DOS_REFERENCE=1` to enable the full software sweep. Set
 `XW_DOS_DENSE=1` to exercise the dense overlay fallback. These options
 apply only to the capture build.
+
+Check 1998 speed, clock and center-display updates against a full redraw.
+The two PNGs should match exactly. Use frame 700 to check the stopped ship.
+
+```sh
+XW_THROTTLE_TEST=1 XW_FRAME=380 bash scripts/capture-gl98.sh flight
+cp build/glshot/result.png build/patches.png
+XW_FULL_COCKPIT=1 XW_THROTTLE_TEST=1 XW_FRAME=380 bash scripts/capture-gl98.sh flight
+cmp build/patches.png build/glshot/result.png
+```
 
 The switch test needs at least two edition folders. With all three it
 flies 1998 → 1993 → 1994 → 1998 in one process and checks that the active

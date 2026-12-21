@@ -56,7 +56,7 @@ arm=(docker run --rm --platform linux/arm/v7 --ulimit core=0 --network none --tm
 run=$(mktemp -d "$capture/frame.XXXXXX")
 "${arm[@]}" -v "$PWD/build/gltest/openxw:/game/openxw:ro" \
     -v "$PWD/build/gltest/libxw_io.so:/game/libxw_io.so:ro" \
-    -e XW_DOS_REFERENCE -e XW_DOS_READBACK -e XW_DOS_DENSE \
+    -e XW_FULL_COCKPIT -e XW_DOS_REFERENCE -e XW_DOS_READBACK -e XW_DOS_DENSE \
     -v "$run:/capture" -e XW_CHASE_FX -e XW_TEST_TUNNEL -e XW_FX_TEST -e XW_RETAIN_TEST -e XW_THROTTLE_TEST -e XW_REFERENCE_SKY -e XW_CAPTURE_DIR=/capture "${opts[@]}" \
     debian:bullseye-slim sh -ec 'mkdir /tmp/user; timeout 120 ./openxw --skip-intro'
 python3 -B "$driver/tools/render_capture.py" "$run" --png "$run/result.png"

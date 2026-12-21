@@ -715,10 +715,10 @@ index 0000000000000000000000000000000000000000..b7f6eda96936b4046a13f3b4a2b0d77c
 +bash "$here/compile.sh" "$d" "$work" collection
 diff --git a/ports/openxw/capture.c b/ports/openxw/capture.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..8210b04e42651beb91244dd78ee20af3aa5ae3e2
+index 0000000000000000000000000000000000000000..3342e5f80acd7146c6fe1fc75509978803a1ebcd
 --- /dev/null
 +++ b/ports/openxw/capture.c
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,78 @@
 +// The emulated driver records real Pinedra commands for offline model replay.
 +#include "gl_int.h"
 +#include "gl98.h"
@@ -760,7 +760,9 @@ index 0000000000000000000000000000000000000000..8210b04e42651beb91244dd78ee20af3
 +    if (done) g->cfg.capture_frame = g->frame;
 +    pnd_gl_swap();
 +    const pnd_gl_stats *s = pnd_gl_get_stats();
-+    if (done || s->frame > 600) {
++    // A complete throttle-to-zero run takes longer than 600 frames.
++    unsigned limit_frame=getenv("XW_THROTTLE_TEST") ? 1000 : 600;
++    if (done || s->frame > limit_frame) {
 +        if (getenv("XW_DOS_READBACK")) {
 +            if (!Dos94_display || !gl98_modern || !indexed) return -1;
 +            dos_hd_classic();
@@ -1973,10 +1975,10 @@ index 0000000000000000000000000000000000000000..497cf98723ce68b7344555615ec9860b
 +void fx_shade(float const *a,float const *b,float const *c,uint8_t *ca,uint8_t *cb,uint8_t *cc,int dos);
 diff --git a/ports/openxw/gl98.c b/ports/openxw/gl98.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa41f84574
+index 0000000000000000000000000000000000000000..840eb3e638c09c1ae487f5ad6eac07408320a645
 --- /dev/null
 +++ b/ports/openxw/gl98.c
-@@ -0,0 +1,894 @@
+@@ -0,0 +1,915 @@
 +// Fixed-function implementation of the Aeron calls used by classic DirectDraw and DX5.
 +// The engine still owns the execute-buffer interpreter, texture decoding and draw order.
 +#include "gl98.h"
@@ -2117,7 +2119,7 @@ index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa
 +    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 +}
 +
-+static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
++static void textured_quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend, float bias)
 +{
 +    glDisable(GL_DEPTH_TEST);
 +    glDepthMask(GL_FALSE);
@@ -2132,12 +2134,26 @@ index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa
 +    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 +    float x = r.x*gl98_scale, y = r.y*gl98_scale;
 +    float x1 = (r.x+r.width)*gl98_scale, y1 = (r.y+r.height)*gl98_scale;
-+    const float v[][6] = {{x,y,0,1,0,0}, {x1,y,0,1,1,0}, {x,y1,0,1,0,1}, {x1,y1,0,1,1,1}};
++    float u=bias/r.width, t=bias/r.height;
++    const float v[][6] = {{x,y,0,1,u,t}, {x1,y,0,1,1+u,t}, {x,y1,0,1,u,1+t}, {x1,y1,0,1,1+u,1+t}};
 +    glEnableClientState(GL_VERTEX_ARRAY);
 +    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 +    glVertexPointer(4, GL_FLOAT, sizeof v[0], v);
 +    glTexCoordPointer(2, GL_FLOAT, sizeof v[0], &v[0][4]);
 +    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++}
++
++static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
++{
++    textured_quad(name,r,blend,0);
++}
++
++// At 3:2 magnification every third output sample lands exactly between
++// texels. Different texture sizes can round that tie in opposite directions.
++// Bias by the same small fraction of a source texel for every cockpit layer.
++static void cockpit_quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
++{
++    textured_quad(name,r,blend,gl98_scale==1.5f ? -1.f/16 : 0);
 +}
 +
 +// Exact floor(v * 255 / 31) for every 5-bit value. For 6 bits the
@@ -2256,10 +2272,17 @@ index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa
 +    static int smoothed;
 +    int reset = !cockpit || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
 +    smoothed=fx_enabled(FX_SMOOTH);
++#ifdef XW_CAPTURE
++    if (getenv("XW_FULL_COCKPIT")) reset=1;
++#endif
 +    for (unsigned i = 0; !reset && i < hud_count; ++i) {
 +        HudRect r = hud_rects[i];
 +        r.x &= ~7;
 +        r.right = (r.right+7) & ~7;
++        // Even source edges have integer output coordinates. The first
++        // and last glyph rows must also cover the digits on the base.
++        r.y &= ~1;
++        r.bottom = (r.bottom+1) & ~1;
 +        if ((r.right-r.x) * (r.bottom-r.y) == 640*480 || !add_instrument(r)) reset = 1;
 +    }
 +    if (reset) {
@@ -2269,7 +2292,7 @@ index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa
 +        upload_patch(l, cockpit, (HudRect){0,0,640,480});
 +    }
 +    hud_reset();
-+    quad(cockpit, l->logical_rect, l->blend_mode);
++    cockpit_quad(cockpit, l->logical_rect, l->blend_mode);
 +    for (unsigned i = 0; i < instrument_count; ++i) {
 +        Instrument *p = &instruments[i];
 +        HudRect r = p->rect;
@@ -2277,7 +2300,7 @@ index 0000000000000000000000000000000000000000..8c4d06be03c63f1a0e9489a01ccf4daa
 +            upload_patch(l, p->texture, r);
 +            p->changed = 0;
 +        }
-+        quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
++        cockpit_quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
 +            r.right-r.x, r.bottom-r.y}, l->blend_mode);
 +    }
 +    gl98_times[4] += Aeron_NowUs() - stamp;

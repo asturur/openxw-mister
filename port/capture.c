@@ -39,7 +39,9 @@ int capture_present(unsigned triangles, int indexed)
     if (done) g->cfg.capture_frame = g->frame;
     pnd_gl_swap();
     const pnd_gl_stats *s = pnd_gl_get_stats();
-    if (done || s->frame > 600) {
+    // A complete throttle-to-zero run takes longer than 600 frames.
+    unsigned limit_frame=getenv("XW_THROTTLE_TEST") ? 1000 : 600;
+    if (done || s->frame > limit_frame) {
         if (getenv("XW_DOS_READBACK")) {
             if (!Dos94_display || !gl98_modern || !indexed) return -1;
             dos_hd_classic();
