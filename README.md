@@ -94,10 +94,12 @@ display mode and pointer coordinates.
 * **C** records and **V** opens the flight recorder. **Esc** in the recorder
   returns to the cockpit. **Game → Exit game** asks for confirmation.
 
-The earlier [1994 Collection recipe](port/README.md) is available separately
-with `bash scripts/package.sh dos` and `bash scripts/test.sh`. See
-[Collection PR #126](https://github.com/pinedra-collection/collection/pull/126)
-and [reproduction notes](release/README.md) for that build.
+The [Collection recipe](port/README.md) in
+[draft PR #126](https://github.com/pinedra-collection/collection/pull/126)
+uses `games/pinedra/openxw/` with year folders. Its installer moves files
+from staging. Use copies. See [reproduction notes](release/README.md).
+The earlier DOS-only build remains available with `bash scripts/package.sh dos`
+and `bash scripts/test.sh`.
 
 ### Rendering
 

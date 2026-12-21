@@ -1,17 +1,17 @@
 diff --git a/ports/README.md b/ports/README.md
-index e5bc1df5a511c728fc5a86974e48774b8690b6e0..627b997f2ab29b899e79895fadcfda759b870f3e 100644
+index e5bc1df5a511c728fc5a86974e48774b8690b6e0..d636b3760c4e1dd68e978cf334184b3a2e2669be 100644
 --- a/ports/README.md
 +++ b/ports/README.md
 @@ -39,6 +39,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
  | Tyrian (`tyrian`) | `tyrian` | OpenTyrian (commit `26e40a2`) | freeware: Get the game downloads Tyrian 2.1, or your copy of Tyrian 2000 (GOG) |
  | Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
  | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) with MiSTer patches | your copy (GOG setup or installed game folder) |
-+| [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra SDL2 | your extracted 1994 Collector's CD-ROM |
++| [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL | 1993 with B-Wing, 1994 CD or 1998 Windows, separately or together |
  | [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
  | [Crazy Taxi](crazytaxi/) (`crazytaxi`) | `crazytaxi` | Pinedra's ports of the arcade game and the Dreamcast game for the SPEC VR2 core, their releases (SHA-256 in `build.sh`) | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`), or your European Dreamcast disc's image |
  
 diff --git a/ports/config/config.c b/ports/config/config.c
-index f5ccd484480dbda20097bceead05554caa9f918e..91bc4dd57acf165dec2fdf0d9c835af9f2d59d61 100644
+index f5ccd484480dbda20097bceead05554caa9f918e..3e243287d89b297df6be849ff33c535ba077ef41 100644
 --- a/ports/config/config.c
 +++ b/ports/config/config.c
 @@ -224,6 +224,9 @@ static const game GAMES[] = {
@@ -19,21 +19,21 @@ index f5ccd484480dbda20097bceead05554caa9f918e..91bc4dd57acf165dec2fdf0d9c835af9
      { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
        { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
 +    { "openxw", "Star Wars: X-Wing", "openxw", "run", "openxw", "OpenXW",
-+      { "RESOURCE/MAINMENU.LFD", "game.gog" }, { "1994 CD", "1994 CD image" }, "",
-+      "The 1994 Collector's CD-ROM, including RESOURCE, CP, CLASSIC and MISSION", NULL, NULL },
++      { "1998/IVFiles/XWING.OPT", "1994", "1993/RESOURCE/BMISSION.LFD" }, { "1998", "1994 CD", "1993" }, "",
++      "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
      /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
       * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
       * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
-@@ -3351,7 +3354,7 @@ static int res_ok(int g, int k)
+@@ -3351,6 +3354,8 @@ static int res_ok(int g, int k)
      if (!strcmp(GAMES[g].id, "cavestory"))
          return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                 || !strcmp(RES[k], "1280x720");
--    if (!strcmp(GAMES[g].id, "abuse"))
-+    if (!strcmp(GAMES[g].id, "abuse") || !strcmp(GAMES[g].id, "openxw"))
++    if (!strcmp(GAMES[g].id, "openxw"))
++        return !strcmp(RES[k], "960x720");
+     if (!strcmp(GAMES[g].id, "abuse"))
          return !strcmp(RES[k], "640x480");
      /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
-      * 960 x 720 and 1280 x 720 */
-@@ -3414,7 +3417,7 @@ static void size_scan(int g)
+@@ -3414,7 +3419,7 @@ static void size_scan(int g)
   * Textures, a switch for every game that is not 16 bits anyway */
  static int set_own(int g)
  {
@@ -42,95 +42,110 @@ index f5ccd484480dbda20097bceead05554caa9f918e..91bc4dd57acf165dec2fdf0d9c835af9
      const char *id = GAMES[g].id;
      if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
          return SET_DL;
-@@ -7673,6 +7676,10 @@ static const struct { const char *id, *text; } DESCS[] = {
+@@ -7673,6 +7678,10 @@ static const struct { const char *id, *text; } DESCS[] = {
               "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
               "Set resolution, FPS cap and filtering in Options > Video. "
               "https://github.com/asturur/mdk-sdl" },
-+    { "openxw", "Fly for the Rebel Alliance in the 1994 Collector's CD-ROM edition. "
-+                "Use the mouse and keyboard in menus. P pauses flight and Alt+F4 quits. "
++    { "openxw", "Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. "
++                "Select or F11 opens settings. Choose the flight engine and renderer on Game. "
 +                "OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
 +                "https://github.com/asturur/openxw-mister" },
  #ifdef PND_OVERLAY
  #include "overlay/config_descs.inc"
  #endif
 diff --git a/ports/config/install.c b/ports/config/install.c
-index 955ecf3ddbda86a62a5813f0b3fd1293f45f2413..d487bd9cc2ccf06aa71c6b4052d9f988dad5247e 100644
+index 955ecf3ddbda86a62a5813f0b3fd1293f45f2413..e2b1dffcb2934fdde10fbfd6e59cd8fcd0a46e2a 100644
 --- a/ports/config/install.c
 +++ b/ports/config/install.c
-@@ -364,6 +364,50 @@ static const rule MDK[] = {
+@@ -364,6 +364,47 @@ static const rule MDK[] = {
  };
  #undef MDK_LEVEL
  #undef MDK_FILE
-+/* Extracted 1994 CD. Match OpenXW's startup checks, then take the remaining cutscenes,
-+ * panels and missions. Do not mix in Windows resources or another game's fonts. */
-+#define XW_FILE(dir, file) R(dir, file, dir, 1, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL)
-+#define XW_ROOT(file, need) R("", file, "", need, 2, PAK_ANY, "RESOURCE/ADLIB.LFD", NULL)
++/* Several editions can be present at once. Require year folders so the
++ * identically named resources never overwrite one another or a pilot. */
++#define XW(dir, file, need) R(dir, file, dir, need, 2, PAK_ANY, NULL, NULL)
++#define XW_DOS(year) \
++    XW(year, "TINY.FNT", 1), XW(year, "MICRO.FNT", 1), XW(year, "VGA.PAC", 1), XW(year, "*.XID", 0), \
++    XW(year "/RESOURCE", "SPECIES.LFD", 1), XW(year "/RESOURCE", "BWING.CFT", 1), \
++    XW(year "/RESOURCE", "ADLIB.LFD", 1), XW(year "/RESOURCE", "*.LFD", 0), \
++    XW(year "/CP", "XWING.INT", 1), XW(year "/CP", "YWING.INT", 1), \
++    XW(year "/CP", "AWING.INT", 1), XW(year "/CP", "BWING.INT", 1), \
++    XW(year "/CP", "XWINGP.PNL", 1), XW(year "/CP", "YWINGP.PNL", 1), \
++    XW(year "/CP", "AWINGP.PNL", 1), XW(year "/CP", "BWINGP.PNL", 1), \
++    XW(year "/CP", "PARTS.PNL", 1), XW(year "/CP", "CAMERAP.PNL", 1), \
++    XW(year "/CP", "CAMERA.LFD", 1), XW(year "/CP", "FILM.LFD", 1), \
++    XW(year "/CP", "*.LFD", 0), XW(year "/CP", "*.PNL", 0), XW(year "/MISSION", "*.*", 1)
++static const long long xw_cd_sizes[] = { 89526528, 0 };
++enum { XW_CD_IMAGE = 0 };
 +static const rule OPENXW[] = {
-+    XW_FILE("RESOURCE", "MAINMENU.LFD"),
-+    XW_FILE("RESOURCE", "BLAST.LFD"),
-+    XW_FILE("RESOURCE", "SFX.LFD"),
-+    XW_FILE("RESOURCE", "SPEECH.LFD"),
-+    XW_FILE("RESOURCE", "XWING.LFD"),
-+    XW_FILE("RESOURCE", "SPECIES.LFD"),
-+    XW_FILE("RESOURCE", "BWING.CFT"),
-+    XW_FILE("RESOURCE", "ADLIB.LFD"),
-+    XW_FILE("RESOURCE", "ROLAND.LFD"),
-+    XW_FILE("RESOURCE", "GMIDI.LFD"),
-+    XW_FILE("RESOURCE", "LGMUSIC.LFD"),
-+    XW_FILE("RESOURCE", "TLMUSIC.LFD"),
-+    XW_FILE("RESOURCE", "INMUSIC.LFD"),
-+    XW_FILE("CP", "XWINGP.PNL"),
-+    XW_FILE("CP", "YWINGP.PNL"),
-+    XW_FILE("CP", "AWINGP.PNL"),
-+    XW_FILE("CP", "BWINGP.PNL"),
-+    XW_ROOT("TINY.FNT", 1),
-+    XW_ROOT("MICRO.FNT", 1),
-+    XW_ROOT("VGA.PAC", 1),
-+    XW_FILE("CP", "PARTS.PNL"),
-+    XW_FILE("CP", "CAMERAP.PNL"),
-+    XW_FILE("CP", "CAMERA.LFD"),
-+    XW_FILE("CP", "FILM.LFD"),
-+    XW_FILE("CP", "XWING.INT"),
-+    XW_FILE("CP", "YWING.INT"),
-+    XW_FILE("CP", "AWING.INT"),
-+    XW_FILE("CP", "BWING.INT"),
-+    XW_FILE("RESOURCE", "MISSIONS.LFD"),
-+    XW_ROOT("*.XID", 0),
-+    R("RESOURCE", "*.LFD", "RESOURCE", 0, 2, PAK_ANY, "ADLIB.LFD", NULL),
-+    R("RESOURCE", "*.CFT", "RESOURCE", 0, 2, PAK_ANY, "ADLIB.LFD", NULL),
-+    R("CP", "*.LFD", "CP", 0, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL),
-+    R("CP", "*.PNL", "CP", 0, 2, PAK_ANY, "../RESOURCE/ADLIB.LFD", NULL),
-+    XW_FILE("MISSION", "*.*"),
-+    XW_FILE("CLASSIC", "*.*"),
++    [XW_CD_IMAGE] = RS(xw_cd_sizes, "1994", "game.gog", "1994", 0, 1, PAK_ANY, NULL, NULL),
++    XW_DOS("1993"),
++    XW("1993", "SMALL.FNT", 0),
++    XW("1993/RESOURCE", "BMISSION.LFD", 1), XW("1993", "TOUR5.XID", 1),
++    XW_DOS("1994"),
++    XW("1994/RESOURCE", "BLAST.LFD", 1), XW("1994/RESOURCE", "SFX.LFD", 1),
++    XW("1994/RESOURCE", "SPEECH.LFD", 1), XW("1994/RESOURCE", "XWING.LFD", 1),
++    XW("1994/RESOURCE", "ROLAND.LFD", 1), XW("1994/RESOURCE", "GMIDI.LFD", 1),
++    XW("1994/RESOURCE", "LGMUSIC.LFD", 1), XW("1994/RESOURCE", "TLMUSIC.LFD", 1),
++    XW("1994/RESOURCE", "INMUSIC.LFD", 1), XW("1994/RESOURCE", "MISSIONS.LFD", 1),
++    XW("1994/RESOURCE", "MAINMENU.LFD", 1), XW("1994/CLASSIC", "*.*", 1),
++    XW("1998/IVFiles", "XWING.OPT", 1), XW("1998/IVFiles", "*.OPT", 0),
++    XW("1998/IVFiles", "*.ACT", 0), XW("1998/IVFiles", "*.LST", 1),
++    XW("1998/X-Wing Data", "*.XID", 1), XW("1998/X-Wing Data", "*.FNT", 1),
++    XW("1998/X-Wing Data", "VGA.PAC", 1), XW("1998/X-Wing Data/CP640", "*.PNL", 1),
++    XW("1998/X-Wing Data/CP640", "*.LFD", 0), XW("1998/X-Wing Data/CP640", "*.INT", 0),
++    XW("1998/X-Wing Data/RESOURCE", "*.ICO", 0),
++    XW("1998/X-Wing Data/RESOURCE", "*.LFD", 1), XW("1998/X-Wing Data/MISSION", "*.*", 1),
++    XW("1998/X-Wing Data/CLASSIC", "*.*", 1), XW("1998/XWINGCD/MUSIC", "*.WAV", 1),
++    XW("1998/XWINGCD/TALK/ACKBAR", "*.*", 1), XW("1998/XWINGCD/TALK/DODONNA", "*.*", 0),
++    XW("1998/XWINGCD/X-WING DATA/RESOURCE", "*.LFD", 0),
 +};
-+#undef XW_FILE
-+#undef XW_ROOT
++#undef XW_DOS
++#undef XW
  #ifdef PND_OVERLAY
  #include "overlay/install_rules.inc"
  #endif
-@@ -433,6 +477,8 @@ static const game_rules GAMES[] = {
+@@ -433,6 +474,8 @@ static const game_rules GAMES[] = {
        "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
      GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
        "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
-+    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes the 1994 Collector's CD-ROM.",
-+      "the extracted 1994 CD folder with RESOURCE, CP, MISSION, CLASSIC, TINY.FNT, MICRO.FNT and VGA.PAC"),
++    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes three editions.",
++      "one or more folders named 1993 (B-Wing), 1994 (game.gog or CD files) or 1998 (Windows)"),
  #ifdef PND_OVERLAY
  #include "overlay/install_games.inc"
  #endif
+@@ -999,6 +1042,17 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+     p->complete = 1;
+     int needs = 0, any = 0;
+     for (int k = 0; k < g->n; k++) {
++        /* Only check editions the player supplied. A CD image stands
++         * alone and needs none of the extracted CD files. */
++        if (g->r == OPENXW && g->r[k].need) {
++            const char *year = g->r[k].dest;
++            int present = 0;
++            for (int j = 0; j < g->n; j++)
++                if (satisfied[j] && !strncmp(year, g->r[j].dest, 4))
++                    present = 1;
++            if (!present || (satisfied[XW_CD_IMAGE] && !strncmp(year, "1994", 4)))
++                continue;
++        }
+         needs += g->r[k].need;
+         any |= satisfied[k];
+         if (g->r[k].need && !satisfied[k]) {
 diff --git a/ports/config/tests/openxw_install.sh b/ports/config/tests/openxw_install.sh
 new file mode 100644
-index 0000000000000000000000000000000000000000..9e20f0c58b621cfe790f75077c8299e55dc7b448
+index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228ff7edd42
 --- /dev/null
 +++ b/ports/config/tests/openxw_install.sh
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,50 @@
 +#!/bin/bash
 +set -eu
 +cd "$(dirname "$0")/.."
 +T=$(mktemp -d "${TMPDIR:-/tmp}/openxw.XXXXXX")
 +trap 'rm -rf "$T"' EXIT
 +${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
-+mkdir -p "$T"/{tools,openxw,install/other,install/cd/{Resource,cp,mission,classic}}
-+cd "$T/install/cd"
++mkdir -p "$T"/{tools,openxw,install/other,install/1994/{Resource,cp,mission,classic}}
++cd "$T/install/1994"
 +touch Resource/{mainmenu,blast,sfx,speech,xwing,species,adlib,roland,gmidi,lgmusic,tlmusic,inmusic,missions,intro}.lfd
 +touch Resource/bwing.cft cp/{xwing,ywing,awing,bwing}{p.pnl,.int} cp/{parts,camerap}.pnl cp/{camera,film}.lfd
 +touch tiny.fnt micro.fnt vga.pac mission/test.xwi classic/test.xwi ../other/unused.xid
@@ -141,10 +156,38 @@ index 0000000000000000000000000000000000000000..9e20f0c58b621cfe790f75077c8299e5
 +mv "$T/held" cp/bwing.int
 +plan install
 +grep -q "complete 1, missing ''" "$T/plan"
-+test -f "$T/openxw/RESOURCE/INTRO.LFD"
-+test -f "$T/openxw/CP/BWING.INT"
-+test -f "$T/openxw/CLASSIC/TEST.XWI"
++test -f "$T/openxw/1994/RESOURCE/INTRO.LFD"
++test -f "$T/openxw/1994/CP/BWING.INT"
++test -f "$T/openxw/1994/CLASSIC/TEST.XWI"
 +test ! -e "$T/openxw/UNUSED.XID"
++
++# Floppy resources with the same names land alongside the CD, never on top.
++cp -R "$T/openxw/1994" "$T/install/1993"
++echo floppy > "$T/install/1993/RESOURCE/INTRO.LFD"
++touch "$T/install/1993/"{RESOURCE/bmission.lfd,tour5.xid,TOPACE.PLT}
++mkdir -p "$T/install/1998/"{IVFiles,"X-Wing Data"/{RESOURCE,MISSION,CLASSIC,CP640},XWINGCD/{MUSIC,TALK/ACKBAR}}
++cd "$T/install/1998"
++touch IVFiles/{xwing.opt,spec640.lst} "X-Wing Data"/{tiny.fnt,ship1.xid,vga.pac,CP640/xwingp.pnl,RESOURCE/mainmenu.lfd,MISSION/m.xwi,CLASSIC/c.xwi}
++touch XWINGCD/{MUSIC/mainmenu.wav,TALK/ACKBAR/ackbar.p02}
++plan install
++grep -q "complete 1, missing ''" "$T/plan"
++grep -q floppy "$T/openxw/1993/RESOURCE/INTRO.LFD"
++test ! -s "$T/openxw/1994/RESOURCE/INTRO.LFD"
++test ! -e "$T/openxw/1993/TOPACE.PLT"
++test -f "$T/openxw/1998/IVFiles/XWING.OPT"
++test -f "$T/openxw/1998/X-Wing Data/CP640/XWINGP.PNL"
++# A random GOG disc is not enough. Accept the tested 1994 image on its own.
++cd "$T"
++if [ -d install ]; then mv install folders; fi
++mv openxw installed
++mkdir -p install/1994 openxw
++touch install/1994/game.gog
++plan
++grep -q "complete 0" plan
++truncate -s 89526528 install/1994/game.gog
++plan
++grep -q "complete 1, missing ''" plan
++grep -q "/openxw/1994/game.gog" plan
 diff --git a/ports/config/tests/run.sh b/ports/config/tests/run.sh
 index 7ad496705e3e2d7cbb1971ec855459cdf32e8125..500f2675c007ff76fae772065316fd40b3d958e0 100644
 --- a/ports/config/tests/run.sh
@@ -184,10 +227,10 @@ index a41efdca93ff4690665d2541cbcd47c457983179..0249f3eb92ba72db7050f06be8d800f6
      for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 diff --git a/ports/openxw/CMakeLists.txt b/ports/openxw/CMakeLists.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..5aad27f15abdbdaffe8dcb0cf7f86fb68fc440cd
+index 0000000000000000000000000000000000000000..eaa3a83b90a6b5878e087b6df1b2dd59a7eab5f6
 --- /dev/null
 +++ b/ports/openxw/CMakeLists.txt
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,111 @@
 +cmake_minimum_required(VERSION 3.20)
 +project(openxw_mister C CXX)
 +get_filename_component(root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
@@ -245,66 +288,129 @@ index 0000000000000000000000000000000000000000..5aad27f15abdbdaffe8dcb0cf7f86fb6
 +set_target_properties(xw_io openxw PROPERTIES SKIP_BUILD_RPATH TRUE)
 +target_link_options(openxw PRIVATE "-Wl,-rpath-link,${runtime}/lib")
 +target_link_libraries(openxw PRIVATE xw_io)
-+target_sources(openxw PRIVATE "${a}/src/aeron.c" "${a}/src/gamepad.c" "${a}/src/render_backend.c")
-+# Dormant Windows DirectDraw entry points share code with DOS surface management.
-+set_source_files_properties("${a}/src/render_backend.c" PROPERTIES
-+    COMPILE_DEFINITIONS "Aeron_SubmitPixelLayer=Aeron_DesktopSubmitPixelLayer")
++target_sources(openxw PRIVATE "${a}/src/aeron.c" "${a}/src/gamepad.c")
++option(XW_GL98 "Use the classic 1998 Direct3D path on Pinedra GL" OFF)
++if(XW_GL98)
++    include(stars.cmake)
++    include(dos_hd.cmake)
++    # The original menus drive their cursor from the joystick. Keep the
++    # mapped source and dead zone, but reserve axis inversion for flight.
++    set(mapping "${xw}/src/xw_runtime/input/controller_mapping.c")
++    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${mapping}")
++    file(READ "${mapping}" original)
++    string(REPLACE "g_controller.menu_axes[axis] = binding.invert ? -value : value;"
++        "g_controller.menu_axes[axis] = value;" patched "${original}")
++    if(patched STREQUAL original)
++        message(FATAL_ERROR "OpenXW menu axis mapping changed")
++    endif()
++    file(CONFIGURE OUTPUT controller_mapping.c CONTENT "${patched}" @ONLY)
++    set_source_files_properties("${mapping}" PROPERTIES HEADER_FILE_ONLY TRUE)
++    target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/controller_mapping.c")
++
++    option(XW_DIAGNOSTIC "Enable direct training in development builds" OFF)
++    option(XW_REFERENCE_AUDIO "Benchmark the original iMUSE and Aeron audio path" OFF)
++    if(NOT (XW_DIAGNOSTIC AND XW_REFERENCE_AUDIO))
++        include(audio48.cmake)
++    endif()
++    target_sources(openxw PRIVATE gl98.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
++    foreach(hook replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
++            XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
++            rtsrgb_restoreboxRGB rtsrgb_drawblipsRGB rtsrgb_removeblipsRGB rtsvga2_drawdotVGA)
++        target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")
++    endforeach()
++    target_compile_definitions(xw_io PRIVATE XW_GL98)
++    set_source_files_properties(host.c PROPERTIES COMPILE_DEFINITIONS XW_GL98)
++    set_source_files_properties(gl98.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
++    if(XW_DIAGNOSTIC AND NOT XW_DRIVER)
++        target_sources(openxw PRIVATE audio_profile.c)
++        set_property(SOURCE host.c audio.c APPEND PROPERTY COMPILE_DEFINITIONS XW_AUDIO_PROFILE)
++        foreach(hook imuse_mix_s16 imuse_advance ImWaveRenderer_PullSamples)
++            target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")
++        endforeach()
++    endif()
++    if(XW_DRIVER OR XW_DIAGNOSTIC)
++        include(training.cmake)
++    endif()
++    if(XW_DRIVER)
++        include(capture.cmake)
++    else()
++        target_link_libraries(openxw PRIVATE "${runtime}/lib/libGL.so")
++    endif()
++else()
++    target_sources(openxw PRIVATE "${a}/src/render_backend.c")
++    # Dormant Windows DirectDraw entry points share code with DOS surface management.
++    set_source_files_properties("${a}/src/render_backend.c" PROPERTIES
++        COMPILE_DEFINITIONS "Aeron_SubmitPixelLayer=Aeron_DesktopSubmitPixelLayer")
++endif()
 diff --git a/ports/openxw/README.md b/ports/openxw/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..344435b78f88c81e52c9df76bb849a456b08ee76
+index 0000000000000000000000000000000000000000..39f0a4e420e6c607e747d9ade37d01a6497fa19e
 --- /dev/null
 +++ b/ports/openxw/README.md
-@@ -0,0 +1,43 @@
-+# Star Wars: X-Wing on MiSTer
+@@ -0,0 +1,56 @@
++# Star Wars X-Wing on MiSTer
 +
-+This initial port targets the **1994 Collector's CD-ROM**. It uses
-+[OpenXW](https://github.com/elyosh/OpenXW)'s original-resolution software
-+flight renderer, Landru menus and iMUSE with FM synthesis. Pinedra SDL2
-+displays the 320 × 200 indexed picture at 640 × 480 and handles keyboard,
-+mouse, player-one gamepad and 48 kHz stereo output.
++One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
++Collector's CD-ROM and the 1998 Windows edition. Install any combination
++from your own game files. This port includes no game data.
 +
 +## Installation
 +
-+Use Config's **Install game files** with the extracted 1994 CD folder under
-+`pinedra/install/`. Include the complete `RESOURCE`, `CP`, `MISSION` and
-+`CLASSIC` directories, `TINY.FNT`, `MICRO.FNT`, `VGA.PAC` and the XID files.
-+Keep the directories together. You can also put your complete extracted
-+installation in `games/pinedra/openxw/` yourself. Settings and pilots go
-+under `user/` there. The engine can also probe a manually installed
-+`game.gog` image. Disc image support needs verification.
++In `pinedra/install/` create a folder for each edition you want to add.
++Use copies of the game files because **Install game files** moves matching
++files out of the staging area. Keep the year folders separate.
 +
-+Use a keyboard and mouse for menus and pilot names. During flight the default
-+pad mapping uses the left stick for yaw and pitch, right stick for roll,
-+A or RT to fire, X for the next target, Y for the nearest fighter and Start
-+to pause. P pauses on the keyboard. Alt+F4 exits. Pass `--skip-intro` to
-+skip the intro or `--check-installation` to check the files without opening a window.
++| Folder | Contents |
++| --- | --- |
++| `1993/` | Complete B-Wing installation with RESOURCE, CP, MISSION, XID files, fonts and VGA.PAC |
++| `1994/` | GOG game.gog (89,526,528 bytes) or extracted CD files with RESOURCE, CP, MISSION, CLASSIC, fonts, XID files and VGA.PAC |
++| `1998/` | IVFiles, X-Wing Data and XWINGCD from the installed game |
 +
-+## Build and status
++Select **Star Wars X-Wing → Install game files** in Collection. For a manual
++installation, place the same year folders under `games/pinedra/openxw/`.
++Keep pilots and settings in the shared `user/` folder there. Check detected
++editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
 +
-+From the Collection root run `PND_NO_COLLECTION=1 bash build.sh /tmp/xw-work openxw`.
-+The title goes in `/tmp/xw-work/openxw-mister/`. Config and the launcher need
-+the accompanying changes for discovery. The recipe exports the
++## Controls and graphics
++
++**Select/Back** or **F11** opens settings. Use L1/R1 or Tab for pages.
++Esc or Select saves and closes. Start pauses flight. On **Pad** choose the
++axes, inversion and dead zones, then scroll past Restore pad defaults to
++rebind actions. Pitch inversion applies only in flight.
++
++* **Game → Flight engine** cycles through installed editions. A selected
++  mission retains its edition until the next mission selection.
++* **Game → Flight renderer** saves Classic or Modern for all editions.
++  **Video** also offers this setting. Tab toggles temporarily during flight.
++* **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.
++  **Modern** draws 3D geometry at 960 × 720 using Pinedra fixed-function GL.
++  Both use the edition's cockpit artwork and a fixed 960 × 720 display.
++  DOS retains the original visibility pass and some VGA geometry. Small
++  seams can occur. Desktop shader effects are unavailable.
++* The 1998 engine defaults to unlocked flight timing. DOS uses native
++  timing. A DOS installation supplies adaptive AdLib music. Some floppy
++  sound effects are missing. External MIDI is currently unavailable.
++
++## Build and verification
++
++From Collection run `PND_NO_COLLECTION=1 bash build.sh /tmp/xw-work openxw`.
++The title goes in `/tmp/xw-work/openxw-mister/`. Config and the launcher
++supply discovery and the single shortcut. The recipe exports the
 +[engine fork](https://github.com/asturur/OpenXW), Aeron, Landru, iMUSE and
 +SDL 3.4.0 at the commits in [versions.sh](versions.sh). The ARM build runs
-+offline. SDL3 supplies internal services such as filesystem access and audio
-+streams. Its symbols stay private to the executable. The small shared library
-+`libxw_io.so` uses the Collection runtime's SDL2 for device access.
++offline. SDL3 supplies internal services with its symbols hidden from
++the runtime SDL2 library. The port sends stereo audio at 48 kHz.
 +
-+The ARM dummy-driver test (`--self-test`) covers indexed presentation,
-+keyboard edges and the audio callback. The 1998 renderer, desktop settings
-+overlay, catalogue art and music previews are outside this first version.
-+Retail startup, pilot saves, flight, pad mapping, audio quality and HDMI/CRT
-+output still need testing on MiSTer. No LucasArts data is included.
-+
-+OpenXW, Aeron, Landru, iMUSE and the linked port code are GPLv3.
-+The package includes the SDL3, libyaml and Nuked OPL3 notices.
++The [port repository](https://github.com/asturur/openxw-mister/tree/codex/openxw-gl98)
++contains the standalone package, source backup, capture tests and board
++measurements. The standalone install uses a separate openxw-gl98 folder.
 diff --git a/ports/openxw/VERSION b/ports/openxw/VERSION
 new file mode 100644
-index 0000000000000000000000000000000000000000..6e8bf73aa550d4c57f6f35830f1bcdc7a4a62f38
+index 0000000000000000000000000000000000000000..0ea3a944b399d25f7e1b8fe684d754eb8da9fe7f
 --- /dev/null
 +++ b/ports/openxw/VERSION
 @@ -0,0 +1 @@
-+0.1.0
++0.2.0
 diff --git a/ports/openxw/arm.cmake b/ports/openxw/arm.cmake
 new file mode 100644
 index 0000000000000000000000000000000000000000..1df5b41eef9eebbd48b04f2f50e9d4f6a23a77f5
@@ -319,21 +425,31 @@ index 0000000000000000000000000000000000000000..1df5b41eef9eebbd48b04f2f50e9d4f6
 +set(CMAKE_CXX_FLAGS_INIT "${CMAKE_C_FLAGS_INIT}")
 diff --git a/ports/openxw/audio.c b/ports/openxw/audio.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..17ef635e544307c4d7c573869676443498269a61
+index 0000000000000000000000000000000000000000..a5c61624bc673726aa12a2b3799b64a79d98bded
 --- /dev/null
 +++ b/ports/openxw/audio.c
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,76 @@
 +// Aeron mixes 48 kHz stereo. Let SDL2 pull from an unbound SDL3 stream so
 +// the mixer keeps its own stream lock, callback and playback counters.
 +#include "internal.h"
 +#include "io.h"
 +#include <aeron/audio_decode.h>
++#ifdef XW_AUDIO_PROFILE
++#include "audio_profile.h"
++#include <stdlib.h>
++#endif
 +
 +static void pull(void *data, uint8_t *bytes, int length)
 +{
++#ifdef XW_AUDIO_PROFILE
++    uint64_t start = audio_cpu_ns();
++#endif
 +    int n = SDL_GetAudioStreamData(data, bytes, length);
 +    if (n < 0) n = 0;
 +    SDL_memset(bytes + n, 0, length - n);
++#ifdef XW_AUDIO_PROFILE
++    audio_record_pull(start, bytes, n);
++#endif
 +}
 +
 +static SDL_AudioStream *open_stream(const SDL_AudioSpec *spec, SDL_AudioStreamCallback callback)
@@ -349,9 +465,31 @@ index 0000000000000000000000000000000000000000..17ef635e544307c4d7c5738696764434
 +
 +#define SDL_OpenAudioDeviceStream(device, spec, callback, user) open_stream(spec, callback)
 +#define SDL_PauseAudioStreamDevice(stream) io_pause(1)
++#ifdef XW_AUDIO_PROFILE
++// Keep game events running but leave the output device paused for comparison.
++#define SDL_ResumeAudioStreamDevice(stream) (getenv("XW_NO_OUTPUT") || io_pause(0))
++#else
 +#define SDL_ResumeAudioStreamDevice(stream) io_pause(0)
++#endif
 +#define SDL_DestroyAudioStream(stream) do { io_close_audio(); SDL_DestroyAudioStream(stream); } while (0)
++#ifdef XW_AUDIO48
++#include "pcm48.h"
++#include "mixer48.inc"
++#else
 +#include <audio.c>
++#endif
++
++#ifdef XW_AUDIO_PROFILE
++uint64_t audio_underruns(void)
++{
++    uint64_t n = 0;
++    SDL_LockMutex(g_audio.lock);
++    for (int i = 0; i < AERON_AUDIO_MAX_STREAMS; ++i)
++        if (g_audio.streams[i].in_use) n += g_audio.streams[i].underruns;
++    SDL_UnlockMutex(g_audio.lock);
++    return n;
++}
++#endif
 +
 +// Only the Windows edition streams external CD tracks through FFmpeg.
 +AeronAudioDecoder *Aeron_AudioDecoderOpen(AeronVfs *v, AeronVfsRoot r, const char *path) { return NULL; }
@@ -367,9 +505,175 @@ index 0000000000000000000000000000000000000000..17ef635e544307c4d7c5738696764434
 +}
 +size_t Aeron_AudioDecoderRead(AeronAudioDecoder *d, int16_t *pcm, size_t frames) { return 0; }
 +int Aeron_AudioDecoderSeekUs(AeronAudioDecoder *d, int64_t pos) { return 0; }
+diff --git a/ports/openxw/audio48.cmake b/ports/openxw/audio48.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..937cb9bdf5ad0388aa790801b21bf6341a8b1e2f
+--- /dev/null
++++ b/ports/openxw/audio48.cmake
+@@ -0,0 +1,73 @@
++# The Windows and floppy builds use the SDL device rate for the entire
++# output bus. Keep the original mixer and engine submodules unmodified.
++set(gamesnd "${xw}/src/xw_dos94/audio/gamesnd.c")
++set(mixer "${a}/src/audio.c")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${gamesnd}" "${mixer}")
++file(READ "${gamesnd}" sound)
++foreach(call ".outputSampleRate = 44100" "XwAudioOutput_Start(44100,")
++    string(FIND "${sound}" "${call}" found)
++    if(found EQUAL -1)
++        message(FATAL_ERROR "OpenXW iMUSE output rate changed")
++    endif()
++    string(REPLACE "44100" "48000" updated "${call}")
++    string(REPLACE "${call}" "${updated}" sound "${sound}")
++endforeach()
++file(CONFIGURE OUTPUT gamesnd.c CONTENT "${sound}" @ONLY)
++set_source_files_properties("${gamesnd}" PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gamesnd.c")
++
++set_source_files_properties("${xw}/src/imuse/wave_renderer.c" TARGET_DIRECTORY imuse
++    PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(imuse PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/wave48.c")
++
++# Keep the stream lock, clock, underrun and producer wakeup logic upstream.
++file(READ "${mixer}" audio)
++set(loop "Aeron_AudioStreamUpdateAudibleLocked(stream, SDL_GetTicksNS());\n\tfor (int i = 0; i < frames; ++i)")
++set(fast "Aeron_AudioStreamUpdateAudibleLocked(stream, SDL_GetTicksNS());
++    if (stream->rate == AERON_AUDIO_DEVICE_RATE && stream->channels == 2 &&
++        stream->bits == 16 && stream->read_position == floor(stream->read_position)) {
++        mixed = mix_stereo48(g_audio.mix, frames, (const int16_t *)stream->pcm, stream->capacity_frames,
++                             (uint64_t)stream->read_position, stream->write_frame, stream->gain);
++        stream->read_position += mixed;
++    } else for (int i = 0; i < frames; ++i)")
++string(REPLACE "${loop}" "${fast}" patched "${audio}")
++if(patched STREQUAL audio)
++    message(FATAL_ERROR "Aeron audio stream loop changed")
++endif()
++file(CONFIGURE OUTPUT mixer48.inc CONTENT "${patched}" @ONLY)
++set_property(SOURCE audio.c APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}")
++set_property(SOURCE audio.c APPEND PROPERTY COMPILE_DEFINITIONS XW_AUDIO48)
++
++add_executable(test_audio48 EXCLUDE_FROM_ALL test_audio48.c)
++target_compile_options(test_audio48 PRIVATE -UNDEBUG -ffp-contract=off)
++target_include_directories(test_audio48 PRIVATE "${xw}/src/imuse")
++target_link_libraries(test_audio48 PRIVATE imuse m pthread atomic)
++
++# The 1993 AdLib backend writes only 8-bit register addresses. Compile
++# a private nine-channel generator for it, retaining the full OPL3 chip
++# clock, buffered writes and noise sequence. FM4 still links the original.
++set(opldir "${xw}/src/imuse/third_party/nuked-opl3-fast")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${opldir}/opl3.c")
++file(READ "${opldir}/opl3.c" opl)
++set(upper "for (ii = 9; ii < 18; ii++)
++        {
++            OPL3_ProcessChannelSlots(&chip->channel[ii], 0, write_gen);
++        }")
++string(REPLACE "${upper}" "" bank "${opl}")
++string(REPLACE "for (ii = 0; ii < 18; ii++)" "for (ii = 0; ii < 9; ii++)" adlib "${bank}")
++if(bank STREQUAL opl OR adlib STREQUAL bank)
++    message(FATAL_ERROR "Nuked OPL3 channel loops changed")
++endif()
++file(CONFIGURE OUTPUT opl2.inc CONTENT "${adlib}" @ONLY)
++set(opl2 "${CMAKE_CURRENT_SOURCE_DIR}/opl2_stereo.c")
++set_property(SOURCE "${opl2}" TARGET_DIRECTORY nuked_opl3_fast
++    APPEND PROPERTY INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}")
++target_sources(nuked_opl3_fast PRIVATE "${opl2}")
++foreach(fn Generate Generate4Ch Generate4ChResampled GenerateResampled GenerateStream
++           Generate4ChStream WriteReg WriteRegBuffered Reset)
++    set_property(SOURCE "${opl2}" TARGET_DIRECTORY nuked_opl3_fast
++        APPEND PROPERTY COMPILE_DEFINITIONS "OPL3_${fn}=XwOPL2_${fn}")
++endforeach()
++set_property(SOURCE "${xw}/src/imuse/midi_xwing_adlib.c" TARGET_DIRECTORY imuse
++    APPEND PROPERTY COMPILE_DEFINITIONS OPL3_GenerateResampled=XwOPL2_GenerateStereo)
++target_include_directories(test_audio48 PRIVATE "${opldir}")
+diff --git a/ports/openxw/audio_profile.c b/ports/openxw/audio_profile.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..6782bc282e601a62a7fbefd866b937587039902d
+--- /dev/null
++++ b/ports/openxw/audio_profile.c
+@@ -0,0 +1,69 @@
++// Diagnostic builds only. Measure thread CPU time, excluding time asleep
++// and time spent running other threads. The wave cost is part of iMUSE.
++#include "audio_profile.h"
++#include <imuse/commands.h>
++#include <stdatomic.h>
++#include <stdio.h>
++#include <time.h>
++
++static atomic_uint pull_us, render_us, wave_us, advance_us, frames, active_blocks, pulls;
++uint64_t audio_cpu_ns(void)
++{
++    struct timespec t;
++    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
++    return (uint64_t)t.tv_sec * 1000000000 + t.tv_nsec;
++}
++
++static void record(atomic_uint *counter, uint64_t start)
++{
++    atomic_fetch_add_explicit(counter, (audio_cpu_ns() - start + 500) / 1000, memory_order_relaxed);
++}
++
++void audio_record_pull(uint64_t start, const uint8_t *pcm, int bytes)
++{
++    record(&pull_us, start);
++    atomic_fetch_add_explicit(&pulls, 1, memory_order_relaxed);
++    for (int i = 0; i < bytes; ++i) {
++        if (pcm[i]) {
++            atomic_fetch_add_explicit(&active_blocks, 1, memory_order_relaxed);
++            break;
++        }
++    }
++    atomic_fetch_add_explicit(&frames, bytes / 4, memory_order_relaxed);
++}
++
++void __real_imuse_advance(imuse_t *, int32_t);
++void __wrap_imuse_advance(imuse_t *im, int32_t us)
++{
++    uint64_t start = audio_cpu_ns();
++    __real_imuse_advance(im, us);
++    record(&advance_us, start);
++}
++
++void __real_imuse_mix_s16(imuse_t *, int16_t *, int);
++void __wrap_imuse_mix_s16(imuse_t *im, int16_t *out, int n)
++{
++    uint64_t start = audio_cpu_ns();
++    __real_imuse_mix_s16(im, out, n);
++    record(&render_us, start);
++}
++
++void __real_ImWaveRenderer_PullSamples(imuse_t *, float *, int);
++void __wrap_ImWaveRenderer_PullSamples(imuse_t *im, float *out, int n)
++{
++    uint64_t start = audio_cpu_ns();
++    __real_ImWaveRenderer_PullSamples(im, out, n);
++    record(&wave_us, start);
++}
++
++void audio_report(double seconds)
++{
++    double scale = 1.0 / (1000 * seconds);
++    fprintf(stderr, "Audio CPU ms/s: advance %.2f, render %.2f (wave %.2f), callback %.2f, output %.0f Hz\n",
++            atomic_exchange(&advance_us, 0) * scale, atomic_exchange(&render_us, 0) * scale,
++            atomic_exchange(&wave_us, 0) * scale, atomic_exchange(&pull_us, 0) * scale,
++            atomic_exchange(&frames, 0) / seconds);
++    fprintf(stderr, "Audio output: %u/%u non-silent blocks, %llu total stream underruns\n",
++            atomic_exchange(&active_blocks, 0), atomic_exchange(&pulls, 0),
++            (unsigned long long)audio_underruns());
++}
+diff --git a/ports/openxw/audio_profile.h b/ports/openxw/audio_profile.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2cfac176218ce5f1c2eb5852a4904ab4c8931323
+--- /dev/null
++++ b/ports/openxw/audio_profile.h
+@@ -0,0 +1,6 @@
++#pragma once
++#include <stdint.h>
++uint64_t audio_cpu_ns(void);
++void audio_record_pull(uint64_t start, const uint8_t *pcm, int bytes);
++uint64_t audio_underruns(void);
++void audio_report(double seconds);
 diff --git a/ports/openxw/build.sh b/ports/openxw/build.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..3e54f58066dd66e779e7a56e6158b6a48ba7a81f
+index 0000000000000000000000000000000000000000..b7f6eda96936b4046a13f3b4a2b0d77c7541249e
 --- /dev/null
 +++ b/ports/openxw/build.sh
 @@ -0,0 +1,28 @@
@@ -383,7 +687,7 @@ index 0000000000000000000000000000000000000000..3e54f58066dd66e779e7a56e6158b6a4
 +d=$(mktemp -d "$work/openxw-build.XXXXXX")
 +trap 'rm -rf "$d"' EXIT
 +mkdir -p "$d/port" "$d/build"
-+cp "$here"/{*.c,*.h,arm.cmake,CMakeLists.txt} "$d/port/"
++cp "$here"/{*.c,*.h,*.cmake,CMakeLists.txt} "$d/port/"
 +export_source() {
 +    local repo=$1 rev=$2 name=$3 dest=$4
 +    shift 4
@@ -400,48 +704,1401 @@ index 0000000000000000000000000000000000000000..3e54f58066dd66e779e7a56e6158b6a4
 +export_source elyosh/imuse "$IMUSE_REV" imuse "$x/src/imuse"
 +export_source elyosh/landru "$LANDRU_REV" landru "$x/src/landru"
 +export_source libsdl-org/SDL "$SDL_REV" sdl "$d/build/SDL" --depth 1 --branch release-3.4.0
-+bash "$here/compile.sh" "$d" "$work"
++bash "$here/compile.sh" "$d" "$work" collection
+diff --git a/ports/openxw/capture.c b/ports/openxw/capture.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd0878d7cf23cc13e6369d2bf6ab4b60bdb8a97f
+--- /dev/null
++++ b/ports/openxw/capture.c
+@@ -0,0 +1,66 @@
++// The emulated driver records real Pinedra commands for offline model replay.
++#include "gl_int.h"
++#include "gl98.h"
++#include "hud.h"
++#include "menu.h"
++#include "xw_runtime/runtime/flight_sim.h"
++#include "xw/flight/replay/replay.h"
++#include <stdio.h>
++#include <stdlib.h>
++
++static pnd_dev *device;
++
++int capture_init(void)
++{
++    device = dev_open(1, 0);
++    if (!device) return 0;
++    pnd_gl_config config = {
++        .width = 960, .height = 720, .framebuffers = 2,
++        .fast = 1, .discard_on_swap = 1, .vp_scale = {1, 1},
++        .capture_dir = getenv("XW_CAPTURE_DIR"), .capture_frame = UINT32_MAX
++    };
++    pnd_gl_create(device, &config);
++    return 1;
++}
++
++int capture_present(unsigned triangles, int indexed)
++{
++    static unsigned draws;
++    static int saw_replay;
++    if (g_replayviewmode) saw_replay = 1;
++    const char *limit = getenv("XW_FRAME");
++    unsigned frame = limit ? (unsigned)atoi(limit) : 10;
++    int training = getenv("XW_TRAIN") != NULL;
++    int done = (!training || triangles || indexed) && ++draws >= frame;
++    if (getenv("XW_MENU_TEST")) done=test_menu_done();
++    if (indexed && training) fprintf(stderr, "VGA frame %u\n", draws);
++    if (triangles) fprintf(stderr, "Flight frame %u: %u DX5 triangles\n", draws, triangles);
++    if (done) g->cfg.capture_frame = g->frame;
++    pnd_gl_swap();
++    const pnd_gl_stats *s = pnd_gl_get_stats();
++    if (done || s->frame > 600) {
++        fprintf(stderr, "Starfield: %u points\n", gl98_stars);
++        fprintf(stderr, "Cockpit: %u uploads in %u frames, %u speed glyphs\n", gl98_updates, gl98_cockpits, hud_speed_glyphs);
++        fprintf(stderr, "Frame %u: unsupported=%llu dropped=%llu overflow=%u\n", s->frame,
++                (unsigned long long)s->unsupported, (unsigned long long)s->vtx_dropped, s->bin_overflow);
++        if (getenv("XW_REPLAY_TEST")) {
++            if (!saw_replay || !XwFlightSim_IsPlayerControl() || XwFlightSim_IsPaused()) {
++                fprintf(stderr, "Replay test failed to return control to the pilot\n");
++                return -1;
++            }
++            fprintf(stderr, "Replay test returned to live flight\n");
++        }
++        if (getenv("XW_THROTTLE_TEST") && hud_speed_glyphs <= 3) {
++            fprintf(stderr, "Throttle test did not update the speed display\n");
++            return -1;
++        }
++        return done && !s->unsupported && !s->vtx_dropped && !s->bin_overflow ? 0 : -1;
++    }
++    return 1;
++}
++
++void capture_shutdown(void)
++{
++    pnd_gl_destroy();
++    dev_close(device);
++}
+diff --git a/ports/openxw/capture.cmake b/ports/openxw/capture.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..cbc10c7a84d650321210ce50fd160c55d1992a47
+--- /dev/null
++++ b/ports/openxw/capture.cmake
+@@ -0,0 +1,16 @@
++# Test-only build. Use the Pinedra driver's emulated device, never /dev/mem.
++file(STRINGS "${XW_DRIVER}/Makefile" driver_src REGEX "^SRC := ")
++string(REPLACE "SRC := " "" driver_src "${driver_src}")
++separate_arguments(driver_src UNIX_COMMAND "${driver_src}")
++list(TRANSFORM driver_src PREPEND "${XW_DRIVER}/")
++file(STRINGS "${XW_DRIVER}/VERSION" version)
++add_library(pnd_capture SHARED ${driver_src})
++set_target_properties(pnd_capture PROPERTIES OUTPUT_NAME GL SOVERSION 1)
++target_link_libraries(pnd_capture PRIVATE m pthread dl atomic)
++target_include_directories(pnd_capture PUBLIC "${XW_DRIVER}/include" "${XW_DRIVER}/src")
++target_compile_definitions(pnd_capture PRIVATE PND_VERSION="${version}")
++target_compile_options(pnd_capture PRIVATE -ffp-contract=off -fno-fast-math -fwrapv -fno-strict-aliasing)
++target_link_libraries(openxw PRIVATE pnd_capture)
++target_compile_definitions(xw_io PRIVATE XW_CAPTURE)
++set_source_files_properties(gl98.c host.c capture.c PROPERTIES COMPILE_DEFINITIONS "XW_GL98;XW_CAPTURE")
++target_sources(openxw PRIVATE capture.c menu_test.c)
+diff --git a/ports/openxw/cockpit.c b/ports/openxw/cockpit.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..437069b47c116beaafb848f60b9c8975c399e044
+--- /dev/null
++++ b/ports/openxw/cockpit.c
+@@ -0,0 +1,53 @@
++// The original composite locks the whole back buffer, reads it back and writes
++// it back every frame. Decode the same cockpit spans as coverage for DirectDraw.
++#include "xw/render/flight_view.h"
++#include "xw/flight/fediskio.h"
++#include "xw/flight/flight_display.h"
++#include "xw/flight/hud/panel.h"
++#include "xw_runtime/snapshot/render_capture.h"
++#include <aeron/compat/host.h>
++#include <string.h>
++#include "hud.h"
++
++HRESULT __real_FlightView_CompositeMaskedSoftwareSurface(void);
++
++HRESULT __wrap_FlightView_CompositeMaskedSoftwareSurface(void)
++{
++    static uint8_t coverage[640 * 480];
++    int w = g_surfaceWidth, h = g_surfaceHeight;
++    if (!g_flightAuxBuffer || w <= 0 || h <= 0 || w > 640 || h > 480 ||
++        g_flightVpX > w || g_flightVpWidth > w - g_flightVpX ||
++        g_flightVpY > h || g_flightVpHeight > h - g_flightVpY)
++        return __real_FlightView_CompositeMaskedSoftwareSurface();
++
++    static unsigned revision;
++    static int cached_w, cached_h;
++    if (revision != hud_revision || w != cached_w || h != cached_h) {
++        revision = hud_revision;
++        cached_w = w;
++        cached_h = h;
++        const uint8_t *mask = (const uint8_t *)g_flightAuxBuffer + (uint16_t)g_viewportSpanMaskOffset;
++        memset(coverage, 255, w * h);
++        for (unsigned y = 0; y < g_flightVpHeight; ++y) {
++            uint8_t *row = coverage + (g_flightVpY + y) * w + g_flightVpX;
++            int flag = (int8_t)*mask++;
++            for (int x = 0; x < g_flightVpWidth; flag = -flag) {
++                int length = *mask++;
++                if (!length) {
++                    length = *mask++;
++                    if (!length) length = *mask++ + FLIGHT_VIEW_MASK_LONG_BASE;
++                    length += FLIGHT_VIEW_MASK_EXTENDED_BASE;
++                }
++                if (length > g_flightVpWidth - x) length = g_flightVpWidth - x;
++                if (flag >= 0) memset(row + x, 0, length);
++                x += length;
++            }
++        }
++    }
++    if (!AeronDx5_ComposeSurfaceOverRenderTarget(g_flightBackBuffer,
++            (g_flightDisplayWidth - w) / 2, (g_flightDisplayHeight - h) / 2,
++            g_flightOffscreenSurface, coverage, w))
++        return __real_FlightView_CompositeMaskedSoftwareSurface();
++    XwRenderCapture_CompleteHudComposite(1);
++    return DX_DD_OK;
++}
 diff --git a/ports/openxw/compile.sh b/ports/openxw/compile.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..1a1c21a9dd4a10309f608e82c08d118851ab3e3f
+index 0000000000000000000000000000000000000000..f3fa4fcec3cbeed4377a2d9b05109fdb920809c5
 --- /dev/null
 +++ b/ports/openxw/compile.sh
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,60 @@
 +#!/bin/bash
 +set -euo pipefail
 +src=$1
 +work=$2
 +x=$src/engine
-+docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -e JOBS="${JOBS:-4}" \
++case ${3:-dos} in
++    dos)  obj=build/obj; gl=OFF; out=$work/openxw-mister ;;
++    collection) obj=build/gl98; gl=ON; out=$work/openxw-mister ;;
++    gl98) obj=build/gl98; gl=ON; out=$work/openxw-gl98-mister ;;
++    *) echo "Expected collection, dos or gl98" >&2; exit 2 ;;
++esac
++docker run --rm --network none -u "$(id -u):$(id -g)" -e HOME=/tmp -e OBJ="$obj" -e GL98="$gl" -e JOBS="${JOBS:-4}" \
 +    -v "$src:/w" -v "$work/runtime:/w/build/runtime:ro" -w /w pinedra-arm bash -ec '
-+    cmake -S port -B build/obj -DCMAKE_TOOLCHAIN_FILE=/w/port/arm.cmake -DCMAKE_BUILD_TYPE=Release
-+    cmake --build build/obj -j "$JOBS"
-+    arm-linux-gnueabihf-strip build/obj/openxw build/obj/libxw_io.so
-+    arm-linux-gnueabihf-readelf -d build/obj/openxw build/obj/libxw_io.so | grep NEEDED
++    cmake -S port -B "$OBJ" -DXW_GL98="$GL98" -DXW_DRIVER= -DXW_DIAGNOSTIC=OFF -DCMAKE_TOOLCHAIN_FILE=/w/port/arm.cmake -DCMAKE_BUILD_TYPE=Release
++    cmake --build "$OBJ" -j "$JOBS"
++    arm-linux-gnueabihf-strip $OBJ/openxw $OBJ/libxw_io.so
++    arm-linux-gnueabihf-readelf -d $OBJ/openxw $OBJ/libxw_io.so | grep NEEDED
 +    # Exporting static SDL3 symbols would interpose on the runtime SDL2 ABI.
-+    if arm-linux-gnueabihf-nm -D build/obj/openxw | grep " SDL_"; then exit 1; fi
++    if arm-linux-gnueabihf-nm -D $OBJ/openxw | grep " SDL_"; then exit 1; fi
 +'
-+out=$work/openxw-mister
 +mkdir -p "$out/resources/aeron"
-+install -m 755 "$src/build/obj/openxw" "$src/build/obj/libxw_io.so" "$(dirname "$0")/run.sh" "$out/"
++install -m 755 "$src/$obj/openxw" "$src/$obj/libxw_io.so" "$(dirname "$0")/run.sh" "$out/"
 +install -m 644 "$(dirname "$0")/VERSION" "$x/LICENSE" "$out/"
 +install -m 644 "$x/aeron/third_party/libyaml/License" "$out/LICENSE.libyaml"
 +install -m 644 "$x/src/imuse/third_party/nuked-opl3-fast/LICENSE" "$out/LICENSE.opl3"
 +install -m 644 "$src/build/SDL/LICENSE.txt" "$out/LICENSE.SDL3"
 +install -m 644 "$x/aeron/config/scene3d_defaults.yaml" "$out/resources/aeron/"
-+sed -e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/' \
-+    -e 's/update_rate: unlocked/update_rate: native/' -e 's/hdr_output: true/hdr_output: false/' \
++if [ "$gl" = ON ]; then
++    # Standalone builds use a separate data folder. Collection supplies its own shortcut.
++    game=openxw
++    if [ "$3" = gl98 ]; then game=openxw-gl98; fi
++    sed -e "s/PND_GAME:-openxw}/PND_GAME:-$game}/" -e 's/PND_MODE=640x480/PND_MODE=960x720/' "$(dirname "$0")/run.sh" > "$out/run.sh"
++    edition=(-e 's/resolution_index: 2/resolution_index: 3/')
++else
++    edition=(-e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')
++fi
++sed "${edition[@]}" -e 's/hdr_output: true/hdr_output: false/' \
 +    -e '/^# Flight starts in modern mode/d' "$x/resources/config.yaml" > "$out/resources/config.yaml"
++
++if [ "$gl" = ON ]; then
++    # Remove obsolete outputs left by an incremental dual-launcher build.
++    rm -f "$out/run93.sh" "$out/shortcuts/OpenXW 1993.mgl" "$out/shortcuts/OpenXW 1998.mgl"
++    mkdir -p "$out/resources-both/aeron"
++    cp "$out/resources/aeron/scene3d_defaults.yaml" "$out/resources-both/aeron/"
++    sed 's/arrangement: windows/arrangement: adlb/' "$out/resources/config.yaml" >"$out/resources-both/config.yaml"
++    if [ "$3" = gl98 ]; then
++        mkdir -p "$out/shortcuts"
++        install -m 644 "$(dirname "$0")"/mister/*.mgl "$(dirname "$0")"/mister/openxw-gl98.txt "$out/shortcuts/"
++    fi
++    mkdir -p "$out/resources94/aeron"
++    cp "$out/resources/aeron/scene3d_defaults.yaml" "$out/resources94/aeron/"
++    sed -e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' \
++        "$out/resources-both/config.yaml" >"$out/resources94/config.yaml"
++    mkdir -p "$out/resources93/aeron"
++    install -m 644 "$x/aeron/config/scene3d_defaults.yaml" "$out/resources93/aeron/"
++    sed -e 's/update_rate: unlocked/update_rate: native/' -e '/^frontend:/,/^flight:/s/version: xw98/version: xw94/' \
++        -e '/^flight:/,/^paths:/s/version: xw98/version: xw93/' \
++        -e 's/arrangement: windows/arrangement: adlb/' -e 's/skip_intro: false/skip_intro: true/' \
++        "$out/resources/config.yaml" > "$out/resources93/config.yaml"
++fi
+diff --git a/ports/openxw/dos_hd.c b/ports/openxw/dos_hd.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..18f73cd2be443ae3969801c13c5c59940777bc9f
+--- /dev/null
++++ b/ports/openxw/dos_hd.c
+@@ -0,0 +1,148 @@
++// Fixed-function DOS flight. Keep the engine's object poses, lighting,
++// visibility, palette, cockpit masks and sprite pass. Reproject mesh vertices
++// from eye space before integer VGA rounding and draw them at output resolution.
++#include "gl98.h"
++#include "xw_remaster/dos_mesh_internal.h"
++#include "xw_remaster/render_math.h"
++#include "xw/render/flight_view.h"
++#include "xw_dos94/render/display.h"
++#include "xw_dos94/render/trace2.h"
++#include "xw_runtime/storage/dos94_assets.h"
++#include <pinedra_gl.h>
++#include <string.h>
++#include <stdio.h>
++#include <math.h>
++
++typedef struct { float position[4]; AeronPaletteEntry color; } Point;
++typedef struct { uint8_t material; bool smooth; } Face;
++enum { CAP = 49152 };
++static Point points[CAP];
++static uint8_t indices[CAP];
++static Face faces[128][256];
++static uint8_t covered[64000], original[64000];
++static unsigned used;
++static int collecting, ready;
++static uint8_t background;
++static Dos94Display *owner;
++static XwLayoutTransform layout;
++
++void __real_Dos94_Xw_updatescreen(void);
++void __wrap_Dos94_Xw_updatescreen(void)
++{
++    owner = Dos94_display;
++    ready = used = 0;
++    collecting = gl98_modern && owner && owner->ready;
++    if (collecting) {
++        XwRenderMath_Layout(320,200,960,720,&layout);
++        memset(faces, 0, sizeof faces);
++        memset(covered, 0, sizeof covered);
++    }
++    __real_Dos94_Xw_updatescreen();
++    collecting = 0;
++}
++
++void __real_Dos94_TRACE2_drawface(Dos94MeshProjection *, Dos94Lighting *, const Dos94FaceView *,
++                                  Dos94RasterObject *, uint8_t);
++void __wrap_Dos94_TRACE2_drawface(Dos94MeshProjection *p, Dos94Lighting *light, const Dos94FaceView *face,
++                                  Dos94RasterObject *obj, uint8_t id)
++{
++    __real_Dos94_TRACE2_drawface(p, light, face, obj, id);
++    if (!collecting || p->failed) return;
++    unsigned n = face->vertexCount;
++    const uint8_t *stream = Dos94Assets_Data(face->stream);
++    if (!stream || n < 3 || n > 128 || face->stream.size < 2*n+2 || used+3*(n-2)>CAP) return;
++    unsigned slot = obj-owner->raster.objects;
++    if (slot>=128) return;
++    uint8_t material = obj->material[id];
++    bool smooth = obj->gouraud[id];
++    if (!material || (smooth && material>39)) return;
++    Point poly[128];
++    uint8_t colors[128];
++    float uv[128][2];
++    for (unsigned i=0; i<n; ++i) {
++        unsigned v = stream[1+2*i];
++        if (v>=p->mesh.vertexCount) return;
++        Dos94EyePoint eye = p->eyeVertices[v];
++        // Near-plane crossings are retained by the clipped legacy pass.
++        if (eye.z<=0) return;
++        float z = eye.z, focal = 256.f/z;
++        float x = g_flightVpX+g_flightVpCenterX + eye.x*focal;
++        float y = g_flightVpY+g_flightVpCenterY+g_projOffsetY + eye.y*(focal*(0xE8BA/65536.f));
++        if (fabsf(x)>2048 || fabsf(y)>2048) return;
++        XwRenderMath_LayoutPoint(&layout,.5f,.5f,x,y,&uv[i][0],&uv[i][1]);
++        poly[i] = (Point){{uv[i][0],uv[i][1],z/(z+32768.f),1.f},{0}};
++        colors[i] = material;
++        if (smooth) {
++            unsigned shade = 15-(((uint16_t)light->vertexLight[v]>>11)&15);
++            colors[i] = owner->raster.materialColors[16*(material-1)+shade];
++        }
++    }
++    // OpenXW Modern preserves concavities and winding. The largest DOS
++    // vertex list fits entirely in this scratch array, with no heap traffic.
++    uint32_t tri[3*(128-2)];
++    XwDosMeshBuild build={.indices=tri,.index_capacity=sizeof tri/sizeof tri[0]};
++    if (!XwDosMesh_Triangulate(uv,n,0,&build) || !build.index_count) return;
++    faces[slot][id]=(Face){material,smooth};
++    for (unsigned j=0; j<build.index_count; ++j) {
++        points[used] = poly[tri[j]];
++        indices[used++] = colors[tri[j]];
++    }
++}
++
++void dos_hd_span(unsigned row, unsigned start, unsigned end, unsigned current, unsigned id)
++{
++    if (!collecting || start>=end || end>g_flightVpWidth || row>=g_flightVpHeight || current>=128) return;
++    unsigned offset=g_flightVpBaseOffset+row*320+start;
++    if (offset+end-start>sizeof covered) return;
++    if (current) {
++        Dos94RasterObject *obj=owner->raster.objectById[current];
++        if (!obj || id>=256) return;
++        Face *f=&faces[obj-owner->raster.objects][id];
++        // Markings temporarily substitute a material during the sweep.
++        if (!f->material || f->material!=obj->material[id] || f->smooth!=obj->gouraud[id]) return;
++    }
++    memset(covered+offset, current ? 2 : 1, end-start);
++}
++
++void __real_Dos94_XTRANS2_drawxtrans(void);
++void __wrap_Dos94_XTRANS2_drawxtrans(void)
++{
++    __real_Dos94_XTRANS2_drawxtrans();
++    if (!collecting || !used) return;
++    background=owner->raster.backgroundColor;
++    // Preserve the swept color under later star, laser, bracket and HUD writes.
++    memcpy(original,owner->screen,sizeof original);
++    ready=1;
++}
++
++unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay)
++{
++    if (!gl98_modern || !ready || !Dos94_display || owner!=Dos94_display ||
++        frame->pixels!=owner->published) return 0;
++    const uint8_t *src=frame->pixels;
++    const AeronPaletteEntry *palette=frame->palette;
++    for (unsigned i=0; i<64000; ++i) {
++        uint8_t c=src[i];
++        if ((covered[i]==1 && c==background) || (covered[i]==2 && c==original[i])) overlay[i]=0;
++        else memcpy(overlay+i,palette+c,4);
++    }
++    for (unsigned i=0; i<used; ++i) points[i].color=palette[indices[i]];
++    AeronPaletteEntry bg=palette[background];
++    glClearColor(bg.r/255.f,bg.g/255.f,bg.b/255.f,1.f);
++    glDepthMask(GL_TRUE);
++    glClearDepthf(1);
++    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
++    glDisable(GL_TEXTURE_2D);
++    glDisable(GL_ALPHA_TEST);
++    glDisable(GL_BLEND);
++    glEnable(GL_DEPTH_TEST);
++    glDepthFunc(GL_LEQUAL);
++    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
++    glEnableClientState(GL_VERTEX_ARRAY);
++    glEnableClientState(GL_COLOR_ARRAY);
++    glVertexPointer(4, GL_FLOAT, sizeof(Point), points->position);
++    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Point), &points->color);
++    glDrawArrays(GL_TRIANGLES, 0, used);
++    glEnable(GL_TEXTURE_2D);
++    return used/3;
++}
+diff --git a/ports/openxw/dos_hd.cmake b/ports/openxw/dos_hd.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..4085786ca1a582ceb6282d3b520c94a258729863
+--- /dev/null
++++ b/ports/openxw/dos_hd.cmake
+@@ -0,0 +1,25 @@
++# The DOS sweep knows which pixels are cockpit cutouts, markings and
++# visible hulls. Keep that information until the VGA layer is composed.
++set(sweep "${xw}/src/xw_dos94/render/sweep_visibility.c")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sweep}")
++file(READ "${sweep}" original)
++set(marker "uint8_t material = r->backgroundColor;")
++string(REPLACE "${marker}" "${marker}
++    dos_hd_span(v->row, v->start, end, v->current, v->current < 128 ? v->mesh[v->current].currentFace : 0);" patched "${original}")
++if(patched STREQUAL original)
++    message(FATAL_ERROR "DOS visibility pass changed")
++endif()
++file(CONFIGURE OUTPUT sweep_visibility.c CONTENT
++    "void dos_hd_span(unsigned, unsigned, unsigned, unsigned, unsigned);\n${patched}" @ONLY)
++set_source_files_properties("${sweep}" PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/sweep_visibility.c" dos_hd.c)
++target_link_options(openxw PRIVATE "-Wl,--wrap=Dos94_Xw_updatescreen"
++    "-Wl,--wrap=Dos94_TRACE2_drawface" "-Wl,--wrap=Dos94_XTRANS2_drawxtrans")
++set_source_files_properties(dos_hd.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
++
++# Use OpenXW Modern's 4:3 layout and polygon triangulator directly. Linker
++# section GC leaves the desktop buffer upload and shader passes out.
++target_sources(openxw PRIVATE
++    "${xw}/src/xw_remaster/render_math.c"
++    "${xw}/src/xw_remaster/dos_mesh.c"
++    "${xw}/src/xw_remaster/dos_triangulate.c")
+diff --git a/ports/openxw/editions.c b/ports/openxw/editions.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..c14d5a082b5e8b007a8cf175c6c3837884dd60aa
+--- /dev/null
++++ b/ports/openxw/editions.c
+@@ -0,0 +1,95 @@
++#include <unistd.h>
++#include "menu.h"
++#include "gl98.h"
++#include "xw_app/installation.h"
++#include "xw_runtime/config/config.h"
++#include <stdio.h>
++#include <string.h>
++
++// The host owns all available installations for the entire process. The engine pins
++// its choice at mission selection and releases it after the debrief.
++static XwInstallationSet games;
++
++// The floppy-only adapter aliases its assets to the CD frontend. Only an
++// actual CD is a selectable 1994 flight engine.
++int editions_has_cd(void) { return games.xw94.vfs != NULL; }
++
++static const char *flights[3];
++static int count;
++
++const char *editions_next(const char *current, int direction)
++{
++    for (int i = 0; i < count; ++i)
++        if (!strcmp(current, flights[i]))
++            return flights[(i + count + direction) % count];
++    return flights[count - 1];
++}
++
++static int probe(XwInstallation *game, XwGameVersion version, const char *root, const char *suffix)
++{
++    char path[2048], error[512] = {0};
++    if (snprintf(path, sizeof path, "%s%s", root, suffix) >= (int)sizeof path) return 0;
++    if (!XwInstallation_Open(game, version, path, error, sizeof error)) {
++        if (*suffix && !access(path, F_OK))
++            fprintf(stderr, "OpenXW: %s: %s\n", path, error);
++        return 0;
++    }
++    fprintf(stderr, "OpenXW: validated %d installation at %s\n", XwGameVersion_Year(version), game->root);
++    return 1;
++}
++
++int editions_open(const char *root, const char *user, int check, int (*play)(int), int skip)
++{
++    int win = probe(&games.xw98, XW_GAME_VERSION_98, root, "") ||
++              probe(&games.xw98, XW_GAME_VERSION_98, root, "/1998");
++    int cd = probe(&games.xw94, XW_GAME_VERSION_94, root, "/1994") ||
++             (!win && probe(&games.xw94, XW_GAME_VERSION_94, root, ""));
++    int floppy = probe(&games.xw93, XW_GAME_VERSION_93, root, "/1993") ||
++                 (!win && !cd && probe(&games.xw93, XW_GAME_VERSION_93, root, ""));
++    count = 0;
++    if (floppy) flights[count++] = "xw93";
++    if (cd) flights[count++] = "xw94";
++    if (win) flights[count++] = "xw98";
++    if (!count) {
++        fprintf(stderr, "OpenXW: need 1993 B-Wing, 1994 CD or 1998 data under %s\n", root);
++        XwInstallation_CloseSet(&games);
++        return 1;
++    }
++    int dos = floppy || cd;
++    const char *resources = win ? (dos ? "resources-both" : "resources") :
++                                  (cd ? "resources94" : "resources93");
++    char error[1024] = {0};
++    int status = 1;
++    AeronVfs *vfs = AeronVfs_Create(&(AeronVfsConfig){
++        .resource_root = resources, .user_root = user, .asset_root = win ? games.xw98.root : cd ? games.xw94.root : games.xw93.root });
++    if (!vfs) goto done;
++    XwStorage_Bind(vfs);
++    // The floppy adapter uses Landru's DOS frontend and music reader.
++    XwStorage_BindInstallations(games.xw93.vfs, cd ? games.xw94.vfs : games.xw93.vfs, games.xw98.vfs);
++    if (!XwConfig_Load(vfs, error, sizeof error)) goto done;
++    XwSettings settings = *XwConfig_Settings();
++    // Resolve stale selections without overwriting a user's config on probe.
++    const char *flight = editions_next(settings.flight_version, 0);
++    if (strcmp(settings.flight_version, flight)) {
++        strcpy(settings.flight_version, flight);
++        settings.flight_update_rate = win ? XW_FLIGHT_UPDATE_RATE_UNLOCKED : XW_FLIGHT_UPDATE_RATE_NATIVE;
++    }
++    if (!dos || !win) {
++        strcpy(settings.frontend_version, win ? "xw98" : "xw94");
++        strcpy(settings.inflight_frontend_version, "frontend");
++        if (!dos) strcpy(settings.music.arrangement, "windows");
++    }
++    if (memcmp(&settings, XwConfig_Settings(), sizeof settings) &&
++        !menu_apply(&settings, 0, -1, error, sizeof error)) goto done;
++    fprintf(stderr, "OpenXW: requested flight %s, frontend %s\n",
++            settings.flight_version, settings.frontend_version);
++    gl98_set_modern(AeronConfigFile_GetBool(XwConfig_UserDocument(), XW_MODERN_KEY, 1));
++    status = check ? 0 : play(skip);
++done:
++    if (*error) fprintf(stderr, "OpenXW: %s\n", error);
++    XwConfig_Shutdown();
++    XwStorage_Bind(NULL);
++    AeronVfs_Destroy(vfs);
++    XwInstallation_CloseSet(&games);
++    return status;
++}
+diff --git a/ports/openxw/gl98.c b/ports/openxw/gl98.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..76b9576e49849cada0c681442cb893cbc83c1fe4
+--- /dev/null
++++ b/ports/openxw/gl98.c
+@@ -0,0 +1,832 @@
++// Fixed-function implementation of the Aeron calls used by classic DirectDraw and DX5.
++// The engine still owns the execute-buffer interpreter, texture decoding and draw order.
++#include "gl98.h"
++#include "hud.h"
++#include <aeron/aeron.h>
++#include <pinedra_gl.h>
++#include <stdlib.h>
++#include <arm_neon.h>
++#include <stdio.h>
++#include <string.h>
++
++struct AeronTexture {
++    GLuint name, fbo, commands;
++    int retained;
++    int w, h, levels;
++    int cleared, wide, pending_clear;
++    float clear_rgb[3];
++    AeronTexture *next;
++};
++struct AeronRenderTarget { AeronTexture *color; };
++struct AeronDepthTarget { GLuint name; int wide; };
++struct AeronShader { AeronShaderStage stage; };
++struct AeronSampler { AeronSamplerDesc desc; };
++struct AeronGraphicsPipeline { AeronDepthStateDesc depth; int blend; };
++struct AeronBuffer { const uint8_t *bytes; uint32_t size, used; };
++struct AeronRenderPass { AeronTexture *color; const uint8_t *vertices; const uint16_t *indices; };
++struct AeronCommandBuffer { AeronRenderPass pass; };
++
++// D3DTexture_Release frees the handle but leaves the device's texture alive.
++static AeronTexture *textures;
++static unsigned triangles;
++static void *scaled_vertices;
++static size_t scaled_bytes;
++uint64_t gl98_times[5];
++static GLuint stream[2], vga, dos_overlay;
++static int new_vga;
++int gl98_take_indexed(void)
++{
++    int changed = new_vga;
++    new_vga = 0;
++    return changed;
++}
++static int sw[2], sh[2];
++static uint32_t pixels[960 * 720];
++int gl98_modern = 1;
++float gl98_scale;
++
++void gl98_set_modern(int enabled)
++{
++    gl98_modern = enabled;
++    fprintf(stderr, "OpenXW: renderer %s\n", enabled ? "Modern 960x720" : "Classic");
++}
++
++static int physical(int n) { return gl98_scale == 1 ? n : (3*n+1)/2; }
++
++
++void Aeron_RequestFatalRendererError(const char *where)
++{
++    Aeron_RequestFatalError("Pinedra GL", where);
++}
++
++static void finish_frame(void);
++unsigned gl98_take_triangles(void)
++{
++    finish_frame();
++    unsigned n = triangles;
++    triangles = 0;
++    return n;
++}
++
++// A normal 960x720 flight frame completely replaces the window. Submit
++// directly, retaining the commands to repeat it during pauses or UI ticks.
++static AeronTexture *direct;
++static void finish_frame(void)
++{
++    if (!direct) return;
++    glEndList();
++    direct->retained = 1;
++    direct = NULL;
++}
++
++static void target(AeronTexture *t)
++{
++    if (direct && t != direct) finish_frame();
++    // Keep framebuffer and origin out of the list. Replaying into a
++    // DirectDraw texture needs the opposite origin to the actual display.
++    if (!direct) {
++        glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, t ? t->fbo : 0);
++        gl98_scale = !t || t->wide ? 1.5f : 1.f;
++        glViewport(0, 0, t ? physical(t->w) : 960, t ? physical(t->h) : 720);
++        glEnable(GL_WINDOW_VERTICES_PND);
++        glWindowOriginPND(t ? GL_LOWER_LEFT : GL_UPPER_LEFT);
++    }
++    glDisable(GL_SCISSOR_TEST);
++    glDisable(GL_CULL_FACE);
++    glEnable(GL_TEXTURE_2D);
++}
++
++void gl98_begin_sky(AeronRenderTarget *rt)
++{
++    AeronTexture *t = rt->color;
++    finish_frame();
++    if (t->wide && !t->commands) t->commands = glGenLists(1);
++    if (!t->wide || !t->commands) {
++        target(t);
++        return;
++    }
++    target(NULL);
++    direct = t;
++    glNewList(t->commands, GL_COMPILE_AND_EXECUTE);
++}
++
++// DirectDraw clears the next back buffer just before presenting the front.
++// Do not start a GPU frame for that clear. The star pass clears again.
++// A CPU lock, copy or partial update may instead need a real texture.
++static void materialize(AeronTexture *t)
++{
++    if (t->pending_clear) {
++        target(t);
++        glClearColor(t->clear_rgb[0], t->clear_rgb[1], t->clear_rgb[2], 1);
++        glClear(GL_COLOR_BUFFER_BIT);
++        t->pending_clear = 0;
++    } else if (t->retained) {
++        target(t);
++        glCallList(t->commands);
++        t->retained = 0;
++    }
++}
++
++static void params(GLenum min, GLenum mag, GLenum wrap)
++{
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, mag);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
++    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
++}
++
++static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
++{
++    glDisable(GL_DEPTH_TEST);
++    glDepthMask(GL_FALSE);
++    glDisable(GL_ALPHA_TEST);
++    glDisableClientState(GL_COLOR_ARRAY);
++    if (blend == AERON_LAYER_BLEND_OPAQUE) glDisable(GL_BLEND);
++    else {
++        glEnable(GL_BLEND);
++        glBlendFunc(blend == AERON_LAYER_BLEND_PREMULTIPLIED ? GL_ONE : GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
++    }
++    glBindTexture(GL_TEXTURE_2D, name);
++    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
++    float x = r.x*gl98_scale, y = r.y*gl98_scale;
++    float x1 = (r.x+r.width)*gl98_scale, y1 = (r.y+r.height)*gl98_scale;
++    const float v[][6] = {{x,y,0,1,0,0}, {x1,y,0,1,1,0}, {x,y1,0,1,0,1}, {x1,y1,0,1,1,1}};
++    glEnableClientState(GL_VERTEX_ARRAY);
++    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
++    glVertexPointer(4, GL_FLOAT, sizeof v[0], v);
++    glTexCoordPointer(2, GL_FLOAT, sizeof v[0], &v[0][4]);
++    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
++}
++
++// Exact floor(v * 255 / 31) for every 5-bit value. For 6 bits the
++// equivalent is 4*v + floor(v/21). Keep Pinedra's native BGRA row order.
++static uint8x8_t expand5(uint16x8_t v)
++{
++    return vshrn_n_u16(vmulq_n_u16(v, 1053), 7);
++}
++
++static void cockpit_pixels(const AeronPixelLayerDesc *l)
++{
++    const AeronPixelFrameView *f = &l->frame;
++    int w = f->width, six = f->format == AERON_PIXEL_FORMAT_RGB565;
++    int pitch = l->coverage_pitch ? l->coverage_pitch : w;
++    const uint16x8_t mask = vdupq_n_u16(31);
++    for (int y = 0; y < f->height; ++y) {
++        const uint16_t *row = (const uint16_t *)((const uint8_t *)f->pixels + y*f->pitch);
++        for (int x = 0; x < w; x += 8) {
++            uint16x8_t src = vld1q_u16(row + x);
++            uint16x8_t g = vshrq_n_u16(src, 5);
++            uint8x8x4_t dst;
++            dst.val[0] = expand5(vandq_u16(src, mask));
++            if (six) {
++                g = vandq_u16(g, vdupq_n_u16(63));
++                dst.val[1] = vmovn_u16(vaddq_u16(vshlq_n_u16(g, 2),
++                                              vshrq_n_u16(vmulq_n_u16(g, 49), 10)));
++                dst.val[2] = expand5(vshrq_n_u16(src, 11));
++            } else {
++                dst.val[1] = expand5(vandq_u16(g, mask));
++                dst.val[2] = expand5(vandq_u16(vshrq_n_u16(src, 10), mask));
++            }
++            dst.val[3] = l->coverage ? vld1_u8(l->coverage + y*pitch + x) : vdup_n_u8(255);
++            vst4_u8((uint8_t *)(pixels + y*w + x), dst);
++        }
++    }
++}
++
++// The Pinedra driver renames the entire backing image on glTexSubImage2D.
++// Keep a fixed base and a few small patches, all sampled at 1:1. The cockpit
++// mask is binary and constant for a view, so a patch can paint over the
++// initial digits, including their background, without touching the 3D view.
++typedef struct {
++    GLuint texture;
++    HudRect rect;
++    int changed;
++} Instrument;
++
++static GLuint cockpit;
++static Instrument instruments[HUD_MAX_RECTS];
++static unsigned instrument_count;
++static AeronPixelFormat last_format;
++unsigned gl98_updates, gl98_cockpits, gl98_pixels;
++
++static void clear_instruments(void)
++{
++    while (instrument_count) glDeleteTextures(1, &instruments[--instrument_count].texture);
++}
++
++// The members of the retained set never overlap. When a text field grows,
++// repaint the union from the engine's current surface, including erased text.
++static int add_instrument(HudRect r)
++{
++    GLuint texture = 0;
++    for (unsigned i = 0; i < instrument_count; ) {
++        Instrument *p = &instruments[i];
++        HudRect a = p->rect;
++        if (a.right <= r.x || r.right <= a.x || a.bottom <= r.y || r.bottom <= a.y) {
++            ++i;
++            continue;
++        }
++        if (a.x < r.x) r.x = a.x;
++        if (a.y < r.y) r.y = a.y;
++        if (a.right > r.right) r.right = a.right;
++        if (a.bottom > r.bottom) r.bottom = a.bottom;
++        if (!texture) texture = p->texture;
++        else glDeleteTextures(1, &p->texture);
++        *p = instruments[--instrument_count];
++        i = 0;
++    }
++    if (instrument_count == HUD_MAX_RECTS) return 0;
++    if (!texture) glGenTextures(1, &texture);
++    instruments[instrument_count++] = (Instrument){texture, r, 1};
++    return 1;
++}
++
++#ifdef XW_CAPTURE
++static uint32_t expected[640*480];
++#endif
++static void upload_patch(const AeronPixelLayerDesc *l, GLuint texture, HudRect r)
++{
++    int w = r.right-r.x, h = r.bottom-r.y;
++    AeronPixelLayerDesc part = *l;
++    part.frame.pixels = (const uint8_t *)l->frame.pixels + r.y*l->frame.pitch + r.x*2;
++    part.frame.width = w;
++    part.frame.height = h;
++    part.coverage_pitch = l->coverage_pitch ? l->coverage_pitch : 640;
++    part.coverage = l->coverage + r.y*part.coverage_pitch + r.x;
++    cockpit_pixels(&part);
++    glBindTexture(GL_TEXTURE_2D, texture);
++    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
++#ifdef XW_CAPTURE
++    for (int j = 0; j < h; ++j)
++        memcpy(expected + (r.y+j)*640 + r.x, pixels + j*w, w*4);
++#endif
++    ++gl98_updates;
++    gl98_pixels += w*h;
++}
++
++static void draw_cockpit(const AeronPixelLayerDesc *l)
++{
++    uint64_t stamp = Aeron_NowUs();
++    ++gl98_cockpits;
++    int reset = !cockpit || last_format != l->frame.format;
++    for (unsigned i = 0; !reset && i < hud_count; ++i) {
++        HudRect r = hud_rects[i];
++        r.x &= ~7;
++        r.right = (r.right+7) & ~7;
++        if ((r.right-r.x) * (r.bottom-r.y) == 640*480 || !add_instrument(r)) reset = 1;
++    }
++    if (reset) {
++        if (!cockpit) glGenTextures(1, &cockpit);
++        clear_instruments();
++        last_format = l->frame.format;
++        upload_patch(l, cockpit, (HudRect){0,0,640,480});
++    }
++    hud_reset();
++    quad(cockpit, l->logical_rect, l->blend_mode);
++    for (unsigned i = 0; i < instrument_count; ++i) {
++        Instrument *p = &instruments[i];
++        HudRect r = p->rect;
++        if (p->changed) {
++            upload_patch(l, p->texture, r);
++            p->changed = 0;
++        }
++        quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
++            r.right-r.x, r.bottom-r.y}, l->blend_mode);
++    }
++    gl98_times[4] += Aeron_NowUs() - stamp;
++#ifdef XW_CAPTURE
++    // Test only. The board does no image comparison.
++    cockpit_pixels(l);
++    for (int i = 0; i < 640*480; ++i) {
++        if (expected[i] != pixels[i] && ((expected[i] | pixels[i]) >> 24)) {
++            fprintf(stderr, "Missing cockpit event frame %u at %d,%d: %08x vs %08x\n",
++                    gl98_cockpits, i%640, i/640, expected[i], pixels[i]);
++            exit(1);
++        }
++    }
++#endif
++}
++
++static int layer(const AeronPixelLayerDesc *l)
++{
++    const AeronPixelFrameView *f = &l->frame;
++    int w = f->width, h = f->height;
++    if (!f->pixels || w < 1 || h < 1 || w > 640 || h > 480) return 0;
++    // Send original VGA indices and a palette, without expanding 64k pixels
++    // on the ARM CPU. Reuse an unchanged published image across refreshes.
++    if (f->format == AERON_PIXEL_FORMAT_INDEX8 && f->palette && w == 320 && h == 200 &&
++        f->pitch == w && !l->coverage && !l->color_key_enabled && l->blend_mode == AERON_LAYER_BLEND_OPAQUE) {
++        static const void *previous;
++        static uint64_t generation;
++        unsigned faces=dos_hd_draw(f,pixels);
++        if (faces) {
++            if (!dos_overlay) glGenTextures(1,&dos_overlay);
++            glBindTexture(GL_TEXTURE_2D,dos_overlay);
++            params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
++            glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
++            quad(dos_overlay,l->logical_rect,AERON_LAYER_BLEND_ALPHA);
++#ifdef XW_CAPTURE
++            fprintf(stderr,"Modern DOS: %u triangles at 960x720\n",faces);
++#endif
++            new_vga=1;
++            return 1;
++        }
++        if (!vga) glGenTextures(1, &vga);
++        if (!f->generation || f->generation != generation || previous != f->pixels) {
++            glBindTexture(GL_TEXTURE_2D, vga);
++            params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++            glColorTableEXT(GL_TEXTURE_2D, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, f->palette);
++            glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, w, h, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, f->pixels);
++            previous = f->pixels;
++            generation = f->generation;
++            new_vga = 1;
++        }
++        quad(vga, l->logical_rect, l->blend_mode);
++        return 1;
++    }
++    if (w == 640 && h == 480 && l->logical_rect.width == w && l->logical_rect.height == h &&
++        l->coverage && !l->color_key_enabled && l->blend_mode == AERON_LAYER_BLEND_ALPHA &&
++        (f->format == AERON_PIXEL_FORMAT_RGB555 || f->format == AERON_PIXEL_FORMAT_RGB565)) {
++        draw_cockpit(l);
++        return 1;
++    }
++    int slot = w < 128 && h < 128;
++    if (!stream[slot]) glGenTextures(1, &stream[slot]);
++    glBindTexture(GL_TEXTURE_2D, stream[slot]);
++    if (sw[slot] != w || sh[slot] != h) {
++        sw[slot] = w;
++        sh[slot] = h;
++        params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
++    }
++    uint64_t stamp = Aeron_NowUs();
++    int native = !(w & 7) && !l->color_key_enabled &&
++        (f->format == AERON_PIXEL_FORMAT_RGB565 || f->format == AERON_PIXEL_FORMAT_RGB555);
++    if (native) {
++        cockpit_pixels(l);
++    } else {
++        uint32_t palette[256];
++        if (f->format == AERON_PIXEL_FORMAT_INDEX8) {
++            if (!f->palette) return 0;
++            for (int i = 0; i < 256; i++) {
++                AeronPaletteEntry p = f->palette[i];
++                palette[i] = 0xff000000u | p.r | (p.g << 8) | (p.b << 16);
++            }
++        }
++        for (int y = 0; y < h; ++y) {
++            const uint8_t *row = (const uint8_t *)f->pixels + y * f->pitch;
++            uint32_t *out = pixels + y*w;
++            for (int x = 0; x < w; ++x) {
++                uint32_t raw, rgba;
++                if (f->format == AERON_PIXEL_FORMAT_INDEX8) {
++                    raw = row[x];
++                    rgba = palette[raw];
++                } else if (f->format == AERON_PIXEL_FORMAT_RGB565 || f->format == AERON_PIXEL_FORMAT_RGB555) {
++                    int six = f->format == AERON_PIXEL_FORMAT_RGB565;
++                    raw = ((const uint16_t *)row)[x];
++                    unsigned r = (raw >> (10+six)) & 31, g = (raw >> 5) & (six ? 63 : 31), b = raw & 31;
++                    rgba = 0xff000000u | (r*255/31) | ((g*255/(six ? 63 : 31)) << 8) | ((b*255/31) << 16);
++                } else if (f->format == AERON_PIXEL_FORMAT_RGBA8888) {
++                    memcpy(&raw, row + x*4, 4);
++                    rgba = raw;
++                } else return 0;
++                if (l->color_key_enabled && raw == l->color_key) rgba = 0;
++                if (l->coverage) {
++                    unsigned c = l->coverage[y * (l->coverage_pitch ? l->coverage_pitch : w) + x];
++                    rgba = (rgba & 0xffffff) | ((((rgba >> 24) * c) / 255) << 24);
++                }
++                out[x] = rgba;
++            }
++        }
++    }
++    gl98_times[0] += Aeron_NowUs() - stamp;
++    stamp = Aeron_NowUs();
++    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, native ? GL_BGRA : GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++    gl98_times[1] += Aeron_NowUs() - stamp;
++    quad(stream[slot], l->logical_rect, l->blend_mode);
++    return 1;
++}
++
++int gl98_layer(const AeronPixelLayerDesc *l)
++{
++    target(NULL);
++    return layer(l);
++}
++
++AeronRenderSubmission Aeron_SubmitTextureLayer(const AeronTextureLayerDesc *l)
++{
++#ifdef XW_CAPTURE
++    // Exercise both ways to recover the completed frame on a tick with
++    // no new 3D commands, even when the test clock runs at a fixed 60 Hz.
++    const char *test = getenv("XW_RETAIN_TEST");
++    if (direct == l->texture && test) {
++        finish_frame();
++        if (!strcmp(test, "copy")) materialize(l->texture);
++    }
++#endif
++    if (direct == l->texture) {
++        finish_frame();
++        return 1;
++    }
++    if (l->texture->retained) {
++        target(NULL);
++        glCallList(l->texture->commands);
++        return 1;
++    }
++    materialize(l->texture);
++    target(NULL);
++    quad(l->texture->name, l->logical_rect, l->blend_mode);
++    return 1;
++}
++
++int Aeron_ComposePixelLayerToRenderTarget(AeronRenderTarget *rt, const AeronPixelLayerDesc *l,
++                                          int clear, const float rgba[4])
++{
++    int background = rt->color->cleared;
++    rt->color->cleared = 0;
++#ifdef XW_CAPTURE
++    if (getenv("XW_REFERENCE_SKY") && atoi(getenv("XW_REFERENCE_SKY"))) background = 0;
++#endif
++    if (!clear && background && gl98_draw_stars(rt, l, rt->color->clear_rgb)) {
++        rt->color->pending_clear=0;
++        return 1;
++    }
++    target(rt->color);
++    if (clear) rt->color->pending_clear=0;
++    else materialize(rt->color);
++    if (clear) {
++        glClearColor(rgba[0], rgba[1], rgba[2], rgba[3]);
++        glClear(GL_COLOR_BUFFER_BIT);
++    }
++    return layer(l);
++}
++
++AeronTexture *Aeron_CreateTexture(const AeronTextureDesc *d)
++{
++    AeronTexture *t = calloc(1, sizeof *t);
++    if (!t) return NULL;
++    glGenTextures(1, &t->name);
++    t->w = d->width;
++    t->h = d->height;
++    t->levels = d->mip_count;
++    t->next = textures;
++    textures = t;
++    return t;
++}
++
++void Aeron_DestroyTexture(AeronTexture *t)
++{
++    if (!t) return;
++    AeronTexture **p = &textures;
++    while (*p && *p != t) p = &(*p)->next;
++    if (!*p) return;
++    *p = t->next;
++    if (direct==t) finish_frame();
++    if (t->commands) glDeleteLists(t->commands,1);
++    if (t->fbo) glDeleteFramebuffersEXT(1, &t->fbo);
++    glDeleteTextures(1, &t->name);
++    free(t);
++}
++
++static GLuint settings_panel;
++void gl98_panel(const uint32_t *rgba)
++{
++    target(NULL);
++    if (!settings_panel) glGenTextures(1, &settings_panel);
++    if (rgba) {
++        glBindTexture(GL_TEXTURE_2D, settings_panel);
++        params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 640, 480, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
++    }
++    quad(settings_panel, (AeronRectI){0,0,640,480}, AERON_LAYER_BLEND_OPAQUE);
++}
++
++void gl98_shutdown(void)
++{
++    free(scaled_vertices);
++    scaled_vertices = NULL;
++    scaled_bytes = 0;
++    if (settings_panel) glDeleteTextures(1, &settings_panel);
++    while (textures) Aeron_DestroyTexture(textures);
++    clear_instruments();
++    if (cockpit) glDeleteTextures(1, &cockpit);
++    glDeleteTextures(2, stream);
++    if (dos_overlay) glDeleteTextures(1, &dos_overlay);
++    if (vga) glDeleteTextures(1, &vga);
++}
++
++int Aeron_UploadTextureData(const AeronTextureUploadDesc *d)
++{
++    if (d->pixel_format != AERON_PIXEL_FORMAT_RGBA8888 || d->pitch != d->width*4 || d->x || d->y)
++        return 0;
++    glBindTexture(GL_TEXTURE_2D, d->texture->name);
++    glTexImage2D(GL_TEXTURE_2D, d->mip_level, GL_RGBA, d->width, d->height, 0,
++                 GL_RGBA, GL_UNSIGNED_BYTE, d->pixels);
++    return 1;
++}
++int Aeron_UploadTextureBatchCmd(AeronCommandBuffer *cmd, const AeronTextureUploadDesc *u, uint32_t n)
++{
++    for (uint32_t i = 0; i < n; i++) if (!Aeron_UploadTextureData(&u[i])) return 0;
++    return 1;
++}
++
++// Resize the physical render target at a clear, retaining DirectDraw's
++// original dimensions for CPU locks, overlays, copies, and viewport math.
++static void resize_color(AeronTexture *t)
++{
++    t->wide = gl98_modern && t->w == 640 && t->h == 480;
++    glBindTexture(GL_TEXTURE_2D, t->name);
++    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
++    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, t->wide ? 960 : t->w, t->wide ? 720 : t->h,
++                 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
++#ifdef XW_CAPTURE
++    fprintf(stderr, "OpenXW: Direct3D target %dx%d\n", t->wide ? 960 : t->w, t->wide ? 720 : t->h);
++#endif
++}
++
++AeronRenderTarget *Aeron_CreateRenderTarget(const AeronRenderTargetDesc *d)
++{
++    AeronRenderTarget *rt = malloc(sizeof *rt);
++    if (!rt) return NULL;
++    AeronTexture *t = rt->color = Aeron_CreateTexture(&(AeronTextureDesc){
++        .width=d->width, .height=d->height, .mip_count=1});
++    if (!t) { free(rt); return NULL; }
++    resize_color(t);
++    glGenFramebuffersEXT(1, &t->fbo);
++    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, t->fbo);
++    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, t->name, 0);
++    if (glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT) != GL_FRAMEBUFFER_COMPLETE_EXT) {
++        Aeron_DestroyRenderTarget(rt);
++        return NULL;
++    }
++    return rt;
++}
++AeronTexture *Aeron_RenderTargetGetTexture(AeronRenderTarget *rt) { return rt->color; }
++void Aeron_DestroyRenderTarget(AeronRenderTarget *rt)
++{
++    if (rt) Aeron_DestroyTexture(rt->color);
++    free(rt);
++}
++
++int Aeron_CopyTextureCmd(AeronCommandBuffer *cmd, const AeronTextureCopyDesc *d)
++{
++    if (d->width != d->source->w || d->height != d->source->h || !d->destination->fbo) return 0;
++    finish_frame();
++    materialize(d->source);
++    d->destination->retained = d->destination->cleared = d->destination->pending_clear = 0;
++    target(d->destination);
++    quad(d->source->name, (AeronRectI){0, 0, d->width, d->height}, AERON_LAYER_BLEND_OPAQUE);
++    return 1;
++}
++
++int Aeron_ReadRenderTargetPixels(AeronRenderTarget *rt, void *dst, int pitch, AeronPixelFormat format)
++{
++    int w = rt->color->w, h = rt->color->h;
++    if (w > 640 || h > 480 || pitch < 2*w ||
++        (format != AERON_PIXEL_FORMAT_RGB565 && format != AERON_PIXEL_FORMAT_RGB555)) return 0;
++    finish_frame();
++    materialize(rt->color);
++    target(rt->color);
++#ifdef XW_CAPTURE
++    fprintf(stderr, "Readback %dx%d (triangles %u)\n", w, h, triangles);
++#endif
++    uint64_t stamp = Aeron_NowUs();
++    glReadPixels(0, 0, physical(w), physical(h), GL_RGBA, GL_UNSIGNED_BYTE, pixels);
++    gl98_times[2] += Aeron_NowUs() - stamp;
++    for (int y = 0; y < h; ++y) {
++        uint16_t *out = (uint16_t *)((uint8_t *)dst + y*pitch);
++        for (int x = 0; x < w; ++x) {
++            unsigned c = pixels[physical(y)*physical(w)+physical(x)], r = (c & 255) >> 3, g = (c >> 8) & 255, b = (c >> 19) & 31;
++            out[x] = format == AERON_PIXEL_FORMAT_RGB565 ? (r<<11) | ((g>>2)<<5) | b :
++                                                           (r<<10) | ((g>>3)<<5) | b;
++        }
++    }
++    return 1;
++}
++
++AeronDepthTarget *Aeron_CreateDepthTarget(const AeronDepthTargetDesc *d)
++{
++    AeronDepthTarget *z = malloc(sizeof *z);
++    if (!z) return NULL;
++    glGenRenderbuffersEXT(1, &z->name);
++    glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, z->name);
++    z->wide = gl98_modern && d->width == 640 && d->height == 480;
++    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, 0x81A5 /* DEPTH_COMPONENT16 */,
++                             z->wide ? 960 : d->width, z->wide ? 720 : d->height);
++    return z;
++}
++void Aeron_DestroyDepthTarget(AeronDepthTarget *z)
++{
++    if (z) glDeleteRenderbuffersEXT(1, &z->name);
++    free(z);
++}
++int Aeron_UploadDepthTargetD16RegionCmd(AeronCommandBuffer *cmd, AeronDepthTarget *z, int x, int y,
++                                        int w, int h, const uint16_t *src, uint32_t size)
++{
++    // OpenXW uses depth clears only. Never silently accept a CPU depth transfer.
++    fprintf(stderr, "Unsupported CPU depth upload %dx%d\n", w, h);
++    return 0;
++}
++
++// DX5 issues one synchronous command buffer per segment. Vertex/index memory
++// stays resident in D3DSceneSegment until after the last glDrawElements.
++AeronCommandBuffer *Aeron_AcquireCommandBuffer(void)
++{
++    static AeronCommandBuffer cmd;
++    cmd.pass = (AeronRenderPass){0};
++    return &cmd;
++}
++int Aeron_SubmitCommandBuffer(AeronCommandBuffer *cmd) {
++    uint64_t stamp = Aeron_NowUs();
++    GLenum status = glGetError();
++    gl98_times[3] += Aeron_NowUs() - stamp;
++    return status == GL_NO_ERROR;
++}
++void Aeron_CancelCommandBuffer(AeronCommandBuffer *cmd) { cmd->pass = (AeronRenderPass){0}; }
++AeronBuffer *Aeron_CreateBuffer(const AeronBufferDesc *d)
++{
++    AeronBuffer *b = calloc(1, sizeof *b);
++    if (b) b->size = d->size;
++    return b;
++}
++void Aeron_DestroyBuffer(AeronBuffer *b) { free(b); }
++int Aeron_UploadBufferBatchCmd(AeronCommandBuffer *cmd, const AeronBufferUploadDesc *u, uint32_t n)
++{
++    for (uint32_t i = 0; i < n; ++i) {
++        if (u[i].offset || u[i].size > u[i].buffer->size) return 0;
++        u[i].buffer->bytes = u[i].data;
++        u[i].buffer->used = u[i].size;
++    }
++    return 1;
++}
++
++AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
++{
++    if (!d->color_target) return NULL;
++    AeronTexture *color = d->color_target->color;
++    d->command_buffer->pass.color = color;
++    if (d->clear_color && direct == color) finish_frame();
++    if (color->w == 640 && color->h == 480 && color->wide != gl98_modern && d->clear_color) {
++        finish_frame();
++        glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
++        resize_color(color);
++        glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, color->fbo);
++        glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, color->name, 0);
++    }
++    if (d->clear_color && !d->depth_target && !d->clear_depth && !d->scissor.x && !d->scissor.y &&
++        d->scissor.width==color->w && d->scissor.height==color->h && d->clear_color_rgba[3]==1) {
++        memcpy(color->clear_rgb,d->clear_color_rgba,sizeof color->clear_rgb);
++        color->retained=0;
++        color->pending_clear=color->cleared=1;
++        return &d->command_buffer->pass;
++    }
++    materialize(color);
++    target(color);
++    if (!direct && d->depth_target && d->depth_target->wide != color->wide) {
++        d->depth_target->wide = color->wide;
++        glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, d->depth_target->name);
++        glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, 0x81A5, physical(color->w), physical(color->h));
++    }
++    if (!direct && d->depth_target)
++        glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
++                                     GL_RENDERBUFFER_EXT, d->depth_target->name);
++    glEnable(GL_SCISSOR_TEST);
++    glScissor(physical(d->scissor.x), direct ? 720-physical(d->scissor.y+d->scissor.height) : physical(d->scissor.y),
++              physical(d->scissor.x+d->scissor.width)-physical(d->scissor.x),
++              physical(d->scissor.y+d->scissor.height)-physical(d->scissor.y));
++    if (d->clear_color) {
++        const float *c = d->clear_color_rgba;
++        color->cleared = !d->scissor.x && !d->scissor.y && d->scissor.width == color->w &&
++                         d->scissor.height == color->h && c[3] == 1;
++        memcpy(color->clear_rgb, c, sizeof color->clear_rgb);
++        glClearColor(c[0], c[1], c[2], c[3]);
++        glClear(GL_COLOR_BUFFER_BIT);
++    }
++    if (d->clear_depth) {
++        glDepthMask(GL_TRUE);
++        glClearDepthf(d->clear_depth_value);
++        glClear(GL_DEPTH_BUFFER_BIT);
++    }
++    glEnableClientState(GL_VERTEX_ARRAY);
++    glEnableClientState(GL_COLOR_ARRAY);
++    glEnableClientState(GL_TEXTURE_COORD_ARRAY);
++    return &d->command_buffer->pass;
++}
++void Aeron_EndRenderPass(AeronRenderPass *p) { glDisable(GL_SCISSOR_TEST); }
++
++// Only Aeron's projected-triangle pair has a fixed-function equivalent here.
++AeronShader *Aeron_CreateShader(const AeronShaderDesc *d)
++{
++    if (strcmp(d->name, "aeron_dx5_projected_triangle.vert") &&
++        strcmp(d->name, "aeron_dx5_projected_triangle.frag")) return NULL;
++    AeronShader *s = malloc(sizeof *s);
++    if (s) s->stage = d->stage;
++    return s;
++}
++void Aeron_DestroyShader(AeronShader *s) { free(s); }
++
++typedef struct {
++    float xyzw[4]; // x, y, window depth and reciprocal w
++    uint8_t rgba[4], specular[4];
++    float uv[2];
++} Vertex;
++
++AeronGraphicsPipeline *Aeron_CreateGraphicsPipeline(const AeronGraphicsPipelineDesc *d)
++{
++    if (d->vertex_shader->stage != AERON_SHADER_STAGE_VERTEX ||
++        d->fragment_shader->stage != AERON_SHADER_STAGE_FRAGMENT ||
++        d->vertex_buffer_count != 1 || d->vertex_buffers[0].stride != sizeof(Vertex) ||
++        d->attribute_count != 3 || d->attributes[0].offset ||
++        d->attributes[1].offset != offsetof(Vertex, rgba) || d->attributes[2].offset != offsetof(Vertex, uv))
++        return NULL;
++    AeronGraphicsPipeline *p = malloc(sizeof *p);
++    if (p) *p = (AeronGraphicsPipeline){d->depth, d->blend.enabled};
++    return p;
++}
++void Aeron_DestroyGraphicsPipeline(AeronGraphicsPipeline *p) { free(p); }
++
++void Aeron_BindGraphicsPipeline(AeronRenderPass *pass, AeronGraphicsPipeline *p)
++{
++    static const GLenum compare[] = {GL_ALWAYS, GL_LESS, GL_LEQUAL, GL_EQUAL, GL_GREATER, GL_GEQUAL};
++    if (p->depth.depth_test) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
++    glDepthFunc(compare[p->depth.compare]);
++    glDepthMask(p->depth.depth_write ? GL_TRUE : GL_FALSE);
++    if (p->blend) {
++        glEnable(GL_BLEND);
++        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
++    } else glDisable(GL_BLEND);
++}
++
++AeronSampler *Aeron_CreateSampler(const AeronSamplerDesc *d)
++{
++    AeronSampler *s = malloc(sizeof *s);
++    if (s) s->desc = *d;
++    return s;
++}
++void Aeron_DestroySampler(AeronSampler *s) { free(s); }
++void Aeron_BindTextureSampler(AeronRenderPass *pass, AeronShaderStage stage, uint32_t slot,
++                              AeronTexture *t, AeronSampler *s)
++{
++    const AeronSamplerDesc *d = &s->desc;
++    glBindTexture(GL_TEXTURE_2D, t->name);
++    GLenum min = d->min_filter == AERON_FILTER_LINEAR ? GL_LINEAR : GL_NEAREST;
++    if (t->levels > 1 && d->max_lod > 0) {
++        int linear = d->mip_filter == AERON_FILTER_LINEAR;
++        min = min == GL_LINEAR ? (linear ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_NEAREST)
++                               : (linear ? GL_NEAREST_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
++    }
++    params(min, d->mag_filter == AERON_FILTER_LINEAR ? GL_LINEAR : GL_NEAREST,
++           d->address_u == AERON_ADDRESS_REPEAT ? GL_REPEAT : GL_CLAMP_TO_EDGE);
++}
++
++void Aeron_BindUniformData(AeronRenderPass *p, AeronShaderStage stage, uint32_t slot, const void *data, uint32_t size)
++{
++    const float *v = data;
++    if (stage == AERON_SHADER_STAGE_VERTEX) {
++        // GL_WINDOW_VERTICES_PND consumes the projected coordinates directly.
++        if (size != 32 || v[4] != 1 || v[5] != 0) Aeron_RequestFatalRendererError("Unexpected DX5 depth mapping");
++        return;
++    }
++    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, v[0] == 1 ? GL_REPLACE : GL_MODULATE);
++    if (v[1]) {
++        glEnable(GL_ALPHA_TEST);
++        glAlphaFunc(GL_GREATER, 0);
++    } else glDisable(GL_ALPHA_TEST);
++}
++
++void Aeron_BindVertexBuffer(AeronRenderPass *p, uint32_t slot, AeronBuffer *b, uint32_t offset)
++{
++    p->vertices = b->bytes + offset;
++    if (!p->color->wide) return;
++    if (b->used > scaled_bytes) {
++        void *larger = realloc(scaled_vertices, b->used);
++        if (!larger) { Aeron_RequestFatalRendererError("Projected vertex buffer"); return; }
++        scaled_vertices = larger;
++        scaled_bytes = b->used;
++    }
++    // Projected floats still carry subpixel positions and reciprocal W.
++    // Transform once per scene segment before Pinedra rasterizes triangles.
++    const Vertex *src = (const Vertex *)b->bytes;
++    Vertex *dst = scaled_vertices;
++    for (size_t i = 0; i < b->used / sizeof(Vertex); ++i) {
++        dst[i] = src[i];
++        dst[i].xyzw[0] *= gl98_scale;
++        dst[i].xyzw[1] *= gl98_scale;
++    }
++    p->vertices = (const uint8_t *)dst + offset;
++}
++void Aeron_BindIndexBuffer(AeronRenderPass *p, AeronBuffer *b, AeronIndexFormat fmt, uint32_t offset)
++{
++    p->indices = (const uint16_t *)(b->bytes + offset);
++}
++void Aeron_DrawIndexed(AeronRenderPass *p, uint32_t count, uint32_t first, int32_t base)
++{
++    p->color->cleared = 0;
++    const Vertex *v = (const Vertex *)p->vertices + base;
++    glVertexPointer(4, GL_FLOAT, sizeof *v, v->xyzw);
++    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof *v, v->rgba);
++    glTexCoordPointer(2, GL_FLOAT, sizeof *v, v->uv);
++    glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, p->indices + first);
++    triangles += count / 3;
++}
+diff --git a/ports/openxw/gl98.h b/ports/openxw/gl98.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..71e18ebe915c2b92efade8982b0a0ff4183e4e2a
+--- /dev/null
++++ b/ports/openxw/gl98.h
+@@ -0,0 +1,24 @@
++#pragma once
++#include <aeron/render.h>
++
++extern unsigned gl98_stars;
++int gl98_draw_stars(AeronRenderTarget *rt, const AeronPixelLayerDesc *l, const float rgb[3]);
++int gl98_layer(const AeronPixelLayerDesc *layer);
++void gl98_shutdown(void);
++#ifdef XW_CAPTURE
++int capture_init(void);
++int capture_present(unsigned triangles, int indexed);
++void capture_shutdown(void);
++#endif
++unsigned gl98_take_triangles(void);
++int gl98_take_indexed(void);
++extern uint64_t gl98_times[5];
++extern unsigned gl98_pixels, gl98_updates, gl98_cockpits;
++void gl98_panel(const uint32_t *rgba);
++
++// Coordinates exposed to Landru and DirectDraw remain 640x480.
++extern int gl98_modern;
++extern float gl98_scale;
++void gl98_set_modern(int enabled);
++unsigned dos_hd_draw(const AeronPixelFrameView *frame, uint32_t *overlay);
++void gl98_begin_sky(AeronRenderTarget *rt);
 diff --git a/ports/openxw/host.c b/ports/openxw/host.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4cd61dd703
+index 0000000000000000000000000000000000000000..9d791acd843e2ca227da97c2fb571a55ef3f7b6b
 --- /dev/null
 +++ b/ports/openxw/host.c
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,260 @@
 +#include <stdlib.h>
 +#include <string.h>
 +#include "internal.h"
 +#include "io.h"
++#include "xw_runtime/runtime/flight_loading.h"
++#ifdef XW_GL98
++#include "gl98.h"
++#include "hud.h"
++#ifdef XW_AUDIO_PROFILE
++#include "audio_profile.h"
++#endif
++#include "menu.h"
++#else
++#define XW_EDITION XW_GAME_VERSION_94
++#endif
 +#include <stdio.h>
 +#include <aeron/dialog.h>
 +#include "xw_app/installation.h"
@@ -449,6 +2106,26 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +#include "xw_runtime/runtime/port.h"
 +#include "xw_runtime/runtime/presentation.h"
 +#include "xw_runtime/snapshot/render_snapshot.h"
++
++#ifdef XW_GL98
++#include "xw/flight/replay/replay.h"
++#include "xw/flight/feinput.h"
++
++// Esc in the flight recorder sets the legacy return-to-options flag. Its
++// exit code (13) selects scene 363, which the modern frontend cannot open.
++// Let the viewer restore the live checkpoint and cockpit as on normal exit.
++// Standalone films never set this flag and retain their own exit behavior.
++void __real_replay_replayinput(void);
++void __wrap_replay_replayinput(void)
++{
++    __real_replay_replayinput();
++    if (g_ReplayExitRequested && g_ReplayReturnToExistingCheckpoint) {
++        g_ReplayReturnToExistingCheckpoint = 0;
++        // The resumed input tick also processes the last recorder command.
++        g_currentActionKey = 0;
++    }
++}
++#endif
 +
 +int Aeron_SetLogicalSize(int w, int h) { return w == 640 && h == 480; }
 +int Aeron_GetLogicalSize(int *w, int *h)
@@ -478,7 +2155,11 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +}
 +AeronRenderSubmission Aeron_SubmitPixelLayer(const AeronPixelLayerDesc *layer)
 +{
++#ifdef XW_GL98
++    return gl98_layer(layer);
++#else
 +    return io_layer(layer);
++#endif
 +}
 +
 +static int play(int skip)
@@ -486,23 +2167,97 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +    AeronInputSnapshot *input = &g_aeron.input;
 +    *input = (AeronInputSnapshot){.window_width = 640, .window_height = 480, .has_focus = 1};
 +    if (!io_init()) return 1;
++#ifdef XW_CAPTURE
++    if (!capture_init()) { io_shutdown(); return 1; }
++#endif
 +    if (!Aeron_AudioInit()) fprintf(stderr, "Audio unavailable\n");
 +    XwRenderSnapshot_Init();
 +    XwPort_SetSkipIntro(skip || XwConfig_Settings()->skip_intro);
 +    int status = 1;
 +    if (XwPort_Init(0)) {
 +        g_aeron.last_frame_us = Aeron_NowUs();
++#if defined(XW_GL98) && !defined(XW_CAPTURE)
++        int stats = getenv("XW_STATS") != NULL;
++        unsigned presents = 0, flights = 0, triangles = 0;
++        uint64_t start = g_aeron.last_frame_us;
++        uint64_t deadline = getenv("XW_BENCH_SECONDS") ?
++            start + (uint64_t)atoi(getenv("XW_BENCH_SECONDS")) * 1000000 : 0;
++        uint64_t tick_us = 0;
++#endif
 +        while (!XwPort_ShouldQuit()) {
 +            Aeron_BeginInputFrame(input);
 +            if (!io_events(input)) break;
++#ifdef XW_GL98
++#ifdef XW_CAPTURE
++            test_menu_input(input);
++#endif
++            if (!menu_input(input)) break;
++#endif
 +            XwPresentation_MapHostPointer(input);
 +            uint64_t now = Aeron_NowUs(), elapsed = now - g_aeron.last_frame_us;
 +            g_aeron.last_frame_us = now;
++#ifdef XW_CAPTURE
++            elapsed = 16667;
++#endif
 +            XwPort_Tick(elapsed > 250000 ? 250000 : (int32_t)elapsed);
++            // Classic resources are ready synchronously. The desktop remaster
++            // normally releases this wait after preparing its first GPU view.
++            if (XwFlightLoading_Active()) XwFlightLoading_End();
++#ifdef XW_GL98
++            if (XwPort_ConsumeSettingsRequest()) menu_request();
++#else
 +            XwPort_ConsumeSettingsRequest();
++#endif
 +            if (XwPort_ShouldQuit()) break;
-+            XwPresentation_SubmitCursor();
++#ifdef XW_GL98
++            if (menu_open()) {
++                if (!menu_draw()) {
++                    XwPort_Fail("Settings display failed");
++                    break;
++                }
++            } else
++#endif
++                XwPresentation_SubmitCursor();
++#ifdef XW_CAPTURE
++            int result = capture_present(gl98_take_triangles(), gl98_take_indexed());
++            if (!result) break;
++            if (result < 0) {
++#else
++#ifdef XW_GL98
++            unsigned n = gl98_take_triangles();
++            if (stats) {
++                if (deadline && now >= deadline) break;
++                tick_us += Aeron_NowUs() - now;
++                ++presents;
++                flights += gl98_take_indexed() || n != 0;
++                triangles += n;
++                if (now - start >= 3000000) {
++                    double seconds = (now - start) / 1e6;
++                    fprintf(stderr, "OpenXW %.1f presents/s, %.1f new frames/s, %u triangles in %.2fs\n",
++                            presents / seconds, flights / seconds, triangles, seconds);
++                    fprintf(stderr, "tick %.2fms, layer %.2fms, upload %.2fms, read %.2fms, sync %.2fms\n",
++                            tick_us / (presents * 1000.), gl98_times[0] / (presents * 1000.),
++                            gl98_times[1] / (presents * 1000.), gl98_times[2] / (presents * 1000.),
++                            gl98_times[3] / (presents * 1000.));
++#ifdef XW_AUDIO_PROFILE
++                    audio_report(seconds);
++#endif
++                    if (gl98_cockpits)
++                        fprintf(stderr, "cockpit %.2fms, %.1f pixels per frame (%u uploads, %u cockpits, %u speed glyphs)\n",
++                            gl98_times[4] / (gl98_cockpits * 1000.), (double)gl98_pixels / gl98_cockpits,
++                            gl98_updates, gl98_cockpits, hud_speed_glyphs);
++                    if (gl98_stars) fprintf(stderr, "Starfield: %u points\n", gl98_stars);
++                    gl98_stars = 0;
++                    gl98_updates = gl98_cockpits = gl98_pixels = hud_speed_glyphs = 0;
++                    tick_us = 0;
++                    memset(gl98_times, 0, sizeof gl98_times);
++                    presents = flights = triangles = 0;
++                    start = now;
++                }
++            }
++#endif
 +            if (!io_present()) {
++#endif
 +                XwPort_Fail("Could not present frame");
 +                break;
 +            }
@@ -512,10 +2267,17 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +    XwPort_Shutdown();
 +    XwRenderSnapshot_Shutdown();
 +    Aeron_AudioShutdown();
++#ifdef XW_GL98
++    gl98_shutdown();
++#endif
++#ifdef XW_CAPTURE
++    capture_shutdown();
++#endif
 +    io_shutdown();
 +    return status;
 +}
 +
++#ifndef XW_GL98
 +static int self_test(void)
 +{
 +    if (!io_init()) return 1;
@@ -536,14 +2298,17 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +    return !ok;
 +}
 +
++#endif
 +int main(int argc, char **argv)
 +{
++#ifndef XW_GL98
 +    if (argc == 2 && !strcmp(argv[1], "--self-test")) {
 +        if (!SDL_Init(0)) return 1;
 +        int result = self_test();
 +        SDL_Quit();
 +        return result;
 +    }
++#endif
 +    const char *data = getenv("XW_DATA"), *user = getenv("XW_USER");
 +    int check = argc == 2 && !strcmp(argv[1], "--check-installation");
 +    int skip = argc == 2 && !strcmp(argv[1], "--skip-intro");
@@ -552,16 +2317,20 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +        return 2;
 +    }
 +    if (!SDL_Init(0)) return 1;
++#ifdef XW_GL98
++    int status = editions_open(data, user, check, play, skip);
++#else
 +    char error[1024] = {0};
 +    XwInstallation cd = {0};
++    const char *resources = "resources";
 +    AeronVfs *vfs = AeronVfs_Create(&(AeronVfsConfig){
-+        .resource_root = "resources", .user_root = user, .asset_root = data });
++        .resource_root = resources, .user_root = user, .asset_root = data });
 +    XwStorage_Bind(vfs);
 +    int status = 1;
 +    if (vfs && XwConfig_Load(vfs, error, sizeof error) &&
-+        XwInstallation_Open(&cd, XW_GAME_VERSION_94, data, error, sizeof error)) {
++        XwInstallation_Open(&cd, XW_EDITION, data, error, sizeof error)) {
 +        XwStorage_BindInstallations(NULL, cd.vfs, NULL);
-+        printf("OpenXW: validated 1994 installation at %s\n", cd.root);
++        printf("OpenXW: validated %d installation at %s\n", XwGameVersion_Year(XW_EDITION), cd.root);
 +        status = check ? 0 : play(skip);
 +        XwStorage_BindInstallations(NULL, NULL, NULL);
 +    } else {
@@ -571,33 +2340,200 @@ index 0000000000000000000000000000000000000000..d2c45c3ddcc1e8dc9e94de614f227e4c
 +    XwConfig_Shutdown();
 +    XwStorage_Bind(NULL);
 +    AeronVfs_Destroy(vfs);
++#endif
 +    SDL_Quit();
 +    return status;
 +}
+diff --git a/ports/openxw/hud.c b/ports/openxw/hud.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..79c5e523efad0d0d73858442b174833d46b9f4ac
+--- /dev/null
++++ b/ports/openxw/hud.c
+@@ -0,0 +1,134 @@
++// Listen to classic drawing commands while preserving the remaster's snapshot.
++// Coordinates are in the offscreen cockpit surface, before its mask is applied.
++#include "hud.h"
++#include "xw/flight/flight_display.h"
++#include "xw/flight/hud/festring.h"
++#include "xw/flight/hud/panel.h"
++#include "xw/render/rtsrgb.h"
++#include "xw/render/rtsvga2.h"
++#include "xw_runtime/snapshot/render_hud_internal.h"
++#include "xw_runtime/platform/classic_surfaces.h"
++
++HudRect hud_rects[HUD_MAX_RECTS];
++unsigned hud_count, hud_revision, hud_speed_glyphs;
++static int full;
++
++void hud_reset(void)
++{
++    hud_count = 0;
++    full = 0;
++}
++
++static void invalidate(void)
++{
++    ++hud_revision;
++    full = 1;
++    hud_count = 1;
++    hud_rects[0] = (HudRect){0,0,640,480};
++}
++
++static void change(int x, int y, int w, int h)
++{
++    if (full || w <= 0 || h <= 0 || x >= 640 || y >= 480 || x+w <= 0 || y+h <= 0 ||
++        XwDisplay_RenderSurface() != XW_RENDER_SURFACE_OFFSCREEN) return;
++    HudRect r = { x < 0 ? 0 : x, y < 0 ? 0 : y, x+w > 640 ? 640 : x+w, y+h > 480 ? 480 : y+h };
++    // Merge adjacent glyphs into strings and consecutive rows into one update.
++    for (unsigned i = 0; i < hud_count; ) {
++        HudRect a = hud_rects[i];
++        if (a.right < r.x || r.right < a.x || a.bottom < r.y || r.bottom < a.y) {
++            ++i;
++            continue;
++        }
++        if (a.x < r.x) r.x = a.x;
++        if (a.y < r.y) r.y = a.y;
++        if (a.right > r.right) r.right = a.right;
++        if (a.bottom > r.bottom) r.bottom = a.bottom;
++        hud_rects[i] = hud_rects[--hud_count];
++    }
++    if (hud_count == HUD_MAX_RECTS) invalidate();
++    else hud_rects[hud_count++] = r;
++}
++
++void __real_XwHud_View(unsigned, const char *, XwSnapRect, bool);
++void __wrap_XwHud_View(unsigned view, const char *base, XwSnapRect aperture, bool mirror)
++{
++    invalidate();
++    __real_XwHud_View(view, base, aperture, mirror);
++}
++
++void __real_XwHud_Glyph(unsigned, unsigned, unsigned);
++void __wrap_XwHud_Glyph(unsigned ch, unsigned w, unsigned h)
++{
++    // panel_updatespeed already calls panelrts_outnum only on a value change.
++    // Use the font renderer's actual cursor, advance and shadow for each glyph.
++    change(g_flightCursorX, g_flightCursorY, w + !!g_flightTextShadowEnabled, h);
++    if (XwHud_Pane() == XW_SNAP_PANE_SPEED) ++hud_speed_glyphs;
++    __real_XwHud_Glyph(ch, w, h);
++}
++
++void __real_XwHud_Fill(int, int, int, int);
++void __wrap_XwHud_Fill(int x, int y, int right, int bottom)
++{
++    change(x, y, right-x, bottom-y);
++    __real_XwHud_Fill(x, y, right, bottom);
++}
++
++void __real_XwHud_Sprite(const uint8_t *, int, int, int, int);
++void __wrap_XwHud_Sprite(const uint8_t *src, int x, int y, int key, int mirror)
++{
++    __real_XwHud_Sprite(src, x, y, key, mirror);
++    if (full || XwDisplay_RenderSurface() != XW_RENDER_SURFACE_OFFSCREEN) return;
++    XwHudState *s = XwHud_Working();
++    const XwCockpitDefinition *def = s ? XwCockpitAssets_Definition(s->cockpit.definition) : NULL;
++    if (def) {
++        for (unsigned i = 0; i < PANEL_HUD_SPRITE_COUNT && i < XW_SNAP_PANEL_SPRITES; ++i) {
++            if (g_hudPanelSpriteDataByIndex[i] != src) continue;
++            XwCockpitPart part = def->parts[i];
++            if (part.width && part.height) {
++                change(mirror ? x-part.width+1 : x, y, part.width, part.height);
++                return;
++            }
++        }
++    }
++    invalidate();
++}
++
++void __real_rtsrgb_restoreboxRGB(const uint8_t *, uint16_t, uint16_t, uint16_t, uint16_t);
++void __wrap_rtsrgb_restoreboxRGB(const uint8_t *buffer, uint16_t x, uint16_t y, uint16_t w, uint16_t h)
++{
++    change(x, y, w, h);
++    __real_rtsrgb_restoreboxRGB(buffer, x, y, w, h);
++}
++
++void __real_rtsrgb_drawblipsRGB(XwRadarBlip *, int);
++void __real_rtsrgb_removeblipsRGB(XwRadarBlip *, int);
++void __wrap_rtsrgb_drawblipsRGB(XwRadarBlip *b, int n)
++{
++    for (int i = 0; i < n; ++i) change(b[i].x, b[i].y, 1, 1);
++    __real_rtsrgb_drawblipsRGB(b, n);
++}
++void __wrap_rtsrgb_removeblipsRGB(XwRadarBlip *b, int n)
++{
++    for (int i = 0; i < n; ++i) change(b[i].x, b[i].y, 1, 1);
++    __real_rtsrgb_removeblipsRGB(b, n);
++}
++
++void __real_XwHud_Marker(bool, bool, int, int, unsigned);
++void __wrap_XwHud_Marker(bool cross, bool visible, int x, int y, unsigned color)
++{
++    static int prev_x[2], prev_y[2], shown[2];
++    if (shown[cross]) change(prev_x[cross]-6, prev_y[cross]-6, 13, 13);
++    if (visible) change(x-6, y-6, 13, 13);
++    prev_x[cross] = x;
++    prev_y[cross] = y;
++    shown[cross] = visible;
++    __real_XwHud_Marker(cross, visible, x, y, color);
++}
++
++// The throttle bar writes individual bytes in the 16-bit panel.
++uint8_t __real_rtsvga2_drawdotVGA(uint16_t, uint16_t, uint8_t);
++uint8_t __wrap_rtsvga2_drawdotVGA(uint16_t x, uint16_t y, uint8_t color)
++{
++    if (g_flightBytesPerPixel == 2) change(x/2, y, 1, 1);
++    return __real_rtsvga2_drawdotVGA(x, y, color);
++}
+diff --git a/ports/openxw/hud.h b/ports/openxw/hud.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..6058850c242d3c554ec5d7bf32ec0a2043fc389b
+--- /dev/null
++++ b/ports/openxw/hud.h
+@@ -0,0 +1,8 @@
++#pragma once
++#include <stdint.h>
++
++typedef struct { int x, y, right, bottom; } HudRect;
++enum { HUD_MAX_RECTS = 64 };
++extern HudRect hud_rects[HUD_MAX_RECTS];
++extern unsigned hud_count, hud_revision, hud_speed_glyphs;
++void hud_reset(void);
 diff --git a/ports/openxw/io.c b/ports/openxw/io.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e59681d01fd1e
+index 0000000000000000000000000000000000000000..463fa272ff9cf22dc26088c896dee05bc0ddd319
 --- /dev/null
 +++ b/ports/openxw/io.c
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,278 @@
 +// The board side of the host uses Pinedra SDL2 exclusively.
 +#include "io.h"
 +#include <SDL2/SDL.h>
 +#include <stdio.h>
++#include <stdlib.h>
 +#include <string.h>
 +
 +static SDL_Window *window;
++#ifdef XW_GL98
++static SDL_GLContext context;
++#else
 +static SDL_Renderer *renderer;
++#endif
 +static SDL_GameController *pad;
 +static SDL_AudioDeviceID device;
++#ifndef XW_GL98
 +static SDL_Texture *screen, *overlay;
 +static int ow, oh;
++#endif
 +
 +int io_init(void)
 +{
 +    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) < 0) goto fail;
++#if defined(XW_GL98) && !defined(XW_CAPTURE)
++    window = SDL_CreateWindow("OpenXW", 0, 0, 960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
++    if (!window || !(context = SDL_GL_CreateContext(window)) || SDL_GL_SetSwapInterval(1)) goto fail;
++#else
 +    window = SDL_CreateWindow("OpenXW", 0, 0, 640, 480, 0);
 +    if (!window) goto fail;
++#ifndef XW_GL98
 +    int dummy = !strcmp(SDL_GetCurrentVideoDriver(), "dummy");
 +    renderer = SDL_CreateRenderer(window, -1, dummy ? SDL_RENDERER_SOFTWARE :
 +                                  SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
@@ -605,6 +2541,8 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +    screen = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STREAMING, 320, 200);
 +    if (!screen) goto fail;
 +    SDL_SetTextureScaleMode(screen, SDL_ScaleModeNearest);
++#endif
++#endif
 +    SDL_ShowCursor(SDL_DISABLE);
 +    SDL_StartTextInput();
 +    return 1;
@@ -617,9 +2555,13 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +void io_shutdown(void)
 +{
 +    if (pad) SDL_GameControllerClose(pad);
++#ifdef XW_GL98
++    if (context) SDL_GL_DeleteContext(context);
++#else
 +    SDL_DestroyTexture(overlay);
 +    SDL_DestroyTexture(screen);
 +    SDL_DestroyRenderer(renderer);
++#endif
 +    SDL_DestroyWindow(window);
 +    SDL_Quit();
 +}
@@ -635,6 +2577,13 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +void io_close_audio(void) { if (device) SDL_CloseAudioDevice(device); device = 0; }
 +int io_pause(int paused) { SDL_PauseAudioDevice(device, paused); return device != 0; }
 +
++#ifdef XW_GL98
++int io_present(void)
++{
++    SDL_GL_SwapWindow(window);
++    return 1;
++}
++#else
 +int io_layer(const AeronPixelLayerDesc *layer)
 +{
 +    const AeronPixelFrameView *f = &layer->frame;
@@ -680,7 +2629,16 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +    SDL_RenderPresent(renderer);
 +    return SDL_RenderClear(renderer) == 0;
 +}
-+int io_warp(int x, int y) { SDL_WarpMouseInWindow(window, x, y); return 1; }
++#endif
++// Keep the virtual pointer aligned with Landru and the settings overlay.
++#if defined(XW_GL98) && !defined(XW_CAPTURE)
++static int logical(int n) { return n*2/3; }
++static int physical(int n) { return (n*3+1)/2; }
++#else
++static int logical(int n) { return n; }
++static int physical(int n) { return n; }
++#endif
++int io_warp(int x, int y) { SDL_WarpMouseInWindow(window, physical(x), physical(y)); return 1; }
 +int io_relative(int on) { return !SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE); }
 +
 +static void controller(AeronControllerSnapshot *p)
@@ -714,6 +2672,29 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +int io_events(AeronInputSnapshot *in)
 +{
 +    SDL_Event e;
++#ifdef XW_CAPTURE
++    // Test the real SDL keyboard path with a temporary training pilot.
++    static int tick;
++    if (getenv("XW_REPLAY_TEST")) {
++        // Record, view the recording, then return to live flight.
++        ++tick;
++        if (tick == 18 || tick == 21 || tick == 38 || tick == 41 || tick == 67 || tick == 70) {
++            SDL_Event input = {0};
++            input.type = tick == 18 || tick == 38 || tick == 67 ? SDL_KEYDOWN : SDL_KEYUP;
++            input.key.keysym.scancode = tick < 30 ? SDL_SCANCODE_C :
++                                        tick < 50 ? SDL_SCANCODE_V : SDL_SCANCODE_ESCAPE;
++            SDL_PushEvent(&input);
++        }
++    } else if (getenv("XW_THROTTLE_TEST")) {
++        ++tick;
++        if (tick == 40 || tick == 47 || tick == 140 || tick == 147) {
++            SDL_Event input = {0};
++            input.type = tick == 40 || tick == 140 ? SDL_KEYDOWN : SDL_KEYUP;
++            input.key.keysym.scancode = tick < 100 ? SDL_SCANCODE_BACKSPACE : SDL_SCANCODE_BACKSLASH;
++            SDL_PushEvent(&input);
++        }
++    }
++#endif
 +    AeronMouseSnapshot *m = &in->mouse;
 +    while (SDL_PollEvent(&e)) {
 +        switch (e.type) {
@@ -742,8 +2723,8 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +            in->text_length = strlen(in->text);
 +            break;
 +        case SDL_MOUSEMOTION:
-+            m->raw_x = e.motion.x;
-+            m->raw_y = e.motion.y;
++            m->raw_x = logical(e.motion.x);
++            m->raw_y = logical(e.motion.y);
 +            m->relative_x += e.motion.xrel;
 +            m->relative_y += e.motion.yrel;
 +            m->buttons = e.motion.state;
@@ -752,8 +2733,8 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +        case SDL_MOUSEBUTTONUP: {
 +            if (!e.button.button || e.button.button > 32) break;
 +            uint32_t bit = 1u << (e.button.button - 1);
-+            m->raw_x = e.button.x;
-+            m->raw_y = e.button.y;
++            m->raw_x = logical(e.button.x);
++            m->raw_y = logical(e.button.y);
 +            if (e.type == SDL_MOUSEBUTTONDOWN) {
 +                m->buttons |= bit;
 +                m->pressed_buttons |= bit;
@@ -774,6 +2755,7 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +    return 1;
 +}
 +
++#ifndef XW_GL98
 +// Exercise the actual streaming texture, scale and button edges on SDL's dummy driver.
 +int io_test(void)
 +{
@@ -799,6 +2781,7 @@ index 0000000000000000000000000000000000000000..4bf19c1e751af6c8f9da16f6be6e5968
 +           io_events(&input) && input.key_pressed[AERON_KEY_SPACE] && input.key_released[AERON_KEY_SPACE] &&
 +           !input.key_down[AERON_KEY_SPACE];
 +}
++#endif
 diff --git a/ports/openxw/io.h b/ports/openxw/io.h
 new file mode 100644
 index 0000000000000000000000000000000000000000..69cd913ca4727c1c1c341d5f3896ca8bd99110bc
@@ -820,6 +2803,980 @@ index 0000000000000000000000000000000000000000..69cd913ca4727c1c1c341d5f3896ca8b
 +void io_close_audio(void);
 +int io_pause(int paused);
 +int io_test(void);
+diff --git a/ports/openxw/menu.c b/ports/openxw/menu.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..68dac4e6a7d2848bd6055a4fe9f90a1e3ee59da6
+--- /dev/null
++++ b/ports/openxw/menu.c
+@@ -0,0 +1,601 @@
++#include <aeron/aeron.h>
++#include "menu.h"
++#include "gl98.h"
++#include "panel.h"
++#include "xw_runtime/config/config.h"
++#include "xw_runtime/config/preference_apply.h"
++#include "xw_runtime/config/preferences.h"
++#include "xw_runtime/input/capture.h"
++#include "xw_runtime/input/input_bridge.h"
++#include "xw_runtime/runtime/port.h"
++#include <stdio.h>
++#include <string.h>
++#include <stdlib.h>
++
++#define SET(dst, ...) snprintf(dst, sizeof(dst), __VA_ARGS__)
++#define PAD(name) (1u << AERON_GAMEPAD_BUTTON_##name)
++#define KEY(name) in->key_pressed[AERON_KEY_##name]
++enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, ERROR_BOX };
++enum { ENGINE, TIMING, FRONTEND, INFLIGHT, INTRO, TRANSITIONS, SUBTITLES, CLASSIC,
++       COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
++       RENDERER, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
++       MUSIC, MUSIC_VOL, SFX, SFX_VOL, SPEECH, ENGINE_SFX, ENGINE_VOL, FILTER,
++       MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, AXIS=100, INVERT=110,
++       DEADZONE=120, BIND=200 };
++typedef struct { int id; const char *label; char value[96]; } Row;
++static struct {
++    int open, mode, page, selected, first, count, model, changed, armed;
++    int x,y,cursor;
++    int modern, renderer_edited;
++    uint64_t repeat;
++    int held;
++    char error[1024], source[48];
++    AeronControllerDigitalSource pad;
++    AeronKeyChord key;
++    XwInputAction previous;
++    XwSettings draft;
++    Row rows[XW_INPUT_ACTION_COUNT+24];
++} m;
++static const char *const axis_name[]={"Yaw","Pitch","Roll","Throttle"};
++static const char *const sources[]={"None","Left X","Left Y","Right X","Right Y","L2","R2"};
++static const char *const buttons[]={"A","B","X","Y","Select","Guide","Start","L3","R3",
++    "L1","R1","Up","Down","Left","Right"};
++static const char *on(int v) { return v ? "On" : "Off"; }
++static int wrap(int value,int n) { return (value%n+n)%n; }
++static int clamp(int x,int a,int b) { return x<a?a:x>b?b:x; }
++static int dos_available(void) { return XwStorage_HasInstallation(XW_GAME_VERSION_94); }
++static int both_frontends(void) { return dos_available() && XwStorage_HasInstallation(XW_GAME_VERSION_98); }
++static const char *dos_label(void) { return editions_has_cd() ? "1994 CD" : "DOS / 1993"; }
++static XwControllerProfile *pad(void)
++{
++    return m.model < 0 ? NULL : &m.draft.controller.models[m.model].profile;
++}
++
++int menu_apply(const XwSettings *draft, int save, int modern, char *error, size_t capacity)
++{
++    AeronConfigFile *doc=NULL;
++    AeronConfigError detail={0};
++    if (!XwControllerOptions_Validate(&draft->controller,error,capacity)) return 0;
++    if (!AeronConfigFile_Clone(XwConfig_UserDocument(),&doc,&detail))
++        return XwSettings_FileError(&detail,error,capacity);
++    if (modern>=0 && !AeronConfigFile_SetBool(doc,XW_MODERN_KEY,modern,&detail)) {
++        AeronConfigFile_Destroy(doc);
++        return XwSettings_FileError(&detail,error,capacity);
++    }
++    int ok=XwSettings_WriteDocument(doc,draft,XwConfig_Settings(),XwConfig_DefaultSettings(),error,capacity)
++           && XwConfig_UpdateUser(doc,save,error,capacity);
++    AeronConfigFile_Destroy(doc);
++    return ok;
++}
++
++static void row(int id,const char *label,const char *value)
++{
++    Row *r=&m.rows[m.count++];
++    r->id=id;
++    r->label=label;
++    SET(r->value,"%s",value);
++}
++static void number(int id,const char *label,int n,int percent)
++{
++    char v[20];
++    SET(v,"%d%s",n,percent?"%":"");
++    row(id,label,v);
++}
++static void pad_name(char *name,size_t n,AeronControllerDigitalSource src)
++{
++    if (src.kind==AERON_CONTROLLER_DIGITAL_BUTTON)
++        snprintf(name,n,"%s",src.index<15?buttons[src.index]:"Button");
++    else if(src.index<6)
++        snprintf(name,n,"%s%s",sources[src.index+1],src.index>=4?"":
++                 src.kind==AERON_CONTROLLER_DIGITAL_AXIS_NEGATIVE?"-":"+");
++    else snprintf(name,n,"Other");
++}
++
++static void bindings(void)
++{
++    XwControllerProfile *p=pad();
++    XwKeyboardBindings *k=&m.draft.keyboard;
++    for(int a=1;a<XW_INPUT_ACTION_COUNT;a++) {
++        if(!XwInputActions_Visible(a) || a==XW_INPUT_ACTION_ESCAPE) continue;
++        char value[96]="", name[64];
++        size_t count=m.page==PAGE_PAD?p->binding_count:k->count;
++        for(size_t j=0;j<count;j++) {
++            if(m.page==PAGE_PAD) {
++                if(p->bindings[j].action!=a) continue;
++                pad_name(name,sizeof name,p->bindings[j].source);
++            } else {
++                if(k->bindings[j].action!=a) continue;
++                XwKeyboardMapping_FormatSource(name,sizeof name,k->bindings[j].source);
++            }
++            size_t len=strlen(value);
++            snprintf(value+len,sizeof value-len,"%s%s",len?" / ":"",name);
++        }
++        row(BIND+a,XwInputActions_DisplayName(a),*value?value:"-");
++    }
++}
++// Only expose distinct render paths. Output stays 4:3 at 960x720.
++static const char *resolution(int modern,int year)
++{
++    return modern ? "960x720" : year==1998 ? "640x480" : "320x200";
++}
++static void renderer_row(int year)
++{
++    char label[32];
++    SET(label,"%s / %s",m.modern?"Modern":"Classic",resolution(m.modern,year));
++    row(RENDERER,"Flight renderer",label);
++}
++static int next_year(void)
++{
++    const char *v=m.draft.flight_version;
++    return !strcmp(v,"xw93") ? 1993 : !strcmp(v,"xw94") ? 1994 : 1998;
++}
++static void rows(void)
++{
++    m.count=0;
++    XwSettings *s=&m.draft;
++    XwShellPreferences *g=&s->game.preferences;
++    switch(m.page) {
++    case PAGE_GAME:
++        row(ENGINE,"Flight engine",next_year()==1993?"1993 Floppy":
++            next_year()==1994?"1994 CD":"1998 Windows");
++        renderer_row(next_year());
++        row(TIMING,"Flight update rate",s->flight_update_rate?"Unlocked":"Native");
++        row(FRONTEND,"Menus and cutscenes",!strcmp(s->frontend_version,"xw98")?"1998":dos_label());
++        row(INFLIGHT,"In-flight menus",!strcmp(s->inflight_frontend_version,"frontend")?"Follow menus":
++            !strcmp(s->inflight_frontend_version,"xw98")?"1998":dos_label());
++        row(INTRO,"Skip intro",on(s->skip_intro));
++        row(CLOSE,"Save and return",">");
++        row(EXIT_GAME,"Exit game",">");
++        row(TRANSITIONS,"Transitions",on(g->transitionsEnabled));
++        row(SUBTITLES,"Spoken text",on(g->spokenTextEnabled));
++        row(CLASSIC,"Classic missions (1998)",on(g->classicMissions));
++        row(COLLISIONS,"Collision damage",on(s->starfighter_collision_damage));
++        row(INVULNERABLE,"Invulnerability",on(s->player_invulnerable));
++        row(AMMO,"Unlimited ammunition",on(s->unlimited_ammunition));
++        row(LASERS,"Laser convergence",on(s->laser_convergence));
++        break;
++    case PAGE_VIDEO:
++        renderer_row(XwProfile_HasMission()?
++            XwGameVersion_Year(XwProfile_MissionFlight()->version):next_year());
++        number(BRIGHTNESS,"Brightness",g->brightness,0);
++        row(BACKDROPS,"Backdrops",on(g->backdropsEnabled));
++        row(STARS,"Detailed starfield",on(g->highDetailStarfield));
++        row(DEBRIS,"Space debris",on(g->debrisEnabled));
++        row(GLOW,"Engine glow",on(g->engineGlowEnabled));
++        number(FIGHTERS,"Starfighter detail",g->starfighterDetail,0);
++        number(SHIPS,"Starship detail",g->starshipDetail,0);
++        number(STATION,"Death Star detail",g->deathStarDetail,0);
++        break;
++    case PAGE_AUDIO:
++        row(MUSIC,"AdLib music",dos_available()?on(g->musicEnabled):"Needs 1993 or 1994");
++        number(MUSIC_VOL,"Music volume",g->musicVolume,0);
++        row(SFX,"Sound effects",on(g->sfxEnabled));
++        number(SFX_VOL,"Effects volume",g->sfxVolume,0);
++        row(SPEECH,"Speech",on(g->voiceEnabled));
++        row(ENGINE_SFX,"Engine sounds",on(g->engineSoundEnabled));
++        number(ENGINE_VOL,"Engine volume",s->player_engine_sound_volume_percent,1);
++        row(FILTER,"Sound Blaster 16 filter",on(s->sb16_filter_enabled));
++        break;
++    case PAGE_MOUSE:
++        row(MOUSE,"Mouse flight",on(s->mouse_flight));
++        row(MOUSE_MODE,"Response",s->mouse_mode==XW_MOUSE_CLASSIC?"Classic":"Virtual stick");
++        number(MOUSE_SPEED,"Sensitivity",s->mouse_sensitivity,0);
++        row(MOUSE_Y,"Invert vertical",on(s->mouse_invert_y));
++        break;
++    case PAGE_PAD: {
++        XwControllerProfile *p=pad();
++        if (!p) { row(-1,"Connect a gamepad","Player 1"); break; }
++        static const char *const invert[]={"Invert yaw","Invert pitch","Invert roll","Invert throttle"};
++        static const char *const dz[]={"Yaw dead zone","Pitch dead zone","Roll dead zone"};
++        for(int i=0;i<4;i++) row(AXIS+i,axis_name[i],sources[1+p->mapping.axes[i].source]);
++        for(int i=0;i<4;i++) row(INVERT+i,invert[i],on(p->mapping.axes[i].invert));
++        for(int i=0;i<3;i++) number(DEADZONE+i,dz[i],(int)(100*p->mapping.axes[i].deadzone+.5f),1);
++        row(DEFAULTS,"Restore pad defaults",">");
++        bindings();
++        break;
++    }
++    case PAGE_KEYS:
++        row(DEFAULTS,"Restore keyboard defaults",">");
++        bindings();
++        break;
++    }
++    m.selected=clamp(m.selected,0,m.count-1);
++    m.first=clamp(m.first,m.selected-PANEL_ROWS+1,m.selected);
++    m.first=clamp(m.first,0,m.count>PANEL_ROWS?m.count-PANEL_ROWS:0);
++}
++static int id(void) { return m.rows[m.selected].id; }
++static void clear_action(int action)
++{
++    if(m.page==PAGE_PAD) {
++        XwControllerProfile *p=pad();
++        size_t n=0;
++        for(size_t j=0;j<p->binding_count;j++)
++            if(p->bindings[j].action!=action) p->bindings[n++]=p->bindings[j];
++        p->binding_count=n;
++    } else {
++        XwKeyboardBindings *k=&m.draft.keyboard;
++        for(size_t j=k->count;j>0;j--)
++            if(k->bindings[j-1].action==action) XwKeyboardMapping_Remove(k,j-1);
++    }
++}
++static void fail(const char *msg)
++{
++    if(msg) SET(m.error,"%s",msg);
++    m.mode=ERROR_BOX;
++}
++static void assign(int confirm)
++{
++    XwInputAction a=id()-BIND;
++    if(m.page==PAGE_PAD) {
++        XwControllerProfile *p=pad();
++        size_t j;
++        for(j=0;j<p->binding_count;j++) {
++            AeronControllerDigitalSource src=p->bindings[j].source;
++            if(src.kind==m.pad.kind && src.index==m.pad.index) break;
++        }
++        if(j<p->binding_count && !confirm && p->bindings[j].action!=a) {
++            m.previous=p->bindings[j].action;
++            m.mode=CONFLICT;
++            return;
++        }
++        if(j==p->binding_count) {
++            if(j>=XW_CONTROLLER_BINDING_CAP) { fail("Clear a binding first"); return; }
++            p->binding_count++;
++        }
++        p->bindings[j]=(XwInputActionBinding){.action=a,.source=m.pad};
++    } else {
++        XwKeyboardBindings *k=&m.draft.keyboard;
++        size_t j=XwKeyboardMapping_Find(k,m.key);
++        if(j!=SIZE_MAX && !confirm && k->bindings[j].action!=a) {
++            m.previous=k->bindings[j].action;
++            m.mode=CONFLICT;
++            return;
++        }
++        if(j==SIZE_MAX) {
++            if(k->count>=XW_KEYBOARD_BINDING_CAP) { fail("Clear a binding first"); return; }
++            j=k->count++;
++        }
++        k->bindings[j]=(XwKeyboardBinding){.action=a,.source=m.key};
++        XwKeyboardMapping_Sort(k);
++    }
++    m.mode=NORMAL;
++}
++static void listen(const AeronInputSnapshot *in)
++{
++    const AeronControllerSnapshot *p=in->controllers;
++    if(m.page==PAGE_KEYS) {
++        for(int i=0;i<in->key_event_count;i++) {
++            AeronKeyEvent e=in->key_events[i];
++            if(!e.down || e.repeat || AeronKey_Modifier(e.chord.key)) continue;
++            if(e.chord.key==AERON_KEY_F11 || !XwKeyboardMapping_SourceValid(e.chord)) { fail("Reserved shortcut"); return; }
++            m.key=e.chord;
++            XwKeyboardMapping_FormatSource(m.source,sizeof m.source,m.key);
++            assign(0);
++            return;
++        }
++        return;
++    }
++    if(!p->connected) { fail("Press a button on player one first"); return; }
++    int axis=-1;
++    for(int i=0;i<6;i++) if(abs(p->gamepad_axes[i])>22000) axis=i;
++    if(!m.armed) {
++        m.armed=!p->gamepad_buttons && axis<0;
++        return;
++    }
++    if(p->gamepad_pressed_buttons)
++        m.pad=(AeronControllerDigitalSource){.kind=AERON_CONTROLLER_DIGITAL_BUTTON,
++            .index=__builtin_ctz(p->gamepad_pressed_buttons),.threshold=.5f};
++    else if(axis>=0) {
++        for(int i=0;i<4;i++) if(pad()->mapping.axes[i].source==axis) {
++            fail("Axis in use. Set it to None first."); return;
++        }
++        m.pad=(AeronControllerDigitalSource){.kind=p->gamepad_axes[axis]<0?
++            AERON_CONTROLLER_DIGITAL_AXIS_NEGATIVE:AERON_CONTROLLER_DIGITAL_AXIS_POSITIVE,
++            .index=axis,.threshold=.5f};
++    } else return;
++    pad_name(m.source,sizeof m.source,m.pad);
++    assign(0);
++}
++static void change_axis(int i,int dir)
++{
++    XwControllerProfile *p=pad();
++    XwInputAxisBinding *axes=p->mapping.axes;
++    int next=axes[i].source;
++    // Leave axes used by digital bindings alone. None is always available.
++    for(;;) {
++        next=wrap(next+1+dir,7)-1;
++        if(next<0) break;
++        size_t j=0;
++        for(;j<p->binding_count;j++) {
++            AeronControllerDigitalSource src=p->bindings[j].source;
++            if(src.kind!=AERON_CONTROLLER_DIGITAL_BUTTON && src.index==next) break;
++        }
++        if(j==p->binding_count) break;
++    }
++    for(int j=0;j<4;j++) if(next>=0 && axes[j].source==next) axes[j].source=axes[i].source;
++    axes[i].source=next;
++}
++static void change(int d,int activate)
++{
++    XwSettings *s=&m.draft;
++    XwShellPreferences *g=&s->game.preferences;
++    int r=id();
++    switch(r) {
++    case ENGINE: {
++        const char *next=editions_next(s->flight_version,d);
++        if(strcmp(next,s->flight_version)) {
++            strcpy(s->flight_version,next);
++            s->flight_update_rate=!strcmp(next,"xw98")?XW_FLIGHT_UPDATE_RATE_UNLOCKED:XW_FLIGHT_UPDATE_RATE_NATIVE;
++        }
++        break;
++    }
++    case TIMING: s->flight_update_rate=!s->flight_update_rate; break;
++    case FRONTEND:
++        if(both_frontends()) strcpy(s->frontend_version,!strcmp(s->frontend_version,"xw98")?"xw94":"xw98");
++        break;
++    case INFLIGHT:
++        if(both_frontends()) {
++            const char *names[]={"frontend","xw94","xw98"};
++            int i=!strcmp(s->inflight_frontend_version,"frontend")?0:!strcmp(s->inflight_frontend_version,"xw94")?1:2;
++            strcpy(s->inflight_frontend_version,names[wrap(i+d,3)]);
++        }
++        break;
++    case INTRO: s->skip_intro^=1; break;
++    case TRANSITIONS: g->transitionsEnabled^=1; break;
++    case SUBTITLES: g->spokenTextEnabled^=1; break;
++    case CLASSIC: g->classicMissions^=1; break;
++    case COLLISIONS: s->starfighter_collision_damage^=1; break;
++    case INVULNERABLE: s->player_invulnerable^=1; break;
++    case AMMO: s->unlimited_ammunition^=1; break;
++    case LASERS: s->laser_convergence^=1; break;
++    case RENDERER: m.modern^=1; m.renderer_edited=1; break;
++    case BRIGHTNESS: g->brightness=clamp(g->brightness+d,0,8); break;
++    case BACKDROPS: g->backdropsEnabled^=1; break;
++    case STARS: g->highDetailStarfield^=1; break;
++    case DEBRIS: g->debrisEnabled^=1; break;
++    case GLOW: g->engineGlowEnabled^=1; break;
++    case FIGHTERS: g->starfighterDetail=clamp(g->starfighterDetail+d,0,12); break;
++    case SHIPS: g->starshipDetail=clamp(g->starshipDetail+d,0,12); break;
++    case STATION: g->deathStarDetail=clamp(g->deathStarDetail+d,0,12); break;
++    case MUSIC: if(dos_available()) g->musicEnabled^=1; break;
++    case MUSIC_VOL: g->musicVolume=clamp(g->musicVolume+d,0,16); break;
++    case SFX: g->sfxEnabled^=1; break;
++    case SFX_VOL: g->sfxVolume=clamp(g->sfxVolume+d,0,16); break;
++    case SPEECH: g->voiceEnabled^=1; break;
++    case ENGINE_SFX: g->engineSoundEnabled^=1; break;
++    case ENGINE_VOL: s->player_engine_sound_volume_percent=clamp(s->player_engine_sound_volume_percent+d*5,0,100); break;
++    case FILTER: s->sb16_filter_enabled^=1; break;
++    case MOUSE: s->mouse_flight^=1; break;
++    case MOUSE_MODE: s->mouse_mode=!s->mouse_mode; break;
++    case MOUSE_SPEED: s->mouse_sensitivity=clamp(s->mouse_sensitivity+d,1,9); break;
++    case MOUSE_Y: s->mouse_invert_y^=1; break;
++    case EXIT_GAME: if(activate) m.mode=QUIT; break;
++    case DEFAULTS: if(activate) m.mode=RESET; break;
++    default:
++        if(r>=BIND && activate) { m.armed=0; m.mode=LISTEN; }
++        else if(r>=DEADZONE && r<DEADZONE+3) {
++            float *zone=&pad()->mapping.axes[r-DEADZONE].deadzone;
++            *zone=clamp((int)(100*(*zone)+.5f)+d,0,95)*.01f;
++        } else if(r>=INVERT && r<INVERT+4) pad()->mapping.axes[r-INVERT].invert^=1;
++        else if(r>=AXIS && r<AXIS+4) change_axis(r-AXIS,d);
++    }
++}
++static void page(int next)
++{
++    m.page=wrap(next,6);
++    m.selected=m.first=0;
++    rows();
++    fprintf(stderr,"OpenXW: settings page %d\n",m.page);
++}
++
++static void discover(const AeronInputSnapshot *in)
++{
++    if(!in || !in->controllers[0].connected) return;
++    XwControllerOptions *opt=&m.draft.controller;
++    int model=XwControllerOptions_FindModel(opt,in->controllers[0].guid);
++    if(model<0) {
++        if(!XwControllerOptions_InitializeGamepads(opt,&m.draft.gamepad_defaults,in,m.error,sizeof m.error)) {
++            fail(NULL);
++            return;
++        }
++        model=XwControllerOptions_FindModel(opt,in->controllers[0].guid);
++    }
++    if(model!=m.model) { m.model=model; m.selected=m.first=0; m.changed=1; rows(); }
++}
++static void open_page(int initial, const AeronInputSnapshot *in)
++{
++    if(m.open) return;
++    memset(&m,0,sizeof m);
++    m.open=m.changed=1;
++    m.draft=*XwConfig_Settings();
++    m.modern=gl98_modern;
++    m.model=-1;
++    for(size_t j=0;j<m.draft.controller.count;j++)
++        if(m.draft.controller.models[j].kind==AERON_CONTROLLER_KIND_GAMEPAD) { m.model=j; break; }
++    discover(in);
++    page(initial);
++    fprintf(stderr,"OpenXW: settings open, page %d, flight %s\n",m.page,m.draft.flight_version);
++    XwPort_SetSettingsOpen(1);
++    XwInput_BeginCaptureFrame(in,true);
++}
++int menu_open(void) { return m.open; }
++void menu_request(void) { open_page(XwPort_SettingsPage(),Aeron_InputSnapshot()); }
++
++static int close_menu(int quit)
++{
++    if((XwPreferences_HasPendingSave() && !XwPreferences_RetrySave(m.error,sizeof m.error)) ||
++       !menu_apply(&m.draft,1,m.renderer_edited?m.modern:-1,m.error,sizeof m.error)) {
++        fail(NULL);
++        m.changed=1;
++        return 1;
++    }
++    if(m.renderer_edited) gl98_set_modern(m.modern);
++    XwPreferences_ApplyPending();
++    fprintf(stderr,"OpenXW: settings saved, next flight %s, frontend %s\n",
++            m.draft.flight_version,m.draft.frontend_version);
++    XwPort_SetSettingsOpen(0);
++    m.open=0;
++    return !quit;
++}
++
++static int navigate(const AeronInputSnapshot *in)
++{
++    unsigned b=in->controllers[0].gamepad_buttons;
++    int dir=(b&PAD(DPAD_UP))?-1:(b&PAD(DPAD_DOWN))?1:0;
++    uint64_t now=Aeron_NowUs();
++    if(dir!=m.held) { m.held=dir; m.repeat=now+350000; }
++    else if(dir && now>=m.repeat) m.repeat=now+85000;
++    else dir=0;
++    if(in->key_typed[AERON_KEY_UP] || in->mouse.wheel_y>0) return -1;
++    if(in->key_typed[AERON_KEY_DOWN] || in->mouse.wheel_y<0) return 1;
++    if(KEY(PAGEUP)) return -PANEL_ROWS;
++    if(KEY(PAGEDOWN)) return PANEL_ROWS;
++    return dir;
++}
++
++int menu_input(const AeronInputSnapshot *in)
++{
++    const AeronMouseSnapshot *mouse=&in->mouse;
++    unsigned b=in->controllers[0].gamepad_pressed_buttons;
++    int back=KEY(F11) || KEY(ESCAPE) || (b&PAD(BACK)) || (mouse->pressed_buttons&AERON_MOUSE_BUTTON_RIGHT);
++    int click=mouse->pressed_buttons&AERON_MOUSE_BUTTON_LEFT;
++    int enter=KEY(RETURN) || KEY(KP_ENTER) || (b&PAD(SOUTH));
++    if(!m.open) {
++        static int consumed;
++        if(!in->key_down[AERON_KEY_TAB] && !in->key_released[AERON_KEY_TAB]) consumed=0;
++        int key=XwKeyboardMapping_Trigger(in,XW_KEYBOARD_SHORTCUT_RENDERER);
++        if(!consumed && key>=0 && !XwInput_KeyBlocked(key) && XwInput_RendererShortcutAllowed()) {
++            gl98_set_modern(!gl98_modern);
++            consumed=1;
++        }
++        XwInput_SuppressRendererTab(consumed);
++        // Keep Esc available to text entry, dialogs and the flight recorder.
++        if(KEY(F11) || (b&PAD(BACK)) || (KEY(ESCAPE) && XwInput_SettingsShortcutAllowed()))
++            open_page(PAGE_GAME,in);
++        return 1;
++    }
++    discover(in);
++    if(m.mode!=NORMAL) {
++        int previous=m.mode;
++        if(mouse->relative_x || mouse->relative_y) {
++            m.x=mouse->raw_x;
++            m.y=mouse->raw_y;
++            m.cursor=m.changed=1;
++        }
++        if(back || (m.mode!=LISTEN && (b&PAD(EAST)))) m.mode=NORMAL;
++        else if(m.mode==LISTEN) listen(in);
++        else if(enter || (click && mouse->raw_x>=36 && mouse->raw_x<604 && mouse->raw_y>=179 && mouse->raw_y<307)) {
++            if(m.mode==QUIT) return close_menu(1);
++            if(m.mode==CONFLICT) assign(1);
++            if(m.mode==RESET) {
++                if(m.page==PAGE_KEYS) m.draft.keyboard=XwConfig_DefaultSettings()->keyboard;
++                else if(pad()) *pad()=m.draft.gamepad_defaults;
++            }
++            m.mode=NORMAL;
++        }
++        if(previous!=m.mode) { m.changed=1; rows(); }
++        return 1;
++    }
++    if(back || (b&PAD(EAST))) return close_menu(0);
++    int dir=navigate(in);
++    int side=(KEY(RIGHT) || (b&PAD(DPAD_RIGHT))) - (KEY(LEFT) || (b&PAD(DPAD_LEFT)));
++    int tab=(KEY(TAB) || (b&PAD(RIGHT_SHOULDER))) - !!(b&PAD(LEFT_SHOULDER));
++    int clear=KEY(DELETE) || KEY(BACKSPACE) || (b&PAD(WEST));
++    int moving=mouse->relative_x || mouse->relative_y;
++    if(!dir && !side && !enter && !click && !moving && !tab && !clear) return 1;
++    m.cursor=moving || click;
++    m.changed=1;
++    if(m.cursor) {
++        m.x=mouse->raw_x; m.y=mouse->raw_y;
++        if(click && m.y>=62 && m.y<95 && m.x>=20 && m.x<620) page((m.x-20)/100);
++        else if(m.y>=108 && m.y<378 && m.x>=20 && m.x<614) {
++            int row=m.first+(m.y-108)/27;
++            if(row<m.count) {
++                m.selected=row;
++                if(click) { enter=1; side=m.x<320?-1:1; }
++            }
++        } else if(click && m.y>=450) return close_menu(0);
++    }
++    if(tab) page(m.page+tab);
++    if(dir) m.selected=wrap(m.selected+dir,m.count);
++    if(clear && id()>=BIND) clear_action(id()-BIND);
++    else if(enter && id()==CLOSE) return close_menu(0);
++    else if(enter || side) change(side<0?-1:1,enter);
++    rows();
++    return 1;
++}
++
++int menu_draw(void)
++{
++    if(!m.changed) { panel_present(0); return 1; }
++    Panel p={.page=m.page,.first=m.first,.selected=m.selected,.count=m.count,
++             .cursor=m.cursor,.x=m.x,.y=m.y};
++    for(int i=0;i<PANEL_ROWS && i+p.first<m.count;i++) {
++        Row *r=&m.rows[i+p.first];
++        SET(p.rows[i].label,"%s",r->label);
++        SET(p.rows[i].value,"%s",r->value);
++    }
++    SET(p.status,"%s %d   %02d / %02d",XwProfile_HasMission()?"Mission":"Flight",
++        XwGameVersion_Year(XwProfile_MissionFlight()->version),p.selected+1,p.count);
++    SET(p.footer,"Up/Down Move   Left/Right Change   Enter/A Set");
++    SET(p.help,"Changes save when you close settings.");
++    int r=id();
++    if(r==ENGINE || r==TIMING || r==INFLIGHT || r==LASERS || r==CLASSIC)
++        SET(p.help,"Applies at the next mission selection.");
++    if(r==ENGINE && XwProfile_HasMission())
++        SET(p.help,"Flying %d now. Next mission uses %d.",
++            XwGameVersion_Year(XwProfile_MissionFlight()->version),next_year());
++    if(r==RENDERER) {
++        int active=XwGameVersion_Year(XwProfile_MissionFlight()->version);
++        if(XwProfile_HasMission() && active!=next_year())
++            SET(p.help,"Now %d: %s. Next %d: %s.",active,resolution(m.modern,active),
++                next_year(),resolution(m.modern,next_year()));
++        else SET(p.help,"Saves on close. Tab in flight toggles temporarily.");
++    }
++    if((r>=INVERT && r<INVERT+4) || r==MOUSE_Y)
++        SET(p.help,"Flight only. Menu cursor direction stays normal.");
++    if(r==FRONTEND || r==INTRO) SET(p.help,"Applies when you next launch OpenXW.");
++    if(r==ENGINE && !strcmp(m.draft.flight_version,editions_next(m.draft.flight_version,1)))
++        SET(p.help,"Install another edition to switch engines.");
++    if((r==INFLIGHT || r==FRONTEND) && !both_frontends())
++        SET(p.help,"Switching menus needs DOS and Windows data.");
++    if(r==MUSIC || r==MUSIC_VOL) SET(p.help,"%s",editions_has_cd()?"Adaptive music uses the 1994 CD AdLib files.":
++        dos_available()?"Adaptive music uses the 1993 AdLib files.":"AdLib requires 1993 or 1994 game data.");
++    if(m.page==PAGE_PAD && r>=AXIS && r<INVERT)
++        SET(p.help,"Assigned stick axes swap. Bound triggers skip.");
++    if(m.page==PAGE_PAD && r<0) SET(p.help,"Press a button on your MiSTer gamepad.");
++    if(r>=BIND) {
++        SET(p.help,"%s / %s",XwInputActions_CategoryName(XwInputActions_Category(r-BIND)),
++            m.rows[m.selected].label);
++        SET(p.footer,"Enter/A Bind   Del/X Clear   PgUp/Dn Scroll");
++    }
++    SET(p.hint,"Enter/A Confirm     Esc/Select Cancel");
++    switch(m.mode) {
++    case LISTEN:
++        SET(p.prompt,"%s",m.rows[m.selected].label);
++        SET(p.detail,"%s",m.page==PAGE_PAD?"Press a button or move a free axis":"Press a key or shortcut");
++        SET(p.hint,"Esc or Select to cancel");
++        break;
++    case CONFLICT:
++        SET(p.prompt,"Move %s from this action?",m.source);
++        SET(p.detail,"%s",XwInputActions_DisplayName(m.previous));
++        break;
++    case RESET:
++        SET(p.prompt,"Restore default controls?");
++        SET(p.detail,"Replaces this page of bindings.");
++        break;
++    case QUIT:
++        SET(p.prompt,"Save settings and exit OpenXW?");
++        SET(p.detail,"Current flight progress will be lost.");
++        break;
++    case ERROR_BOX:
++        SET(p.prompt,"Settings");
++        SET(p.detail,"%s",m.error);
++        SET(p.hint,"Enter/A to return");
++        break;
++    }
++    panel_paint(&p);
++    panel_present(1);
++    m.changed=0;
++    return 1;
++}
+diff --git a/ports/openxw/menu.h b/ports/openxw/menu.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a725a20fe69a50fd707d950b6a526fd3bbb2732
+--- /dev/null
++++ b/ports/openxw/menu.h
+@@ -0,0 +1,15 @@
++#pragma once
++#include "xw_runtime/config/settings.h"
++int editions_has_cd(void);
++const char *editions_next(const char *current, int direction);
++int editions_open(const char *root, const char *user, int check, int (*play)(int), int skip);
++#define XW_MODERN_KEY "pinedra.modern"
++int menu_apply(const XwSettings *draft, int save, int modern, char *error, size_t capacity);
++int menu_input(const AeronInputSnapshot *in);
++int menu_draw(void);
++int menu_open(void);
++void menu_request(void);
++#ifdef XW_CAPTURE
++void test_menu_input(AeronInputSnapshot *in);
++int test_menu_done(void);
++#endif
+diff --git a/ports/openxw/menu_test.c b/ports/openxw/menu_test.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..41d84714dc2c29a2861e2f21204650cf126122a9
+--- /dev/null
++++ b/ports/openxw/menu_test.c
+@@ -0,0 +1,160 @@
++// Capture-only integration tests. Use the same snapshots as the SDL adapter.
++#include "menu.h"
++#include "gl98.h"
++#include "xw_runtime/runtime/flight_sim.h"
++#include "xw_runtime/input/input_bridge.h"
++#include "xw_runtime/input/controller_mapping.h"
++#include "xw_runtime/config/config.h"
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++static int tick, stage, live, done;
++static void key(AeronInputSnapshot *in, int k)
++{
++    in->key_pressed[k]=in->key_released[k]=in->key_typed[k]=1;
++    in->key_events[in->key_event_count++]=(AeronKeyEvent){{k,0},1,0};
++    in->key_events[in->key_event_count++]=(AeronKeyEvent){{k,0},0,0};
++}
++static void check(int ok,const char *reason)
++{
++    if(!ok) { fprintf(stderr,"Settings test failed: %s\n",reason); exit(2); }
++}
++void test_menu_input(AeronInputSnapshot *in)
++{
++    const char *test=getenv("XW_MENU_TEST");
++    if(!test) return;
++    AeronControllerSnapshot *p=in->controllers;
++    *p=(AeronControllerSnapshot){.connected=1,.kind=AERON_CONTROLLER_KIND_GAMEPAD,.instance_id=1,
++        .gamepad_available_buttons=32767,.gamepad_available_axes=63,
++        .name="Test gamepad",.guid="0123456789abcdef0123456789abcdef"};
++    if(!strcmp(test,"shortcuts")) {
++        // Exercise the frontend where Start used to duplicate Select.
++        if(!tick && !XwInput_SettingsShortcutAllowed()) return;
++        ++tick;
++        if(tick==3 || tick==9) p->gamepad_pressed_buttons=1u<<AERON_GAMEPAD_BUTTON_START;
++        if(tick==5) check(!menu_open(),"Start opened settings");
++        if(tick==6 || tick==12 || tick==16) p->gamepad_pressed_buttons=1u<<AERON_GAMEPAD_BUTTON_BACK;
++        if(tick==8) check(menu_open(),"Select did not open settings");
++        if(tick==11) check(menu_open(),"Start closed settings");
++        if(tick==14) check(!menu_open(),"Select did not close settings");
++        if(tick==18) {
++            check(menu_open(),"Select did not reopen settings");
++            done=1;
++        }
++        return;
++    }
++    if(!menu_open() && !XwFlightSim_IsPlayerControl()) return;
++    if(++tick>440) check(0,"timeout");
++    if(!strcmp(test,"axes")) {
++        // Move the virtual menu mouse down, invert pitch on Pad, repeat.
++        static int original;
++        p->gamepad_axes[AERON_GAMEPAD_AXIS_LEFTY]=24000;
++        if(tick==5 || tick==30) {
++            int cursor=XwControllerMapping_MenuAxis(XW_INPUT_AXIS_PITCH);
++            int flight=XwControllerMapping_Axis(XW_INPUT_AXIS_PITCH);
++            fprintf(stderr,"Pitch test: menu %d flight %d\n",cursor,flight);
++            check(cursor>0 && abs(flight)==cursor,"menu cursor followed pitch inversion");
++            if(tick==5) {
++                original=flight;
++                key(in,AERON_KEY_ESCAPE);
++            } else {
++                check(flight==-original,"flight pitch did not invert");
++                done=1;
++            }
++        }
++        if(tick==7 || tick==9 || tick==11) key(in,AERON_KEY_TAB);
++        if(tick>=13 && tick<=21 && tick%2) key(in,AERON_KEY_DOWN);
++        if(tick==23) key(in,AERON_KEY_RIGHT);
++        if(tick==25) key(in,AERON_KEY_ESCAPE);
++        return;
++    }
++    if(!strcmp(test,"renderer")) {
++        if(tick==5 || tick==11 || tick==20 || tick==26) key(in,AERON_KEY_ESCAPE);
++        if(tick==7) key(in,AERON_KEY_DOWN);
++        if(tick==9) key(in,AERON_KEY_RIGHT);
++        if(tick==15) {
++            check(!gl98_modern && !menu_open(),"Game renderer failed");
++            check(!AeronConfigFile_GetBool(XwConfig_UserDocument(),XW_MODERN_KEY,1),"Classic not saved");
++            key(in,AERON_KEY_TAB);
++        }
++        if(tick==18) check(gl98_modern,"temporary toggle failed");
++        if(tick==22) key(in,AERON_KEY_TAB);
++        if(tick==31) {
++            check(gl98_modern && !menu_open(),"unrelated save lost live renderer");
++            check(!AeronConfigFile_GetBool(XwConfig_UserDocument(),XW_MODERN_KEY,1),"Tab changed preference");
++            done=1;
++        }
++        return;
++    }
++    if(!strcmp(test,"toggle") || !strcmp(test,"classic")) {
++        if(tick==5 || tick==18) key(in,AERON_KEY_TAB);
++        if(tick==15) {
++            check(!gl98_modern && !menu_open(),"Tab did not select Classic");
++            if(!strcmp(test,"classic")) done=1;
++        }
++        if(tick==30) {
++            check(gl98_modern && !menu_open(),"Tab did not restore Modern");
++            done=1;
++        }
++        return;
++    }
++    if(!strcmp(test,"switch")) {
++        if(!menu_open()) live++;
++        const char *order=getenv("XW_EXPECT_FLIGHTS");
++        check(order && strlen(order)>=4 && stage*2+1<strlen(order),"missing expected flight order");
++        const char *year=order+2*stage;
++        int expected=10*(year[0]-'0')+(year[1]-'0');
++        if(live==5 && !menu_open()) {
++            int active=XwGameVersion_Year(XwProfile_ActiveFlight()->version);
++            fprintf(stderr,"Settings test: flying %d\n",active);
++            check(active==1900+expected,"wrong flight engine");
++            if(!year[2]) { done=1; return; }
++            key(in,AERON_KEY_ESCAPE);
++        } else if(live==6 && !menu_open()) {
++            check(!strncmp(XwConfig_Settings()->flight_version+2,year+2,2),"unsaved selection");
++            check(XwGameVersion_Year(XwProfile_ActiveFlight()->version)==1900+expected,"current mission changed");
++        } else if(live==7) {
++            // Exercise both render paths while a different edition is pending.
++            key(in,AERON_KEY_TAB);
++        } else if(live==14) {
++            check(!gl98_modern,"Classic failed during edition switch");
++            check(XwGameVersion_Year(XwProfile_ActiveFlight()->version)==1900+expected,"renderer changed edition");
++            key(in,AERON_KEY_TAB);
++        } else if(live==22) {
++            check(gl98_modern,"Modern failed during edition switch");
++            key(in,AERON_KEY_A+7);  // H leaves the Proving Grounds.
++            stage++;
++            live=0;
++        }
++        if(menu_open()) {
++            static int edit;
++            key(in,edit?AERON_KEY_ESCAPE:AERON_KEY_RIGHT);
++            edit=!edit;
++        }
++        return;
++    }
++    if(tick==5) p->gamepad_pressed_buttons=1u<<AERON_GAMEPAD_BUTTON_BACK;
++    if(tick==7) {
++        check(menu_open(),"Select did not open settings");
++        if(!strcmp(test,"settings")) { done=1; return; }
++    }
++    if(tick==8 || tick==10 || tick==12) p->gamepad_pressed_buttons=1u<<AERON_GAMEPAD_BUTTON_RIGHT_SHOULDER;
++    if(tick==14) key(in,AERON_KEY_PAGEDOWN);
++    if(tick>=16 && tick<=22 && !(tick%2)) key(in,AERON_KEY_DOWN);
++    if(tick==23 && !strcmp(test,"pad")) done=1;
++    if(tick==24 || tick==28 || tick==30) p->gamepad_pressed_buttons=1u<<AERON_GAMEPAD_BUTTON_SOUTH;
++    if(tick==32) key(in,AERON_KEY_ESCAPE);
++    if(tick==38) {
++        check(!menu_open(),"failed to close");
++        const XwControllerProfile *map=&XwConfig_Settings()->controller.models[0].profile;
++        int found=0;
++        for(int i=0;i<map->binding_count;i++)
++            if(map->bindings[i].source.kind==AERON_CONTROLLER_DIGITAL_BUTTON &&
++               map->bindings[i].source.index==AERON_GAMEPAD_BUTTON_SOUTH)
++                found=map->bindings[i].action==XW_INPUT_ACTION_CYCLE_WEAPON_GROUP;
++        check(found,"pad binding missing");
++        done=1;
++    }
++}
++int test_menu_done(void) { return done; }
+diff --git a/ports/openxw/opl2_stereo.c b/ports/openxw/opl2_stereo.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..512a9a788ccc5911037332a5700201752c6a6c0f
+--- /dev/null
++++ b/ports/openxw/opl2_stereo.c
+@@ -0,0 +1,25 @@
++// The generated nine-channel core supplies RSM_FRAC and the original fallback.
++#include "opl2.inc"
++
++// AdLib always consumes the first stereo pair. At the MiSTer device rate
++// a constant divisor lets Cortex-A9 avoid software division while retaining
++// the chip's original integer interpolation and one-tick right-channel delay.
++void XwOPL2_GenerateStereo(opl3_chip *chip, int16_t *out)
++{
++    const int32_t ratio = (48000 << RSM_FRAC) / 49716;
++    if (chip->rateratio != ratio) {
++        OPL3_GenerateResampled(chip, out);
++        return;
++    }
++    while (chip->samplecnt >= ratio) {
++        chip->oldsamples[0] = chip->samples[0];
++        chip->oldsamples[1] = chip->samples[1];
++        OPL3_Generate4Ch(chip, chip->samples);
++        chip->samplecnt -= ratio;
++    }
++    for (int i = 0; i < 2; ++i) {
++        out[i] = (int16_t)((chip->oldsamples[i] * (ratio - chip->samplecnt)
++                          + chip->samples[i] * chip->samplecnt) / ratio);
++    }
++    chip->samplecnt += 1 << RSM_FRAC;
++}
+diff --git a/ports/openxw/panel.c b/ports/openxw/panel.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..e59d70055b261dc74ad590987eabcc2ccf819a03
+--- /dev/null
++++ b/ports/openxw/panel.c
+@@ -0,0 +1,98 @@
++#include "panel.h"
++#include "gl98.h"
++#include <ctype.h>
++#include <stdio.h>
++#include <string.h>
++
++// Five columns, low bit at the top. No host font or desktop renderer required.
++static const unsigned char glyph[128][5] = {
++ ['A']={126,9,9,9,126}, ['B']={127,73,73,73,54}, ['C']={62,65,65,65,34},
++ ['D']={127,65,65,65,62}, ['E']={127,73,73,73,65}, ['F']={127,9,9,9,1},
++ ['G']={62,65,73,73,122}, ['H']={127,8,8,8,127}, ['I']={65,65,127,65,65},
++ ['J']={32,64,65,63,1}, ['K']={127,8,20,34,65}, ['L']={127,64,64,64,64},
++ ['M']={127,2,12,2,127}, ['N']={127,4,8,16,127}, ['O']={62,65,65,65,62},
++ ['P']={127,9,9,9,6}, ['Q']={62,65,81,33,94}, ['R']={127,9,25,41,70},
++ ['S']={70,73,73,73,49}, ['T']={1,1,127,1,1}, ['U']={63,64,64,64,63},
++ ['V']={31,32,64,32,31}, ['W']={127,32,24,32,127}, ['X']={99,20,8,20,99},
++ ['Y']={3,4,120,4,3}, ['Z']={97,81,73,69,67}, ['0']={62,81,73,69,62},
++ ['1']={0,66,127,64}, ['2']={98,81,73,73,70}, ['3']={34,65,73,73,54},
++ ['4']={24,20,18,127,16}, ['5']={39,69,69,69,57}, ['6']={62,73,73,73,48},
++ ['7']={1,1,113,9,7}, ['8']={54,73,73,73,54}, ['9']={6,73,73,73,62},
++ ['-']={8,8,8,8,8}, ['+']={8,8,62,8,8}, ['.']={0,96,96}, [',']={0,64,32},
++ ['/']={64,48,8,6,1}, ['\\']={1,6,8,48,64}, ['%']={67,51,8,102,97},
++ ['!']={0,0,95}, ['?']={2,1,89,9,6}, ['(']={0,28,34,65}, [')']={0,65,34,28},
++ ['[']={0,127,65,65}, [']']={0,65,65,127}, ['=']={20,20,20,20,20},
++ ['<']={8,20,34,65}, ['>']={65,34,20,8}, [':']={0,54,54}, [';']={0,86,54},
++ ['*']={20,8,62,8,20}, ['_']={64,64,64,64,64}, ['\'']={0,0,3}, ['|']={0,0,127}
++};
++static uint32_t image[480][640];
++enum { bg=0x060f1b, line=0x26485c, cyan=0x5cdef2, white=0xe6f4fa,
++       gold=0xffbc53, dim=0x98b4c6, ink=0x061625 };
++static void box(int x, int y, int w, int h, uint32_t rgb)
++{
++    uint32_t c=0xff000000 | (rgb<<16 & 0xff0000) | (rgb & 0xff00) | rgb>>16;
++    for (int j=y; j<y+h; ++j)
++        for (int i=x; i<x+w; ++i)
++            if ((unsigned)i<640 && (unsigned)j<480) image[j][i]=c;
++}
++
++static void text(int x, int y, const char *s, int max, int color, int scale)
++{
++    for (; *s && max-->0; ++s,x+=6*scale) {
++        unsigned c=toupper((unsigned char)*s);
++        for (int i=0;i<5;i++)
++            for (int j=0;j<7;j++)
++                if (glyph[c<128?c:'?'][i] & (1<<j))
++                    box(x+i*scale,y+j*scale,scale,scale,color);
++    }
++}
++
++const char *const pages[] = {"Game","Video","Audio","Pad","Keys","Mouse"};
++
++void panel_paint(const Panel *p)
++{
++    box(0,0,640,480,bg);
++    box(0,0,640,58,0x0c2032);
++    for (int i=0;i<4;i++) box(22+i*6,20-i*2,4,12+i*4, i==3?gold:cyan);
++    text(58,17,"OPENXW",6,white,3);
++    text(184,21,"Settings",8,cyan,2);
++    text(348,22,p->status,23,dim,2);
++    for (int i=0;i<6;i++) {
++        int x=20+i*100;
++        box(x,62,98,33,i==p->page?cyan:0x102d43);
++        text(x+50-(int)strlen(pages[i])*6,72,pages[i],8,i==p->page?ink:dim,2);
++    }
++    for (int i=0;i<PANEL_ROWS && p->first+i<p->count;i++) {
++        int y=108+27*i, active=p->first+i==p->selected;
++        const PanelRow *r=&p->rows[i];
++        int n=(int)strlen(r->value);
++        if(n>24)n=24;
++        box(21,y,592,26,active?0x16465b:i%2?0x0d2032:0x0b1b2b);
++        if (active) box(21,y,5,26,gold);
++        text(35,y+6,r->label,46-n,active?white:dim,2);
++        text(598-n*12,y+6,r->value,n,active?gold:cyan,2);
++    }
++    if (p->count>PANEL_ROWS) {
++        box(617,108,3,270,line);
++        box(617,108+p->first*270/p->count,3,PANEL_ROWS*270/p->count,cyan);
++    }
++    box(20,390,600,1,line);
++    text(23,403,p->help,50,gold,2);
++    text(23,431,p->footer,50,white,2);
++    text(23,455,"Tab / L1 R1   Pages     Esc / Select   Save+close",50,dim,2);
++    if (*p->prompt) {
++        box(36,179,568,128,gold);
++        box(38,181,564,124,ink);
++        text(54,199,p->prompt,44,gold,2);
++        text(54,235,p->detail,44,white,2);
++        text(54,276,p->hint,44,cyan,2);
++    }
++    if (p->cursor) {
++        for(int i=0;i<16;++i){
++            box(p->x,p->y+i,i*2/3+2,1,ink);
++            if(i>1 && i<14) box(p->x+1,p->y+i,i*2/3,1,white);
++        }
++    }
++}
++
++void panel_present(int changed) { gl98_panel(changed ? &image[0][0] : NULL); }
+diff --git a/ports/openxw/panel.h b/ports/openxw/panel.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2db3a5bb27abc7f2f161b8fa79519d42592bcb07
+--- /dev/null
++++ b/ports/openxw/panel.h
+@@ -0,0 +1,11 @@
++#pragma once
++enum { PANEL_ROWS=10 };
++enum { PAGE_GAME=0, PAGE_VIDEO, PAGE_AUDIO, PAGE_PAD, PAGE_KEYS, PAGE_MOUSE };
++typedef struct { char label[80], value[96]; } PanelRow;
++typedef struct {
++    int page, selected, first, count, cursor, x, y;
++    PanelRow rows[PANEL_ROWS];
++    char status[32], help[128], footer[96], prompt[80], detail[128], hint[80];
++} Panel;
++void panel_paint(const Panel *panel);
++void panel_present(int changed);
+diff --git a/ports/openxw/pcm48.h b/ports/openxw/pcm48.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c4639be1b99fbbedacd51a58bb19c7ae43a2b65
+--- /dev/null
++++ b/ports/openxw/pcm48.h
+@@ -0,0 +1,22 @@
++#pragma once
++#include <stddef.h>
++#include <stdint.h>
++
++// The iMUSE producer and SDL device now agree on the rate. Split at
++// the ring boundary once per contiguous span instead of per sample.
++static int mix_stereo48(float *mix, int frames, const int16_t *pcm, size_t capacity,
++                        uint64_t read, uint64_t write, float gain)
++{
++    if (read >= write) return 0;
++    if (write - read < (uint64_t)frames) frames = (int)(write - read);
++    size_t index = read % capacity;
++    for (int done = 0; done < frames; ) {
++        size_t n = frames - done;
++        if (n > capacity - index) n = capacity - index;
++        for (size_t i = 0; i < 2*n; ++i)
++            mix[2*done+i] += pcm[2*index+i] * gain;
++        done += (int)n;
++        index = 0;
++    }
++    return frames;
++}
 diff --git a/ports/openxw/run.sh b/ports/openxw/run.sh
 new file mode 100755
 index 0000000000000000000000000000000000000000..b7afdefdd2dc1fa3698fdba39a4fe41151fad2d3
@@ -834,6 +3791,396 @@ index 0000000000000000000000000000000000000000..b7afdefdd2dc1fa3698fdba39a4fe411
 +export XW_DATA="$pnd_data" XW_USER="$pnd_data/user"
 +mkdir -p "$XW_USER" || exit 1
 +exec ./openxw "$@"
+diff --git a/ports/openxw/sound93.c b/ports/openxw/sound93.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..43311bbf13c3f30008c552352f9b7174a0f245b7
+--- /dev/null
++++ b/ports/openxw/sound93.c
+@@ -0,0 +1,86 @@
++// Floppy BLAST has 37 records. The CD loader expects 72 before engine loops.
++// The 34 radio calls are in the same order, starting at record 4 instead of 39.
++#include <stdio.h>
++#include "menu.h"
++#include "xw_runtime/runtime/profile.h"
++#include "xw_runtime/storage/storage.h"
++#include "xw/audio/fsfx.h"
++#include "xw/util/memory.h"
++#include "xw_runtime/runtime/flight_dispatch.h"
++#include "xw_runtime/runtime/port.h"
++#include "xw_runtime/storage/file_io.h"
++#include <string.h>
++
++#include <landru/fourcc.h>
++#include <landru/sound.h>
++#include "xw/audio/soundext.h"
++
++// Floppy BLAS stores the VOC blocks inside SBL/WVdt. Replace only the
++// in-memory envelope. The floppy's 27 byte prefix has space for the VOC header.
++static int voc(uint8_t *bytes, uint32_t size)
++{
++    static const uint8_t header[] = "Creative Voice File\x1a\x1a\x00\x0a\x01\x29\x11";
++    if (!bytes || size < 34 || memcmp(bytes, "SBL ", 4) || memcmp(bytes + 19, "WVdt", 4) ||
++        bytes[27] != 1 || bytes[size-1] != 0) return 0;
++    uint32_t block = bytes[28] | (bytes[29] << 8) | (bytes[30] << 16);
++    if (block < 2 || block > size-32) return 0;
++    memmove(bytes+26, bytes+27, size-27);
++    memcpy(bytes, header, 26);
++    return 1;
++}
++
++Sound *__real_soundext_LoadSpeech(int, int16_t, SoundUserFunc, int);
++Sound *__wrap_soundext_LoadSpeech(int index, int16_t value, SoundUserFunc callback, int unused)
++{
++    if (!XwProfile_DosFrontend() || editions_has_cd() || !XwStorage_HasInstallation(XW_GAME_VERSION_93))
++        return __real_soundext_LoadSpeech(index, value, callback, unused);
++    if ((unsigned)index >= XW_SHELL_SPEECH_COUNT) return NULL;
++    const char *name = g_shellSpeechResourceNames[index];
++    Sound *s = xsound_Res_Sound_Data(g_shellSpeechResourceFile, MK4CC('B','L','A','S'), name, digitalSound);
++    if (!s) return NULL;
++    uint8_t *bytes = xmemhdl_Lock_Handle(s->data);
++    int ok = voc(bytes, s->size);
++    if (bytes) xmemhdl_Unlock_Handle(s->data);
++    if (!ok) {
++        xsound_Free_Playing_Sound(s, 0);
++        return NULL;
++    }
++    s->size--;
++    s->res_type = FOURCC_VOIC;
++    xsound_Set_Sound_User_Function(s, callback);
++    s->var1 = value;
++    s->var2 = 1;
++    return s;
++}
++
++uint16_t __real_Dos94_fsfx_loadsfx(const char *path);
++uint16_t __wrap_Dos94_fsfx_loadsfx(const char *path)
++{
++    if (editions_has_cd() || !XwStorage_HasInstallation(XW_GAME_VERSION_93))
++        return __real_Dos94_fsfx_loadsfx(path);
++    XwFlightMode_UnloadSounds();
++    AeronFile *f = XwStorage_OpenInstallation(XW_GAME_VERSION_93, "RESOURCE/BLAST.LFD");
++    struct { char type[4], name[8]; uint32_t size; } h;
++    if (!f || XwFile_Read(&h, 1, sizeof h, f) != sizeof h || memcmp(h.type, "RMAP", 4) ||
++        h.size != 37 * sizeof h || XwFile_Seek(f, h.size, SEEK_CUR)) goto fail;
++    for (unsigned i = 0; i < 37; ++i) {
++        if (XwFile_Read(&h, 1, sizeof h, f) != sizeof h || memcmp(h.type, "BLAS", 4) ||
++            !h.size || h.size > 1024 * 1024) goto fail;
++        if (i == 1) {
++            if (XwFile_Seek(f, h.size, SEEK_CUR)) goto fail;
++            continue;
++        }
++        unsigned slot = i == 0 ? 10 : i == 2 ? FSFX_TIE_FLYBY_SLOT : 39 + i;
++        uint16_t handle = g_fsfxLoadedSoundHandles[slot] = Memory_AllocHandle(h.size, 0);
++        void *bytes = handle ? Memory_LockHandle(handle) : NULL;
++        if (!bytes || XwFile_Read(bytes, 1, h.size, f) != h.size || !voc(bytes, h.size)) goto fail;
++    }
++    XwFile_Close(f);
++    g_fsfxLoaded = 1;
++    return 36;
++fail:
++    if (f) XwFile_Close(f);
++    XwFlightMode_UnloadSounds();
++    XwPort_Fail("Could not read the 1993 B-Wing BLAST sound bank");
++    return 0;
++}
+diff --git a/ports/openxw/stars.c b/ports/openxw/stars.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..d4a57a55d1090dca1c2be03464bb4bf4179a2937
+--- /dev/null
++++ b/ports/openxw/stars.c
+@@ -0,0 +1,86 @@
++// DirectDraw synchronizes both copies on clear, then the original game
++// locks the back buffer just to plot stars. Keep the CPU writes for reads
++// and submit their coordinates instead of uploading the 640x480 surface.
++#include "gl98.h"
++#include "compat/internal.h"
++#include "xw/render/flight_starfield.h"
++#include "xw/render/flight_view.h"
++#include "xw/render/renderer.h"
++#include "xw_runtime/platform/classic_surfaces.h"
++#include <pinedra_gl.h>
++
++typedef struct {
++    float xyzw[4];
++    uint8_t rgba[4];
++} Star;
++static Star points[FLIGHT_STARFIELD_STAR_COUNT];
++static unsigned count;
++static AeronRenderTarget *destination;
++static AeronPixelFrameView source;
++unsigned gl98_stars;
++
++void __real_FlightStarfield_Render(void);
++void __wrap_FlightStarfield_Render(void)
++{
++    destination = NULL;
++    count = 0;
++    DDrawSurfaceShim *s = (DDrawSurfaceShim *)g_flightBackBuffer;
++    if (g_useHardware3D && g_surfaceLockCount == 1 && g_flightVpWidth &&
++        XwDisplay_RenderSurface() == XW_RENDER_SURFACE_BACK && s &&
++        s->kind == DDSHIM_RENDER_TARGET && !s->cpu_dirty && !s->gpu_dirty &&
++        (s->format == AERON_PIXEL_FORMAT_RGB565 || s->format == AERON_PIXEL_FORMAT_RGB555) &&
++        AeronSurface_GetFrameView(s->cpu, &source) && source.pixels == g_flightSwFramebufferBase)
++        destination = s->rt;
++    __real_FlightStarfield_Render();
++}
++
++void gl98_star(int x, int y, unsigned c)
++{
++    if (!destination) return;
++    if (count == FLIGHT_STARFIELD_STAR_COUNT) {
++        destination = NULL;
++        return;
++    }
++    int six = source.format == AERON_PIXEL_FORMAT_RGB565;
++    unsigned r = (c >> (10+six)) & 31, g = (c >> 5) & (six ? 63 : 31);
++    points[count++] = (Star){{x + .5f, y + .5f, 0, 1},
++        {r*255/31, g*255/(six ? 63 : 31), (c & 31)*255/31, 255}};
++}
++
++int gl98_draw_stars(AeronRenderTarget *rt, const AeronPixelLayerDesc *l, const float rgb[3])
++{
++    if (!destination || rt != destination) return 0;
++    destination = NULL;
++    // Exactly one unlock must have occurred. Other CPU writers, partial
++    // blits or a changed surface all use the ordinary full writeback.
++    const AeronPixelFrameView *f = &l->frame;
++    if (f->pixels != source.pixels || f->generation != (uint32_t)(source.generation + 1) ||
++        f->width != source.width || f->height != source.height || f->format != source.format ||
++        l->logical_rect.x || l->logical_rect.y || l->blend_mode != AERON_LAYER_BLEND_OPAQUE ||
++        l->color_key_enabled || l->coverage) return 0;
++    // Flight clears the next buffer before swapping. Repeat that clear
++    // here so a discarded frame also starts with the original sky color.
++    gl98_begin_sky(rt);
++    glClearColor(rgb[0], rgb[1], rgb[2], 1);
++    glClear(GL_COLOR_BUFFER_BIT);
++    if (!count) return 1;
++    glDisable(GL_TEXTURE_2D);
++    glDisable(GL_DEPTH_TEST);
++    glDepthMask(GL_FALSE);
++    glDisable(GL_ALPHA_TEST);
++    glDisable(GL_BLEND);
++    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
++    glEnableClientState(GL_VERTEX_ARRAY);
++    glEnableClientState(GL_COLOR_ARRAY);
++    if (gl98_scale != 1) for (unsigned i = 0; i < count; ++i) {
++        points[i].xyzw[0] *= gl98_scale;
++        points[i].xyzw[1] *= gl98_scale;
++    }
++    glVertexPointer(4, GL_FLOAT, sizeof(Star), points->xyzw);
++    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Star), points->rgba);
++    glPointSize(1);
++    glDrawArrays(GL_POINTS, 0, count);
++    glEnable(GL_TEXTURE_2D);
++    gl98_stars += count;
++    return 1;
++}
+diff --git a/ports/openxw/stars.cmake b/ports/openxw/stars.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..abc1cbf0aac24228f94d4ecac4228167772c9e7a
+--- /dev/null
++++ b/ports/openxw/stars.cmake
+@@ -0,0 +1,16 @@
++# The classic star loop writes individual pixels directly, without calling
++# a drawing function. Tap only accepted writes in a private build copy.
++set(sky "${xw}/src/xw/render/flight_starfield.c")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${sky}")
++file(READ "${sky}" original)
++set(write_star "*pixel = ((uint16_t*)starColors)[starIndex];")
++string(REPLACE "${write_star}" "{ ${write_star} gl98_star(g_flightVpX + screenX, g_flightVpY + screenY, *pixel); }" patched "${original}")
++if(patched STREQUAL original)
++    message(FATAL_ERROR "OpenXW starfield pixel write changed")
++endif()
++file(CONFIGURE OUTPUT flight_starfield.c CONTENT
++    "void gl98_star(int, int, unsigned);\n${patched}" @ONLY)
++set_source_files_properties("${sky}" PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/flight_starfield.c" stars.c)
++target_link_options(openxw PRIVATE "-Wl,--wrap=FlightStarfield_Render")
++set_source_files_properties(stars.c PROPERTIES INCLUDE_DIRECTORIES "${runtime}/include")
+diff --git a/ports/openxw/test_audio48.c b/ports/openxw/test_audio48.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1f0d5886a7e24b4d8729529a626268b69cc9d3e
+--- /dev/null
++++ b/ports/openxw/test_audio48.c
+@@ -0,0 +1,135 @@
++#include "pcm48.h"
++#include "internal/state.h"
++#include <assert.h>
++#include <stdatomic.h>
++#include <math.h>
++#include <stdio.h>
++#include <opl3.h>
++#include <string.h>
++
++// The unmodified wave renderer is still used for 44100 Hz.
++static imuse_t original, direct;
++static float samples[2*44101], actual[2*48000];
++
++static void render(imuse_t *im, int rate, int filter, float *out, int frames)
++{
++    im->commands.config = (ImuseConfig){.waveSpeed = 1, .outputSampleRate = rate,
++        .waveOutputFilter = filter ? IMUSE_WAVE_OUTPUT_FILTER_SB16 : IMUSE_WAVE_OUTPUT_FILTER_NONE};
++    assert(ImWaveRenderer_Init(im) == 0);
++    ImWaveRendererState *r = &im->wave_renderer;
++    uint32_t seed = 12;
++    int written = 0;
++    for (int i = 0; i < frames; ) {
++        while (ImWaveRenderer_AcquireProduceFrame(im, NULL)) {
++            for (int j = 0; j < IM_WAVERENDERER_HALF_BYTES; ++j) {
++                seed = seed * 1664525u + 1013904223u;
++                r->outDesc.buffer[j] = 64 + (seed >> 25);
++            }
++            written += IM_WAVERENDERER_HALF_BYTES/2;
++            ImWaveRenderer_CommitProduceFrame(im);
++        }
++        // Exercise fractional phases across uneven callback boundaries.
++        int n = 1 + (i*37 % 511);
++        if (n > frames-i) n = frames-i;
++        for (int k = 0; k < n*2; ++k) out[2*i+k] = rate == 48000 ? .125f : 0;
++        ImWaveRenderer_PullSamples(im, out+2*i, n);
++        i += n;
++    }
++    int consumed = written - atomic_load(&r->filledHalves)*IM_WAVERENDERER_HALF_BYTES/2 + r->consumeOffset/2;
++    assert(consumed == (rate == 48000 ? 22050 : 22051));
++    assert(ImWaveRenderer_Deinit(im) == 0);
++}
++
++static void compare(int filter)
++{
++    render(&original, 44100, filter, samples, 44101);
++    render(&direct, 48000, filter, actual, 48000);
++    float max_error = 0;
++    for (int i = 0; i < 48000; ++i) {
++        int j = i*147/160 - !filter;
++        float frac = (i*147 % 160) / 160.f;
++        for (int ch = 0; ch < 2; ++ch) {
++            float a = j < 0 ? 0 : samples[2*j+ch], b = samples[2*(j+1)+ch];
++            float expected = .125f + a + frac * (b-a);
++            float err = fabsf(expected - actual[2*i+ch]);
++            assert(isfinite(err));
++            if (max_error < err) max_error = err;
++        }
++    }
++    printf("SB16 %s: 22050 -> 48000 stereo frames, max error %.5f S16 units\n",
++           filter ? "on" : "off", max_error*32768);
++    assert(max_error < 1.f/32768);
++}
++
++// Silence must still drain the input ring, keep phase and preserve MIDI.
++// Exercise the same path again after a live filter change and underrun.
++static void silent(void)
++{
++    direct.commands.config = (ImuseConfig){.waveSpeed = 1, .outputSampleRate = 48000};
++    assert(ImWaveRenderer_Init(&direct) == 0);
++    ImWaveRendererState *r = &direct.wave_renderer;
++    assert(ImWaveRenderer_AcquireProduceFrame(&direct, NULL));
++    memset(r->outDesc.buffer, 128, IM_WAVERENDERER_HALF_BYTES);
++    ImWaveRenderer_CommitProduceFrame(&direct);
++    for (int i = 0; i < 2*1600; ++i) actual[i] = .25f;
++    ImWaveRenderer_PullSamples(&direct, actual, 320);
++    assert(r->consumeOffset == 147*2);
++    assert(imuse_set_wave_output_filter(&direct, IMUSE_WAVE_OUTPUT_FILTER_SB16) == 0);
++    ImWaveRenderer_PullSamples(&direct, actual+640, 1280);
++    assert(!atomic_load(&r->filledHalves));
++    for (int i = 0; i < 2*1600; ++i) assert(actual[i] == .25f);
++    assert(ImWaveRenderer_Deinit(&direct) == 0);
++}
++
++void XwOPL2_GenerateStereo(opl3_chip *, int16_t *);
++
++static void compare_adlib(int rate)
++{
++    static opl3_chip chip[2];
++    const int slots[] = {0, 1, 2, 8, 9, 10, 16, 17, 18};
++    for (int c = 0; c < 2; ++c) {
++        OPL3_Reset(&chip[c], rate);
++        for (int i = 0; i < 9; ++i) {
++            for (int op = slots[i]; op <= slots[i]+3; op += 3) {
++                OPL3_WriteRegBuffered(&chip[c], 0x20+op, 0x61);
++                OPL3_WriteRegBuffered(&chip[c], 0x60+op, 0xf2);
++                OPL3_WriteRegBuffered(&chip[c], 0x80+op, 0x35);
++            }
++            OPL3_WriteRegBuffered(&chip[c], 0xc0+i, i);
++            OPL3_WriteRegBuffered(&chip[c], 0xa0+i, 60+i*20);
++            OPL3_WriteRegBuffered(&chip[c], 0xb0+i, 0x31);
++        }
++    }
++    int audible = 0;
++    for (int i = 0; i < rate; ++i) {
++        if (i && i % 2000 == 0) {
++            for (int c = 0; c < 2; ++c)
++                OPL3_WriteRegBuffered(&chip[c], 0xb0+(i/2000)%9, i%4000 ? 0x11 : 0x32);
++        }
++        int16_t a[2], b[2];
++        OPL3_GenerateResampled(&chip[0], a);
++        XwOPL2_GenerateStereo(&chip[1], b);
++        assert(a[0] == b[0] && a[1] == b[1]);
++        audible += a[0] || a[1];
++    }
++    assert(audible > rate/2);
++    printf("AdLib: all %d stereo frames matched OPL3\n", rate);
++}
++
++int main(void)
++{
++    compare_adlib(48000);
++    compare_adlib(44100);
++    silent();
++    compare(1);
++    compare(0);
++    float mix[10] = {1,2};
++    const int16_t pcm[] = {6,8,10,12,14,16,2,4};
++    const float expected[] = {2,4,3,4,5,6,0,0,0,0};
++    uint64_t base = (1ULL<<34) + 3;
++    assert(mix_stereo48(mix, 5, pcm, 4, base, base+3, .5f) == 3);
++    assert(mix_stereo48(mix, 5, pcm, 4, base, base, 1) == 0);
++    assert(!memcmp(mix, expected, sizeof mix));
++    puts("Wrapped, empty and short 48 kHz queues passed");
++    return 0;
++}
+diff --git a/ports/openxw/training.cmake b/ports/openxw/training.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..bace0dbf83c48b9477fcfcc3764df7403514d13e
+--- /dev/null
++++ b/ports/openxw/training.cmake
+@@ -0,0 +1,37 @@
++# Allow the test runner to enter the normal simulator directly without
++# automating pilot creation or editing any installation or pilot data.
++set(shell "${xw}/src/xw_runtime/runtime/shell_flight_task.c")
++file(READ "${shell}" task)
++string(REPLACE "XwShellSceneId flightScene = XwFrontend_Result();"
++    "XwShellSceneId flightScene = getenv(\"XW_TRAIN\") && state->missionType == XW_SCENE_EXIT_SHELL ? XW_SCENE_FLIGHT_PROVING_GROUNDS : XwFrontend_Result();" task "${task}")
++string(REPLACE "ShellFlight_Initialize();" "ShellFlight_Initialize();
++    if (getenv(\"XW_TRAIN\")) {
++        srand(1); // Reproduce the same backdrop for renderer comparisons.
++        state->phase = SHELL_FLIGHT_AFTER_FRONTEND;
++        strcpy(g_RegisterShellPilot.name, \"TEST\");
++        strcpy(g_shellMissionName, \"LEVEL1\");
++        shipext_Set_Train_Ship(0);
++        shipext_Set_Train_Level(0);
++    }" task "${task}")
++# Re-enter mission selection after H in the switch test, omitting only
++# the debrief and pilot picker. Use the normal unpin and prepare paths.
++if(XW_DRIVER)
++    string(REPLACE "strcpy(g_RegisterShellPilot.name, \"TEST\");"
++        "strcpy(g_RegisterShellPilot.name, \"TEST\");
++        if (getenv(\"XW_MENU_TEST\"))
++            shipext_Revive_Pilot(\"TEST.PLT\", SHIPEXT_CREATE_PILOT);" task "${task}")
++    string(REPLACE "state->phase = SHELL_FLIGHT_FRONTEND;\n\t}"
++        "state->phase = SHELL_FLIGHT_FRONTEND;
++        if (getenv(\"XW_MENU_TEST\") && !strcmp(getenv(\"XW_MENU_TEST\"), \"switch\")) {
++            XwFlightMode_ReleaseMission();
++            state->missionType = XW_SCENE_EXIT_SHELL;
++            state->phase = SHELL_FLIGHT_AFTER_FRONTEND;
++            strcpy(g_shellMissionName, \"LEVEL1\");
++            shipext_Set_Train_Ship(0);
++            shipext_Set_Train_Level(0);
++        }
++	}" task "${task}")
++endif()
++file(CONFIGURE OUTPUT shell_flight_task.c CONTENT "${task}" @ONLY)
++set_source_files_properties("${shell}" PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/shell_flight_task.c")
 diff --git a/ports/openxw/versions.sh b/ports/openxw/versions.sh
 new file mode 100644
 index 0000000000000000000000000000000000000000..6309799724083bf7479f0f741c0bee1d87ae1c1e
@@ -846,3 +4193,122 @@ index 0000000000000000000000000000000000000000..6309799724083bf7479f0f741c0bee1d
 +IMUSE_REV=b420cbc5ca0a9c6a5d8bdd628a625f43b595d351
 +LANDRU_REV=bbc73c360f7ccf97b87687c3201abab2af0b0fac
 +SDL_REV=a962f40bbba175e9716557a25d5d7965f134a3d3
+diff --git a/ports/openxw/wave48.c b/ports/openxw/wave48.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..35d6e225884235ad6a3d2494639f6ad6d22c2092
+--- /dev/null
++++ b/ports/openxw/wave48.c
+@@ -0,0 +1,113 @@
++// Reuse iMUSE's SPSC queue, mixer, sample hold and SB16 coefficients.
++// The stock renderer rounds a 48000 / 22050 ratio down to two.
++#define ImWaveRenderer_Init reference_init
++#define ImWaveRenderer_PullSamples reference_pull
++#include <wave_renderer.c>
++#undef ImWaveRenderer_Init
++#undef ImWaveRenderer_PullSamples
++
++#include <arm_neon.h>
++
++enum { PHASES = 320, STEP = 147, HISTORY = 64, BLOCK = 256, INPUT = 120 };
++_Static_assert(IM_WAVERENDERER_FIR_TAPS == 2*HISTORY-1, "SB16 filter length changed");
++_Static_assert((BLOCK*STEP + PHASES-1)/PHASES <= INPUT, "input scratch too small");
++
++int ImWaveRenderer_Init(imuse_t *im)
++{
++    ImuseConfig *cfg = &im->commands.config;
++    if (cfg->outputSampleRate != 48000 || !cfg->waveSpeed) return reference_init(im);
++    // Only the wave filter design uses the original 2x reference rate.
++    // The MIDI backend has already opened at 48 kHz.
++    cfg->outputSampleRate = 44100;
++    int result = reference_init(im);
++    cfg->outputSampleRate = im->wave_renderer.outputSampleRate = 48000;
++    return result;
++}
++
++// The original SB16 filter runs on two copies of each 22.05 kHz sample.
++// The half-band coefficients at odd taps are zero except for the center
++// tap (63). Thus each pair of outputs shares the entire side-tap sum.
++// Compute eight stereo sums at once. The last vector uses zero padding.
++static void side_taps(const ImWaveRendererState *r, const float *x, float *sums, int n)
++{
++    for (int i = 0; i < n; i += 8) {
++        float32x4_t a = vdupq_n_f32(0), b = a, c = a, d = a;
++        for (int k = 0; k < r->firPairCount; ++k) {
++            int tap = r->firPairTaps[k] / 2;
++            const float *old = x + 2*(i + tap);
++            const float *recent = x + 2*(i + HISTORY-1 - tap);
++            float w = r->firPairCoefficients[k];
++            a = vmlaq_n_f32(a, vaddq_f32(vld1q_f32(old), vld1q_f32(recent)), w);
++            b = vmlaq_n_f32(b, vaddq_f32(vld1q_f32(old+4), vld1q_f32(recent+4)), w);
++            c = vmlaq_n_f32(c, vaddq_f32(vld1q_f32(old+8), vld1q_f32(recent+8)), w);
++            d = vmlaq_n_f32(d, vaddq_f32(vld1q_f32(old+12), vld1q_f32(recent+12)), w);
++        }
++        vst1q_f32(sums+2*i, a);
++        vst1q_f32(sums+2*i+4, b);
++        vst1q_f32(sums+2*i+8, c);
++        vst1q_f32(sums+2*i+12, d);
++    }
++}
++
++static void render_block(ImWaveRendererState *r, float *dst, int n)
++{
++    // One source frame lasts 320 phase units and one output frame uses
++    // 147. Index zero refers to the last source frame of the prior block.
++    int phase = PHASES - r->repeatRemaining;
++    int count = (phase + STEP*(n-1)) / PHASES;
++    float x[2*(HISTORY+INPUT+8)] = {0};
++    float sums[2*(INPUT+8)];
++    memcpy(x, r->firHistory, 2*HISTORY*sizeof(float));
++    for (int i = 0; i < count; ++i) {
++        float *sample = x + 2*(HISTORY+i);
++        wave_renderer_read_source_frame(r, sample, sample+1);
++    }
++    memcpy(r->firHistory, x+2*count, 2*HISTORY*sizeof(float));
++    r->repeatRemaining = (count+1)*PHASES - (phase + n*STEP);
++    // Keep consuming the queue during silence. Skip work only once the
++    // filter tail is also silent. Leave any MIDI already in dst untouched.
++    static const float silent[2*(HISTORY+INPUT)] = {0};
++    if (!memcmp(x, silent, 2*(HISTORY+count)*sizeof(float))) return;
++    // The following half-band sum uses no future input (tap zero is zero).
++    if (r->waveFilterEnabled) side_taps(r, x, sums, count+2);
++    for (int i = 0; i < n; ++i, phase += STEP) {
++        int j = phase / PHASES;
++        int odd = (phase % PHASES) >= PHASES/2;
++        float frac = (phase % (PHASES/2)) * (2.f / PHASES);
++        float32x2_t a, b;
++        if (r->waveFilterEnabled) {
++            // At the two half-sample positions the center tap selects
++            // input j-32 and j-31 respectively, relative to x[63].
++            float w = r->firCenterCoefficient;
++            a = vmla_n_f32(vld1_f32(sums+2*j), vld1_f32(x+2*(j+31+odd)), w);
++            b = vmla_n_f32(vld1_f32(sums+2*(j+odd)), vld1_f32(x+2*(j+32)), w);
++        } else {
++            // Delay the held signal by one 44.1 kHz sample to avoid lookahead.
++            a = vld1_f32(x+2*(j+HISTORY-2+odd));
++            b = vld1_f32(x+2*(j+HISTORY-1));
++        }
++        float32x2_t wave = vmla_n_f32(a, vsub_f32(b, a), frac);
++        vst1_f32(dst+2*i, vadd_f32(vld1_f32(dst+2*i), wave));
++    }
++}
++
++void ImWaveRenderer_PullSamples(imuse_t *im, float *dst, int frames)
++{
++    ImWaveRendererState *r = &im->wave_renderer;
++    if (r->outputSampleRate != 48000 || r->waveSampleRate != 22050) {
++        reference_pull(im, dst, frames);
++        return;
++    }
++    if (!r->initialized || !dst || frames <= 0) return;
++    int filter = atomic_load_explicit(&r->requestedFilter, memory_order_relaxed);
++    if (filter != r->waveFilterEnabled) {
++        r->waveFilterEnabled = filter;
++        memset(r->firHistory, 0, sizeof r->firHistory);
++    }
++    while (frames > 0) {
++        int n = frames > BLOCK ? BLOCK : frames;
++        render_block(r, dst, n);
++        dst += 2*n;
++        frames -= n;
++    }
++}

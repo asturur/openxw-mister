@@ -1,7 +1,7 @@
 # Collection integration
 
 [PR #126](https://github.com/pinedra-collection/collection/pull/126)
-tracks the initial port on `asturur/collection:codex/openxw`.
+tracks the unified 1993, 1994 and 1998 port on `asturur/collection:codex/openxw`.
 The [Collection change](pinedra-collection.patch) applies to
 [main at c73ce71](https://github.com/pinedra-collection/collection/tree/c73ce7171017fbd94baa2b89758c73654ac951a2).
 The recipe builds only the title. Config supplies the catalogue entry and
@@ -10,6 +10,7 @@ The engine source backup stays in this repository.
 
 ## Reproduce
 
+Build the standalone package first with `bash scripts/package.sh`.
 Use a fresh destination and a host with Docker, GNU sha256sum and Git.
 
 ```sh
@@ -17,10 +18,10 @@ gh repo clone pinedra-collection/collection build/review
 git -C build/review switch -c codex/openxw c73ce7171017fbd94baa2b89758c73654ac951a2
 git -C build/review apply --index "$PWD/release/pinedra-collection.patch"
 git -C build/review diff --cached --check
-diff -qr port build/review/ports/openxw
+diff -qr -x mister port build/review/ports/openxw
 git -C build/review diff --cached --name-only | bash build/review/tools/ci_plan.sh
 PND_NO_COLLECTION=1 bash build/review/build.sh "$PWD/build/check" openxw
-bash scripts/test.sh "$PWD/build/check"
+cmp build/openxw-gl98-mister/openxw build/check/openxw-mister/openxw
 ```
 
 On Linux run `bash ports/config/tests/run.sh` inside the Collection checkout.
@@ -29,12 +30,17 @@ backup root with `git -C build/collection diff --binary --full-index c73ce717101
 
 ## Verification
 
-The standalone build, restored snapshot and Collection recipe produced
-identical ARM game and host binaries with runtime 0.5.83. The local Collection
+Both the standalone and Collection builds produced identical ARM game and
+host binaries with the pinned 0.5.83 development runtime. The Collection
 build used pre-fetched Git repositories and the verified runtime archive.
-Config cross-linked and the 21 Linux host checks passed. ARM emulation
-verified the frame, keyboard, audio callback and file checks with synthetic
-inputs. Running the packaged launcher with Collection's settings script in
-the ARM container also created the user directory and passed the self-test.
-The draft still needs a retail install, pilot creation and persistence,
-mission flight, audio, physical input and exit/relaunch tests on MiSTer.
+Config cross-linked for ARM. Linux host tests include an isolated installer
+test for all three editions. The importer also ran with disposable copies of
+the three GOG installations. The packaged ARM game validated all three
+installed editions using the emulated GL driver.
+
+The same game binary is installed on MiSTer via the standalone launcher.
+Testing covered 960 × 720 flight, settings and installation detection.
+The instrumented build reached 60 new frames/s with VSync in steady 1998
+Proving Grounds flight on core 1.6.3. See the [rendering notes](../README.md#rendering)
+for test conditions and limits. End-to-end installation through the rebuilt
+Collection UI and full campaign play still need hardware testing.

@@ -1,45 +1,56 @@
-# 1994 Collection recipe
+# Star Wars X-Wing on MiSTer
 
-For the unified **1993, 1994 and 1998** release, see the [OpenXW installation and controls](../README.md#installation).
-
-This initial port targets the **1994 Collector's CD-ROM**. It uses
-[OpenXW](https://github.com/elyosh/OpenXW)'s original-resolution software
-flight renderer, Landru menus and iMUSE with FM synthesis. Pinedra SDL2
-displays the 320 × 200 indexed picture at 640 × 480 and handles keyboard,
-mouse, player-one gamepad and 48 kHz stereo output.
+One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
+Collector's CD-ROM and the 1998 Windows edition. Install any combination
+from your own game files. This port includes no game data.
 
 ## Installation
 
-Use Config's **Install game files** with the extracted 1994 CD folder under
-`pinedra/install/`. Include the complete `RESOURCE`, `CP`, `MISSION` and
-`CLASSIC` directories, `TINY.FNT`, `MICRO.FNT`, `VGA.PAC` and the XID files.
-Keep the directories together. You can also put your complete extracted
-installation in `games/pinedra/openxw/` yourself. Settings and pilots go
-under `user/` there. The engine can also probe a manually installed
-`game.gog` image. Disc image support needs verification.
+In `pinedra/install/` create a folder for each edition you want to add.
+Use copies of the game files because **Install game files** moves matching
+files out of the staging area. Keep the year folders separate.
 
-Use a keyboard and mouse for menus and pilot names. During flight the default
-pad mapping uses the left stick for yaw and pitch, right stick for roll,
-A or RT to fire, X for the next target, Y for the nearest fighter and Start
-to pause. P pauses on the keyboard. Alt+F4 exits. Pass `--skip-intro` to
-skip the intro or `--check-installation` to check the files without opening a window.
+| Folder | Contents |
+| --- | --- |
+| `1993/` | Complete B-Wing installation with RESOURCE, CP, MISSION, XID files, fonts and VGA.PAC |
+| `1994/` | GOG game.gog (89,526,528 bytes) or extracted CD files with RESOURCE, CP, MISSION, CLASSIC, fonts, XID files and VGA.PAC |
+| `1998/` | IVFiles, X-Wing Data and XWINGCD from the installed game |
 
-## Build and status
+Select **Star Wars X-Wing → Install game files** in Collection. For a manual
+installation, place the same year folders under `games/pinedra/openxw/`.
+Keep pilots and settings in the shared `user/` folder there. Check detected
+editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
 
-From the Collection root run `PND_NO_COLLECTION=1 bash build.sh /tmp/xw-work openxw`.
-The title goes in `/tmp/xw-work/openxw-mister/`. Config and the launcher need
-the accompanying changes for discovery. The recipe exports the
+## Controls and graphics
+
+**Select/Back** or **F11** opens settings. Use L1/R1 or Tab for pages.
+Esc or Select saves and closes. Start pauses flight. On **Pad** choose the
+axes, inversion and dead zones, then scroll past Restore pad defaults to
+rebind actions. Pitch inversion applies only in flight.
+
+* **Game → Flight engine** cycles through installed editions. A selected
+  mission retains its edition until the next mission selection.
+* **Game → Flight renderer** saves Classic or Modern for all editions.
+  **Video** also offers this setting. Tab toggles temporarily during flight.
+* **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.
+  **Modern** draws 3D geometry at 960 × 720 using Pinedra fixed-function GL.
+  Both use the edition's cockpit artwork and a fixed 960 × 720 display.
+  DOS retains the original visibility pass and some VGA geometry. Small
+  seams can occur. Desktop shader effects are unavailable.
+* The 1998 engine defaults to unlocked flight timing. DOS uses native
+  timing. A DOS installation supplies adaptive AdLib music. Some floppy
+  sound effects are missing. External MIDI is currently unavailable.
+
+## Build and verification
+
+From Collection run `PND_NO_COLLECTION=1 bash build.sh /tmp/xw-work openxw`.
+The title goes in `/tmp/xw-work/openxw-mister/`. Config and the launcher
+supply discovery and the single shortcut. The recipe exports the
 [engine fork](https://github.com/asturur/OpenXW), Aeron, Landru, iMUSE and
 SDL 3.4.0 at the commits in [versions.sh](versions.sh). The ARM build runs
-offline. SDL3 supplies internal services such as filesystem access and audio
-streams. Its symbols stay private to the executable. The small shared library
-`libxw_io.so` uses the Collection runtime's SDL2 for device access.
+offline. SDL3 supplies internal services with its symbols hidden from
+the runtime SDL2 library. The port sends stereo audio at 48 kHz.
 
-The ARM dummy-driver test (`--self-test`) covers indexed presentation,
-keyboard edges and the audio callback. The 1998 renderer, desktop settings
-overlay, catalogue art and music previews are outside this first version.
-Retail startup, pilot saves, flight, pad mapping, audio quality and HDMI/CRT
-output still need testing on MiSTer. No LucasArts data is included.
-
-OpenXW, Aeron, Landru, iMUSE and the linked port code are GPLv3.
-The package includes the SDL3, libyaml and Nuked OPL3 notices.
+The [port repository](https://github.com/asturur/openxw-mister/tree/codex/openxw-gl98)
+contains the standalone package, source backup, capture tests and board
+measurements. The standalone install uses a separate openxw-gl98 folder.
