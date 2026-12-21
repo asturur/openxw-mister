@@ -40,10 +40,13 @@ rebind actions. Pitch inversion applies only in flight.
 * **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.
   **Modern** draws 3D geometry at 960 × 720 using Pinedra fixed-function GL.
   Both use the edition's cockpit artwork and a fixed 960 × 720 display.
-  DOS retains the original visibility pass and some VGA geometry. Small
-  seams can occur. Desktop shader effects are unavailable.
-* The 1998 engine defaults to unlocked flight timing. DOS uses native
-  timing. A DOS installation supplies adaptive AdLib music. Some floppy
+  DOS Modern retains the cockpit and uploads instrument changes in small
+  patches. It keeps the original visibility pass and some VGA geometry.
+  Small seams can occur. Desktop shader effects are unavailable.
+* The 1998 engine defaults to unlocked flight timing. DOS defaults to
+  native timing. For smoother DOS flight, choose the edition first, then
+  **Game → Flight update rate → Unlocked** before selecting a mission.
+  A DOS installation supplies adaptive AdLib music. Some floppy
   sound effects are missing. External MIDI is currently unavailable.
 
 ## Build and verification

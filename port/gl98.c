@@ -33,7 +33,7 @@ static unsigned triangles;
 static void *scaled_vertices;
 static size_t scaled_bytes;
 uint64_t gl98_times[5];
-static GLuint stream[2], vga, dos_overlay;
+static GLuint stream[2], vga, dos_overlay, dos_dense;
 static int new_vga;
 int gl98_take_indexed(void)
 {
@@ -48,6 +48,7 @@ float gl98_scale;
 
 void gl98_set_modern(int enabled)
 {
+    if (!enabled && gl98_modern) dos_hd_classic();
     gl98_modern = enabled;
     fprintf(stderr, "OpenXW: renderer %s\n", enabled ? "Modern 960x720" : "Classic");
 }
@@ -314,6 +315,34 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
 #endif
 }
 
+void gl98_dos_upload(const uint32_t *data, int x, int y, int w, int h)
+{
+    if (!dos_overlay) glGenTextures(1,&dos_overlay);
+    glBindTexture(GL_TEXTURE_2D,dos_overlay);
+    if (w==320 && h==200) {
+        params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,data);
+    } else {
+        glTexSubImage2D(GL_TEXTURE_2D,0,x,y,w,h,GL_RGBA,GL_UNSIGNED_BYTE,data);
+    }
+    ++gl98_updates;
+    gl98_pixels+=w*h;
+}
+
+void gl98_dos_dense(const uint32_t *data, AeronRectI rect)
+{
+    if (!dos_dense) glGenTextures(1,&dos_dense);
+    glBindTexture(GL_TEXTURE_2D,dos_dense);
+    params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,320,200,0,GL_RGBA,GL_UNSIGNED_BYTE,data);
+    quad(dos_dense,rect,AERON_LAYER_BLEND_ALPHA);
+}
+
+void gl98_dos_panel(AeronRectI rect)
+{
+    quad(dos_overlay,rect,AERON_LAYER_BLEND_ALPHA);
+}
+
 static int layer(const AeronPixelLayerDesc *l)
 {
     const AeronPixelFrameView *f = &l->frame;
@@ -326,16 +355,18 @@ static int layer(const AeronPixelLayerDesc *l)
         static const void *previous;
         static uint64_t generation;
         unsigned faces;
-        if (dos_hd_draw(f,pixels,&faces)) {
-            if (!dos_overlay) glGenTextures(1,&dos_overlay);
-            glBindTexture(GL_TEXTURE_2D,dos_overlay);
-            params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
-            glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
-            quad(dos_overlay,l->logical_rect,AERON_LAYER_BLEND_ALPHA);
+        int dos=dos_hd_draw(l,pixels,&faces);
+        if (dos) {
 #ifdef XW_CAPTURE
+            // Capture scripts address displayed frames including repeats.
             fprintf(stderr,"Modern DOS: %u triangles at 960x720\n",faces);
-#endif
             new_vga=1;
+#else
+            if (dos==2) {
+                new_vga=1;
+                triangles+=faces;
+            }
+#endif
             return 1;
         }
         if (!vga) glGenTextures(1, &vga);
@@ -518,6 +549,7 @@ void gl98_shutdown(void)
     clear_instruments();
     if (cockpit) glDeleteTextures(1, &cockpit);
     glDeleteTextures(2, stream);
+    if (dos_dense) glDeleteTextures(1, &dos_dense);
     if (dos_overlay) glDeleteTextures(1, &dos_overlay);
     if (vga) glDeleteTextures(1, &vga);
 }

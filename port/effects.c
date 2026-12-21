@@ -18,25 +18,32 @@
 unsigned fx_mask;
 int fx_enabled(int effect) { return gl98_modern && (fx_mask & (1u<<effect)); }
 
-// Filter only opaque, low-contrast alternating diagonals. Four equal-weight
-// samples preserve brightness. The same operation works in BGRA and RGBA.
+// A single alternating 2x2 square is also a diagonal stroke in the VGA
+// fonts. Require shading to repeat across four columns and three rows.
+// Read the unmodified rows so overlapping blocks keep the same brightness.
 void fx_smooth(uint32_t *p,int w,int h)
 {
-    uint32_t row[2][640];
-    if(w>640 || w<2 || h<2) return;
+    uint32_t row[3][640];
+    if(w>640 || w<4 || h<3) return;
     memcpy(row[0],p,w*4);
-    for(int y=1;y<h;y++) {
-        uint32_t *a=row[(y-1)&1], *b=row[y&1];
-        memcpy(b,p+y*w,w*4);
-        for(int x=1;x<w;x++) {
+    memcpy(row[1],p+w,w*4);
+    for(int y=2;y<h;y++) {
+        const uint32_t *a=row[(y-2)%3], *b=row[(y-1)%3];
+        uint32_t *c=row[y%3];
+        memcpy(c,p+y*w,w*4);
+        for(int x=3;x<w;x++) {
             uint32_t u=a[x-1],v=a[x];
-            if(u==v || u!=b[x] || v!=b[x-1] || ((u&v)>>24)!=255) continue;
+            if(u==v || u!=a[x-3] || v!=a[x-2] || ((u&v)>>24)!=255) continue;
+            if(b[x]!=u || b[x-1]!=v || b[x-2]!=u || b[x-3]!=v ||
+               c[x]!=v || c[x-1]!=u || c[x-2]!=v || c[x-3]!=u) continue;
             if(abs((int)(u&255)-(int)(v&255))>70 ||
                abs((int)((u>>8)&255)-(int)((v>>8)&255))>70 ||
                abs((int)((u>>16)&255)-(int)((v>>16)&255))>70) continue;
             uint32_t mid=(u&v)+(((u^v)&0xfefefefeu)>>1);
-            uint32_t *q=p+y*w+x;
-            q[0]=q[-1]=q[-w]=q[-w-1]=mid;
+            for(int j=0;j<3;j++) {
+                uint32_t *q=p+(y-j)*w+x;
+                q[0]=q[-1]=q[-2]=q[-3]=mid;
+            }
         }
     }
 }

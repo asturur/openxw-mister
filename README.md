@@ -129,16 +129,24 @@ and temporal upscaling are unavailable.
   320 × 200 image. Modern reprojects the original mesh vertices in eye
   space before VGA rounding. It uses OpenXW Modern's layout code and
   polygon triangulation and draws the resulting triangles at 960 × 720.
-  The original visibility pass still runs on ARM to keep cockpit cutouts,
-  markings, sprites and HUD writes. Lines, faces crossing the near plane
-  and unsupported geometry retain the classic rasterization. This hybrid
-  can show small seams where the two resolutions meet.
+  The ARM visibility pass identifies the cockpit aperture, markings,
+  clipped faces and sprites. GPU hulls skip DOS pixel fills and Gouraud
+  shading. The port retains their span parameters for Classic switches and
+  screenshot readback. Unsupported faces still use VGA rasterization.
+  Small seams can occur where the two resolutions meet.
+
+  Modern caches the DOS panel by viewport and palette. VGA writes to text,
+  radar blips, sprites and restored backgrounds flag 16 × 4 patches for
+  upload. Adjacent patches are merged. Stars, lasers, brackets and fallback
+  spans draw separately in batches. Dense overlays use a transparent VGA
+  texture to bound the number of submitted triangles. Smoothing requires
+  a repeating 4 × 3 checkerboard to preserve diagonal font strokes.
 * **1998** uses Aeron's Direct3D execute-buffer interpreter. Modern scales
   projected positions before rasterization and renders color and depth at
   960 × 720. Classic uses 640 × 480. Pinedra draws the textured triangles
   with depth, alpha testing and blending.
 
-The port retains the cockpit and its aperture for the current
+The 1998 port retains the cockpit and its aperture for the current
 view. The remaster's glyph, fill, sprite and radar events plus the original
 restore and throttle writes identify the instrument regions to refresh.
 The game already checks speed changes before printing its digits.
@@ -148,7 +156,10 @@ rebuilds the base. The 1998 cockpit uses instrument events to avoid scanning for
 
 The 1998 engine defaults to OpenXW's unlocked flight timing. Native mode waits
 for eight 4 ms ticks, typically two refreshes at 60 Hz. The DOS profiles
-retain native timing. The 1998 renderer records stars as the game plots
+default to native timing. To target 60 distinct frames/s, choose a DOS
+edition and set **Game → Flight update rate → Unlocked** before selecting
+the mission. The renderer setting is independent of this choice.
+The 1998 renderer records stars as the game plots
 them on the cleared back buffer and submits a batch of one-pixel GL points.
 Other CPU writes still take the full DirectDraw upload path.
 
@@ -163,6 +174,24 @@ and 48 kHz audio reached about 49 new frames/s uncapped before these changes,
 VSync enabled, seven consecutive three-second samples each measured 60.0 new
 frames/s and zero reported stream underruns. These short steady-flight tests
 exclude startup and do not predict performance in heavier missions or DOS.
+
+With the retained DOS cockpit and all six effects enabled, three final
+three-second samples in 960 × 720 Proving Grounds flight measured the
+following rates on MiSTer with unlocked timing, VSync off and audio on.
+The earlier DOS counter measured presentations including repeats. The new
+counter counts only fresh DOS sweeps. The Windows path counts new 3D
+submissions. Ranges cover short runs and vary with the scene.
+
+| Flight engine | Previous presentations/s | New frames/s |
+| --- | ---: | ---: |
+| 1993 | 84.2–86.9 | 122.6–125.4 |
+| 1994 | 86.0–87.3 | 126.8–128.9 |
+| 1998 | 90.7–91.6 | 95.1–96.2 |
+
+The DOS cockpit submitted about 65–72 pixels of texture updates per
+presentation in these samples. The previous overlay sent 64,000 pixels.
+This measures what the game submitted to GL. The driver may copy more
+data internally. The 1998 rendering path serves as a control.
 
 Short 640 × 480 Proving Grounds tests used core 1.6.3 and driver 0.5.81.
 In steady flight the native build submitted 29–30 new 3D frames per second.
@@ -261,6 +290,23 @@ XW_MODE=640 bash scripts/capture-gl98.sh replay
 bash scripts/capture-gl98.sh menu
 XW_THROTTLE_TEST=1 XW_FRAME=152 bash scripts/capture-gl98.sh flight
 ```
+
+Compare cockpit smoothing in the fixed training view. Repeat with
+`XW_MODE=1994` and `build/glshot94`, or `XW_MODE=640` and `build/glshot`.
+
+```sh
+XW_MODE=320 XW_FX_TEST=0 bash scripts/capture-gl98.sh flight
+cp build/glshot93/expect.txt build/unsmoothed.txt
+XW_MODE=320 XW_FX_TEST=1 bash scripts/capture-gl98.sh flight
+python3 scripts/check-cockpit.py build/unsmoothed.txt build/glshot93/expect.txt
+```
+
+For DOS, set `XW_DOS_READBACK=1` to write the reconstructed indexed frame
+to `vga.bin` next to the PNG. Compare that file byte for byte with another
+capture at the same tick using both `XW_DOS_READBACK=1` and
+`XW_DOS_REFERENCE=1` to enable the full software sweep. Set
+`XW_DOS_DENSE=1` to exercise the dense overlay fallback. These options
+apply only to the capture build.
 
 The switch test needs at least two edition folders. With all three it
 flies 1998 → 1993 → 1994 → 1998 in one process and checks that the active

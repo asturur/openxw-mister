@@ -2,6 +2,7 @@
 #include "gl_int.h"
 #include "gl98.h"
 #include "hud.h"
+#include "xw_dos94/render/display.h"
 #include "menu.h"
 #include "xw_runtime/runtime/flight_sim.h"
 #include "xw/flight/replay/replay.h"
@@ -39,6 +40,15 @@ int capture_present(unsigned triangles, int indexed)
     pnd_gl_swap();
     const pnd_gl_stats *s = pnd_gl_get_stats();
     if (done || s->frame > 600) {
+        if (getenv("XW_DOS_READBACK")) {
+            if (!Dos94_display || !gl98_modern || !indexed) return -1;
+            dos_hd_classic();
+            char path[1024];
+            snprintf(path,sizeof path,"%s/vga.bin",getenv("XW_CAPTURE_DIR"));
+            FILE *out=fopen(path,"wb");
+            if (!out || fwrite(Dos94_display->published,1,DOS94_SCREEN_BYTES,out)!=DOS94_SCREEN_BYTES ||
+                fclose(out)) return -1;
+        }
         fprintf(stderr, "Starfield: %u points\n", gl98_stars);
         fprintf(stderr, "Cockpit: %u uploads in %u frames, %u speed glyphs\n", gl98_updates, gl98_cockpits, hud_speed_glyphs);
         fprintf(stderr, "Frame %u: unsupported=%llu dropped=%llu overflow=%u\n", s->frame,
