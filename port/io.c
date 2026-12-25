@@ -18,11 +18,20 @@ static SDL_Texture *screen, *overlay;
 static int ow, oh;
 #endif
 
-int io_init(void)
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+static int output_width;
+#endif
+int io_init(int width, int height)
 {
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+    char mode[32];
+    snprintf(mode,sizeof mode,"%dx%d",width,height);
+    if (SDL_setenv("PND_MODE",mode,1)) goto fail;
+    output_width=width;
+#endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER) < 0) goto fail;
 #if defined(XW_GL98) && !defined(XW_CAPTURE)
-    window = SDL_CreateWindow("OpenXW", 0, 0, 960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
+    window = SDL_CreateWindow("OpenXW", 0, 0, width, height, SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN);
     if (!window || !(context = SDL_GL_CreateContext(window)) || SDL_GL_SetSwapInterval(1)) goto fail;
 #else
     window = SDL_CreateWindow("OpenXW", 0, 0, 640, 480, 0);
@@ -72,6 +81,33 @@ void io_close_audio(void) { if (device) SDL_CloseAudioDevice(device); device = 0
 int io_pause(int paused) { SDL_PauseAudioDevice(device, paused); return device != 0; }
 
 #ifdef XW_GL98
+#ifndef XW_CAPTURE
+static int interactive;
+static Uint64 menu_start;
+
+void io_menu_timing(int active)
+{
+    if (interactive==active) return;
+    // Pinedra normally publishes every queued swap in order. In interactive
+    // menus let scanout pick the latest completed frame. Restore flight VSync.
+    if (SDL_GL_SetSwapInterval(active ? 0 : 1))
+        fprintf(stderr,"OpenXW: swap interval: %s\n",SDL_GetError());
+    interactive=active;
+}
+
+static void wait_for_menu_input(void)
+{
+    // One ordinary frontend tick per ~16 ms. Wake on motion or button
+    // input, limiting submissions to one per 8 ms during sustained motion.
+    if (interactive) {
+        Uint64 now=SDL_GetTicks64();
+        if (now<menu_start+8) SDL_Delay((Uint32)(menu_start+8-now));
+        now=SDL_GetTicks64();
+        if (now<menu_start+16) SDL_WaitEventTimeout(NULL,(int)(menu_start+16-now));
+    }
+    menu_start=SDL_GetTicks64();
+}
+#endif
 int io_present(void)
 {
     SDL_GL_SwapWindow(window);
@@ -126,11 +162,35 @@ int io_present(void)
 #endif
 // Keep the virtual pointer aligned with Landru and the settings overlay.
 #if defined(XW_GL98) && !defined(XW_CAPTURE)
-static int logical(int n) { return n*2/3; }
-static int physical(int n) { return (n*3+1)/2; }
+// Both axes use the same 4:3 scale. Map pixel centers so every warp
+// round-trips to the same logical pixel even at fractional scales.
+static int logical(int n) { return (2*n+1)*320/output_width; }
+static int physical(int n) { return (2*n+1)*output_width/1280; }
 #else
 static int logical(int n) { return n; }
 static int physical(int n) { return n; }
+#endif
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+// Pinedra SDL2 accepts a fullscreen size change without replacing the GL
+// context. Pump once so the backend sees the new window before the first draw.
+int io_resize(int width, int height)
+{
+    int x,y,w,h,old=output_width;
+    SDL_GetMouseState(&x,&y);
+    x=logical(x);
+    y=logical(y);
+    SDL_SetWindowSize(window,width,height);
+    SDL_PumpEvents();
+    SDL_GetWindowSize(window,&w,&h);
+    if(w!=width || h!=height) {
+        SDL_SetWindowSize(window,old,old*3/4);
+        SDL_PumpEvents();
+        return 0;
+    }
+    output_width=width;
+    if(!SDL_GetRelativeMouseMode()) io_warp(x,y);
+    return 1;
+}
 #endif
 int io_warp(int x, int y) { SDL_WarpMouseInWindow(window, physical(x), physical(y)); return 1; }
 int io_relative(int on) { return !SDL_SetRelativeMouseMode(on ? SDL_TRUE : SDL_FALSE); }
@@ -166,6 +226,9 @@ static void controller(AeronControllerSnapshot *p)
 int io_events(AeronInputSnapshot *in)
 {
     SDL_Event e;
+#if defined(XW_GL98) && !defined(XW_CAPTURE)
+    wait_for_menu_input();
+#endif
 #ifdef XW_CAPTURE
     // Test the real SDL keyboard path with a temporary training pilot.
     static int tick;

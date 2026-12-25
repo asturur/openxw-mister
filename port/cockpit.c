@@ -9,6 +9,38 @@
 #include <string.h>
 #include "hud.h"
 
+static struct {
+    unsigned revision;
+    int w,h,x,y,vw,vh;
+    const uint8_t *runs;
+    Aperture grid;
+} cached;
+
+// Replay also replaces the mask outside the normal HUD view notification.
+void __real_panel_copymaskdata(const uint8_t *, uint16_t, uint16_t, int16_t);
+void __wrap_panel_copymaskdata(const uint8_t *data, uint16_t w, uint16_t h, int16_t mirror)
+{
+    hud_invalidate();
+    __real_panel_copymaskdata(data,w,h,mirror);
+}
+
+static int current_mask(void)
+{
+    return g_flightAuxBuffer && cached.revision == hud_revision &&
+        cached.w == g_surfaceWidth && cached.h == g_surfaceHeight &&
+        cached.x == g_flightVpX && cached.y == g_flightVpY &&
+        cached.vw == g_flightVpWidth && cached.vh == g_flightVpHeight &&
+        cached.runs == (const uint8_t *)g_flightAuxBuffer + (uint16_t)g_viewportSpanMaskOffset;
+}
+
+const Aperture *gl98_aperture(void)
+{
+    if (g_surfaceWidth != 640 || g_surfaceHeight != 480 ||
+        g_flightDisplayWidth != 640 || g_flightDisplayHeight != 480 ||
+        !current_mask()) return NULL;
+    return &cached.grid;
+}
+
 HRESULT __real_FlightView_CompositeMaskedSoftwareSurface(void);
 
 HRESULT __wrap_FlightView_CompositeMaskedSoftwareSurface(void)
@@ -20,13 +52,17 @@ HRESULT __wrap_FlightView_CompositeMaskedSoftwareSurface(void)
         g_flightVpY > h || g_flightVpHeight > h - g_flightVpY)
         return __real_FlightView_CompositeMaskedSoftwareSurface();
 
-    static unsigned revision;
-    static int cached_w, cached_h;
-    if (revision != hud_revision || w != cached_w || h != cached_h) {
-        revision = hud_revision;
-        cached_w = w;
-        cached_h = h;
-        const uint8_t *mask = (const uint8_t *)g_flightAuxBuffer + (uint16_t)g_viewportSpanMaskOffset;
+    if (!current_mask()) {
+        if (cached.revision == hud_revision) hud_invalidate();
+        cached.revision = hud_revision;
+        cached.w = w;
+        cached.h = h;
+        cached.x = g_flightVpX;
+        cached.y = g_flightVpY;
+        cached.vw = g_flightVpWidth;
+        cached.vh = g_flightVpHeight;
+        cached.runs = (const uint8_t *)g_flightAuxBuffer + (uint16_t)g_viewportSpanMaskOffset;
+        const uint8_t *mask = cached.runs;
         memset(coverage, 255, w * h);
         for (unsigned y = 0; y < g_flightVpHeight; ++y) {
             uint8_t *row = coverage + (g_flightVpY + y) * w + g_flightVpX;
@@ -43,6 +79,7 @@ HRESULT __wrap_FlightView_CompositeMaskedSoftwareSurface(void)
                 x += length;
             }
         }
+        if (w == 640 && h == 480) aperture_build(&cached.grid, coverage);
     }
     if (!AeronDx5_ComposeSurfaceOverRenderTarget(g_flightBackBuffer,
             (g_flightDisplayWidth - w) / 2, (g_flightDisplayHeight - h) / 2,

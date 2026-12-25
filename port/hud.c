@@ -19,7 +19,7 @@ void hud_reset(void)
     full = 0;
 }
 
-static void invalidate(void)
+void hud_invalidate(void)
 {
     ++hud_revision;
     full = 1;
@@ -45,14 +45,14 @@ static void change(int x, int y, int w, int h)
         if (a.bottom > r.bottom) r.bottom = a.bottom;
         hud_rects[i] = hud_rects[--hud_count];
     }
-    if (hud_count == HUD_MAX_RECTS) invalidate();
+    if (hud_count == HUD_MAX_RECTS) hud_invalidate();
     else hud_rects[hud_count++] = r;
 }
 
 void __real_XwHud_View(unsigned, const char *, XwSnapRect, bool);
 void __wrap_XwHud_View(unsigned view, const char *base, XwSnapRect aperture, bool mirror)
 {
-    invalidate();
+    hud_invalidate();
     __real_XwHud_View(view, base, aperture, mirror);
 }
 
@@ -90,7 +90,7 @@ void __wrap_XwHud_Sprite(const uint8_t *src, int x, int y, int key, int mirror)
             }
         }
     }
-    invalidate();
+    hud_invalidate();
 }
 
 void __real_rtsrgb_restoreboxRGB(const uint8_t *, uint16_t, uint16_t, uint16_t, uint16_t);

@@ -25,15 +25,25 @@ static const unsigned char glyph[128][5] = {
  ['<']={8,20,34,65}, ['>']={65,34,20,8}, [':']={0,54,54}, [';']={0,86,54},
  ['*']={20,8,62,8,20}, ['_']={64,64,64,64,64}, ['\'']={0,0,3}, ['|']={0,0,127}
 };
-static uint32_t image[480][640];
-enum { bg=0x060f1b, line=0x26485c, cyan=0x5cdef2, white=0xe6f4fa,
-       gold=0xffbc53, dim=0x98b4c6, ink=0x061625 };
-static void box(int x, int y, int w, int h, uint32_t rgb)
+// Upload the same indexed format as the rooms. One byte per pixel, including
+// the backgrounds and text. The pointer has its own transparent texture.
+static uint8_t image[480][640];
+enum { transparent, bg, line, cyan, white, gold, dim, ink, title, tab, highlight, odd, even };
+#define COLOR(rgb) { (rgb)>>16, ((rgb)>>8)&255, (rgb)&255, 255 }
+static const AeronPaletteEntry colors[256] = {
+    [bg]=COLOR(0x060f1b), [line]=COLOR(0x26485c), [cyan]=COLOR(0x5cdef2),
+    [white]=COLOR(0xe6f4fa), [gold]=COLOR(0xffbc53), [dim]=COLOR(0x98b4c6),
+    [ink]=COLOR(0x061625), [title]=COLOR(0x0c2032), [tab]=COLOR(0x102d43),
+    [highlight]=COLOR(0x16465b), [odd]=COLOR(0x0d2032), [even]=COLOR(0x0b1b2b)
+};
+#undef COLOR
+static void box(int x, int y, int w, int h, int color)
 {
-    uint32_t c=0xff000000 | (rgb<<16 & 0xff0000) | (rgb & 0xff00) | rgb>>16;
-    for (int j=y; j<y+h; ++j)
-        for (int i=x; i<x+w; ++i)
-            if ((unsigned)i<640 && (unsigned)j<480) image[j][i]=c;
+    if(x<0) { w+=x; x=0; }
+    if(x+w>640) w=640-x;
+    if(w<=0) return;
+    for(int j=y;j<y+h && j<480;j++)
+        if(j>=0) memset(image[j]+x,color,w);
 }
 
 static void text(int x, int y, const char *s, int max, int color, int scale)
@@ -52,14 +62,14 @@ const char *const pages[] = {"Game","Video","Audio","Pad","Keys","Mouse"};
 void panel_paint(const Panel *p)
 {
     box(0,0,640,480,bg);
-    box(0,0,640,58,0x0c2032);
+    box(0,0,640,58,title);
     for (int i=0;i<4;i++) box(22+i*6,20-i*2,4,12+i*4, i==3?gold:cyan);
     text(58,17,"OPENXW",6,white,3);
     text(184,21,"Settings",8,cyan,2);
     text(348,22,p->status,23,dim,2);
     for (int i=0;i<6;i++) {
         int x=20+i*100;
-        box(x,62,98,33,i==p->page?cyan:0x102d43);
+        box(x,62,98,33,i==p->page?cyan:tab);
         text(x+50-(int)strlen(pages[i])*6,72,pages[i],8,i==p->page?ink:dim,2);
     }
     for (int i=0;i<PANEL_ROWS && p->first+i<p->count;i++) {
@@ -67,7 +77,7 @@ void panel_paint(const Panel *p)
         const PanelRow *r=&p->rows[i];
         int n=(int)strlen(r->value);
         if(n>24)n=24;
-        box(21,y,592,26,active?0x16465b:i%2?0x0d2032:0x0b1b2b);
+        box(21,y,592,26,active?highlight:i%2?odd:even);
         if (active) box(21,y,5,26,gold);
         text(35,y+6,r->label,46-n,active?white:dim,2);
         text(598-n*12,y+6,r->value,n,active?gold:cyan,2);
@@ -87,12 +97,16 @@ void panel_paint(const Panel *p)
         text(54,235,p->detail,44,white,2);
         text(54,276,p->hint,44,cyan,2);
     }
-    if (p->cursor) {
-        for(int i=0;i<16;++i){
-            box(p->x,p->y+i,i*2/3+2,1,ink);
-            if(i>1 && i<14) box(p->x+1,p->y+i,i*2/3,1,white);
-        }
-    }
 }
 
-void panel_present(int changed) { gl98_panel(changed ? &image[0][0] : NULL); }
+void panel_present(int changed, int cursor, int x, int y)
+{
+    static uint8_t arrow[16][12];
+    if(cursor && !arrow[0][0]) {
+        for(int i=0;i<16;++i) {
+            memset(arrow[i],ink,i*2/3+2);
+            if(i>1 && i<14) memset(arrow[i]+1,white,i*2/3);
+        }
+    }
+    gl98_panel(changed ? &image[0][0] : NULL, colors, cursor ? &arrow[0][0] : NULL, x, y);
+}

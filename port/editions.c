@@ -83,7 +83,9 @@ int editions_open(const char *root, const char *user, int check, int (*play)(int
         !menu_apply(&settings, 0, -1, error, sizeof error)) goto done;
     fprintf(stderr, "OpenXW: requested flight %s, frontend %s\n",
             settings.flight_version, settings.frontend_version);
+    menu_load_output();
     menu_load_effects();
+    gl98_set_asset_filter(menu_asset_filter());
     gl98_set_modern(AeronConfigFile_GetBool(XwConfig_UserDocument(), XW_MODERN_KEY, 1));
     status = check ? 0 : play(skip);
 done:

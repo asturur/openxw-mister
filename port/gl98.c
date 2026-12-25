@@ -3,6 +3,9 @@
 #include "gl98.h"
 #include "effects.h"
 #include "hud.h"
+#include "cockpit_mesh.h"
+#include "io.h"
+#include "xw_runtime/runtime/presentation.h"
 #include <aeron/aeron.h>
 #include <pinedra_gl.h>
 #include <stdlib.h>
@@ -14,17 +17,18 @@ struct AeronTexture {
     GLuint name, fbo, commands;
     int retained;
     int w, h, levels;
-    int cleared, wide, pending_clear;
+    int material;
+    int cleared, modern_height, pending_clear; // Zero height denotes original-size targets.
     float clear_rgb[3];
     AeronTexture *next;
 };
 struct AeronRenderTarget { AeronTexture *color; };
-struct AeronDepthTarget { GLuint name; int wide; };
+struct AeronDepthTarget { GLuint name; int modern_height; };
 struct AeronShader { AeronShaderStage stage; };
 struct AeronSampler { AeronSamplerDesc desc; };
 struct AeronGraphicsPipeline { AeronDepthStateDesc depth; int blend; };
 struct AeronBuffer { const uint8_t *bytes; uint32_t size, used; };
-struct AeronRenderPass { AeronTexture *color; const uint8_t *vertices; const uint16_t *indices; };
+struct AeronRenderPass { AeronTexture *color; const uint8_t *vertices; const uint16_t *indices; int material_dual; };
 struct AeronCommandBuffer { AeronRenderPass pass; };
 
 // D3DTexture_Release frees the handle but leaves the device's texture alive.
@@ -34,6 +38,7 @@ static void *scaled_vertices;
 static size_t scaled_bytes;
 uint64_t gl98_times[5];
 static GLuint stream[2], vga, dos_overlay, dos_dense;
+static GLenum asset_filter = GL_LINEAR;
 static int new_vga;
 int gl98_take_indexed(void)
 {
@@ -42,18 +47,20 @@ int gl98_take_indexed(void)
     return changed;
 }
 static int sw[2], sh[2];
-static uint32_t pixels[960 * 720];
+static uint32_t pixels[1440 * 1080];
+int gl98_width, gl98_height;
 int gl98_modern = 1;
+int gl98_mipmaps = GL98_MIP_FAST;
 float gl98_scale;
 
 void gl98_set_modern(int enabled)
 {
     if (!enabled && gl98_modern) dos_hd_classic();
     gl98_modern = enabled;
-    fprintf(stderr, "OpenXW: renderer %s\n", enabled ? "Modern 960x720" : "Classic");
+    fprintf(stderr, "OpenXW: renderer %s, output %dx%d\n", enabled ? "Modern" : "Classic",gl98_width,gl98_height);
 }
 
-static int physical(int n) { return gl98_scale == 1 ? n : (3*n+1)/2; }
+static int physical(int n) { return (int)(n*gl98_scale+.5f); }
 
 
 void Aeron_RequestFatalRendererError(const char *where)
@@ -70,7 +77,7 @@ unsigned gl98_take_triangles(void)
     return n;
 }
 
-// A normal 960x720 flight frame completely replaces the window. Submit
+// A normal Modern flight frame completely replaces the window. Submit
 // directly, retaining the commands to repeat it during pauses or UI ticks.
 static AeronTexture *direct;
 static void finish_frame(void)
@@ -89,8 +96,11 @@ static void target(AeronTexture *t)
     // DirectDraw texture needs the opposite origin to the actual display.
     if (!direct) {
         glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, t ? t->fbo : 0);
-        gl98_scale = !t || t->wide ? 1.5f : 1.f;
-        glViewport(0, 0, t ? physical(t->w) : 960, t ? physical(t->h) : 720);
+        // Paused DirectDraw frames retain their original pixel coordinates
+        // until their next clear. Scale their texture to the new window.
+        int height = t ? t->modern_height : gl98_height;
+        gl98_scale = height ? height/480.f : 1.f;
+        glViewport(0, 0, t ? physical(t->w) : gl98_width, t ? physical(t->h) : gl98_height);
         glEnable(GL_WINDOW_VERTICES_PND);
         glWindowOriginPND(t ? GL_LOWER_LEFT : GL_UPPER_LEFT);
     }
@@ -99,12 +109,15 @@ static void target(AeronTexture *t)
     glEnable(GL_TEXTURE_2D);
 }
 
+static void prepare_clear(AeronTexture *color);
+
 void gl98_begin_sky(AeronRenderTarget *rt)
 {
     AeronTexture *t = rt->color;
     finish_frame();
-    if (t->wide && !t->commands) t->commands = glGenLists(1);
-    if (!t->wide || !t->commands) {
+    prepare_clear(t);
+    if (t->modern_height && !t->commands) t->commands = glGenLists(1);
+    if (!t->modern_height || !t->commands) {
         target(t);
         return;
     }
@@ -172,7 +185,10 @@ static void quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
 // Bias by the same small fraction of a source texel for every cockpit layer.
 static void cockpit_quad(GLuint name, AeronRectI r, AeronLayerBlendMode blend)
 {
-    textured_quad(name,r,blend,gl98_scale==1.5f ? -1.f/16 : 0);
+    if (asset_filter == GL_LINEAR)
+        quad(name, r, AERON_LAYER_BLEND_PREMULTIPLIED);
+    else
+        textured_quad(name,r,blend,gl98_scale==1.5f ? -1.f/16 : 0);
 }
 
 // Exact floor(v * 255 / 31) for every 5-bit value. For 6 bits the
@@ -205,6 +221,10 @@ static void cockpit_pixels(const AeronPixelLayerDesc *l)
                 dst.val[2] = expand5(vandq_u16(vshrq_n_u16(src, 10), mask));
             }
             dst.val[3] = l->coverage ? vld1_u8(l->coverage + y*pitch + x) : vdup_n_u8(255);
+            // The aperture has binary coverage. Zero its hidden RGB so
+            // linear samples across the edge are premultiplied correctly.
+            if (l->coverage && asset_filter == GL_LINEAR)
+                for (int c=0;c<3;c++) dst.val[c]=vand_u8(dst.val[c],dst.val[3]);
             vst4_u8((uint8_t *)(pixels + y*w + x), dst);
         }
     }
@@ -221,6 +241,7 @@ typedef struct {
 } Instrument;
 
 static GLuint cockpit;
+static CockpitMesh panel_mesh;
 static Instrument instruments[HUD_MAX_RECTS];
 static unsigned instrument_count;
 static AeronPixelFormat last_format;
@@ -276,9 +297,9 @@ static void upload_patch(const AeronPixelLayerDesc *l, GLuint texture, HudRect r
     for (int j = 0; j < h; ++j)
         memcpy(expected + (r.y+j)*640 + r.x, pixels + j*w, w*4);
 #endif
-    if(fx_enabled(FX_SMOOTH) && w==640 && h==480) fx_smooth(pixels,w,h);
+    if(fx_enabled(FX_SMOOTH) && (asset_filter==GL_LINEAR || (w==640 && h==480))) fx_smooth(pixels,w,h);
     glBindTexture(GL_TEXTURE_2D, texture);
-    params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
+    params(asset_filter, asset_filter, GL_CLAMP_TO_EDGE);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
     ++gl98_updates;
     gl98_pixels += w*h;
@@ -289,19 +310,34 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
     uint64_t stamp = Aeron_NowUs();
     ++gl98_cockpits;
     static int smoothed;
-    int reset = !cockpit || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
+    static GLenum previous_filter;
+    int linear = asset_filter == GL_LINEAR;
+    // Keep patch edges on whole output pixels at 9:8, 5:4, 3:2 and 9:4.
+    int rows = gl98_height==540 ? 8 : gl98_height==600 || gl98_height==1080 ? 4 : 2;
+    int reset = !cockpit || previous_filter != asset_filter || last_format != l->frame.format || smoothed!=fx_enabled(FX_SMOOTH);
+    static float previous_scale;
+    static int previous_modern;
+    reset |= previous_scale!=gl98_scale || previous_modern!=gl98_modern;
+    previous_scale=gl98_scale;
+    previous_modern=gl98_modern;
+    previous_filter = asset_filter;
     smoothed=fx_enabled(FX_SMOOTH);
 #ifdef XW_CAPTURE
     if (getenv("XW_FULL_COCKPIT")) reset=1;
 #endif
     for (unsigned i = 0; !reset && i < hud_count; ++i) {
         HudRect r = hud_rects[i];
+        // A changed texel affects samples on both sides of the dirty edge.
+        if (linear) {
+            if (r.x) --r.x;
+            if (r.y) --r.y;
+            if (r.right < 640) ++r.right;
+            if (r.bottom < 480) ++r.bottom;
+        }
         r.x &= ~7;
         r.right = (r.right+7) & ~7;
-        // Even source edges have integer output coordinates. The first
-        // and last glyph rows must also cover the digits on the base.
-        r.y &= ~1;
-        r.bottom = (r.bottom+1) & ~1;
+        r.y &= -rows;
+        r.bottom = (r.bottom+rows-1) & -rows;
         if ((r.right-r.x) * (r.bottom-r.y) == 640*480 || !add_instrument(r)) reset = 1;
     }
     if (reset) {
@@ -309,12 +345,38 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
         clear_instruments();
         last_format = l->frame.format;
         upload_patch(l, cockpit, (HudRect){0,0,640,480});
+        cockpit_mesh_build(&panel_mesh,gl98_modern ? l->coverage : NULL,
+                           l->coverage_pitch ? l->coverage_pitch : 640,16);
+        if (panel_mesh.run_count) {
+            panel_mesh.quads=0;
+            float bias = !linear && gl98_scale==1.5f ? -1.f/16 : 0;
+            cockpit_mesh_add(&panel_mesh,0,0,640,480,gl98_scale,bias);
+        }
+#ifdef XW_CAPTURE
+        if (getenv("XW_FULL_COCKPIT")) panel_mesh.quads=-1;
+#endif
     }
     hud_reset();
-    cockpit_quad(cockpit, l->logical_rect, l->blend_mode);
+    if (panel_mesh.quads>0 && !l->logical_rect.x && !l->logical_rect.y)
+        cockpit_mesh_draw(&panel_mesh,cockpit,linear);
+    else
+        cockpit_quad(cockpit, l->logical_rect, l->blend_mode);
     for (unsigned i = 0; i < instrument_count; ++i) {
         Instrument *p = &instruments[i];
         HudRect r = p->rect;
+        if (linear) {
+            // Sample real neighbors at all four edges, but draw only the
+            // inner rectangle. Preserve NEON width and whole output pixels.
+            int x = l->logical_rect.x+r.x, y = l->logical_rect.y+r.y;
+            int w = r.right-r.x, h = r.bottom-r.y;
+            glEnable(GL_SCISSOR_TEST);
+            glScissor(physical(x), direct ? gl98_height-physical(y+h) : physical(y),
+                      physical(x+w)-physical(x), physical(y+h)-physical(y));
+            if (r.x) r.x-=8;
+            if (r.y) r.y-=rows;
+            if (r.right<640) r.right+=8;
+            if (r.bottom<480) r.bottom+=rows;
+        }
         if (p->changed) {
             upload_patch(l, p->texture, r);
             p->changed = 0;
@@ -322,6 +384,7 @@ static void draw_cockpit(const AeronPixelLayerDesc *l)
         cockpit_quad(p->texture, (AeronRectI){l->logical_rect.x+r.x, l->logical_rect.y+r.y,
             r.right-r.x, r.bottom-r.y}, l->blend_mode);
     }
+    if (linear) glDisable(GL_SCISSOR_TEST);
     gl98_times[4] += Aeron_NowUs() - stamp;
 #ifdef XW_CAPTURE
     // Test only. The board does no image comparison.
@@ -341,7 +404,7 @@ void gl98_dos_upload(const uint32_t *data, int x, int y, int w, int h)
     if (!dos_overlay) glGenTextures(1,&dos_overlay);
     glBindTexture(GL_TEXTURE_2D,dos_overlay);
     if (w==320 && h==200) {
-        params(GL_NEAREST,GL_NEAREST,GL_CLAMP_TO_EDGE);
+        params(asset_filter,asset_filter,GL_CLAMP_TO_EDGE);
         glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,data);
     } else {
         glTexSubImage2D(GL_TEXTURE_2D,0,x,y,w,h,GL_RGBA,GL_UNSIGNED_BYTE,data);
@@ -361,7 +424,7 @@ void gl98_dos_dense(const uint32_t *data, AeronRectI rect)
 
 void gl98_dos_panel(AeronRectI rect)
 {
-    quad(dos_overlay,rect,AERON_LAYER_BLEND_ALPHA);
+    quad(dos_overlay,rect,AERON_LAYER_BLEND_PREMULTIPLIED);
 }
 
 static int layer(const AeronPixelLayerDesc *l)
@@ -380,7 +443,7 @@ static int layer(const AeronPixelLayerDesc *l)
         if (dos) {
 #ifdef XW_CAPTURE
             // Capture scripts address displayed frames including repeats.
-            fprintf(stderr,"Modern DOS: %u triangles at 960x720\n",faces);
+            fprintf(stderr,"Modern DOS: %u triangles at %dx%d\n",faces,gl98_width,gl98_height);
             new_vga=1;
 #else
             if (dos==2) {
@@ -393,7 +456,7 @@ static int layer(const AeronPixelLayerDesc *l)
         if (!vga) glGenTextures(1, &vga);
         if (!f->generation || f->generation != generation || previous != f->pixels) {
             glBindTexture(GL_TEXTURE_2D, vga);
-            params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
+            params(asset_filter, asset_filter, GL_CLAMP_TO_EDGE);
             glColorTableEXT(GL_TEXTURE_2D, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, f->palette);
             glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, w, h, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, f->pixels);
             previous = f->pixels;
@@ -466,8 +529,152 @@ static int layer(const AeronPixelLayerDesc *l)
     return 1;
 }
 
+// Room art and the software cursor are independently published by OpenXW.
+// Keep their textures separate from DOS flight, even for the same VGA mode.
+typedef struct {
+    GLuint name;
+    const void *pixels;
+    uint32_t generation;
+    int width, height;
+} MenuTexture;
+static MenuTexture room, pointer;
+static GLuint settings_panel, settings_arrow;
+
+// Defer the two quads until we know whether the pointer moved, disappeared
+// or changed shape. Never queue another identical frame ahead of fresh input.
+typedef struct {
+    GLuint background, cursor;
+    AeronRectI area, position;
+} UiFrame;
+static UiFrame ui, shown;
+static int ui_dirty;
+
+// Called while closing settings, between swaps. No frame has been
+// submitted yet, so the first resumed tick uses the new framebuffer.
+int gl98_resize(int height)
+{
+    if(height==gl98_height) return 1;
+    int width=height*4/3;
+    finish_frame();
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT,0);
+#ifdef XW_CAPTURE
+    if(!capture_resize(width,height)) return 0;
+#else
+    if(!io_resize(width,height)) return 0;
+#endif
+    // Rebuild projected DOS vertices and scale-dependent cockpit borders.
+    if(gl98_modern) dos_hd_classic();
+    clear_instruments();
+    if(cockpit) { glDeleteTextures(1,&cockpit); cockpit=0; }
+    gl98_width=width;
+    gl98_height=height;
+    target(NULL);
+    ui_dirty=1;
+    fprintf(stderr,"OpenXW: live output %dx%d\n",width,height);
+    return 1;
+}
+
+int gl98_finish_ui(void)
+{
+    UiFrame frame=ui;
+    ui=(UiFrame){0};
+    int interactive=frame.background && (frame.background==settings_panel || frame.cursor);
+    int changed=ui_dirty || frame.background!=shown.background || frame.cursor!=shown.cursor ||
+                memcmp(&frame.area,&shown.area,sizeof frame.area) ||
+                memcmp(&frame.position,&shown.position,sizeof frame.position);
+    ui_dirty=0;
+    shown=frame;
+    if (!frame.background && !frame.cursor) return GL98_NORMAL;
+#ifndef XW_CAPTURE
+    // Captures address individual ticks, even when the image repeats.
+    if (interactive && !changed) return GL98_UI_IDLE;
+#endif
+    target(NULL);
+    if (frame.background) quad(frame.background,frame.area,AERON_LAYER_BLEND_OPAQUE);
+    if (frame.cursor) quad(frame.cursor,frame.position,AERON_LAYER_BLEND_PREMULTIPLIED);
+    return !interactive ? GL98_NORMAL : changed ? GL98_UI_CHANGED : GL98_UI_IDLE;
+}
+
+
+// Called before GL startup (no textures yet) and on a live Video toggle.
+// Change sampling on retained images without uploading their pixels again.
+void gl98_set_asset_filter(int enabled)
+{
+    asset_filter = enabled ? GL_LINEAR : GL_NEAREST;
+    ui_dirty=1;
+    const GLuint names[] = {room.name, vga, dos_overlay};
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        if (!names[i]) continue;
+        glBindTexture(GL_TEXTURE_2D, names[i]);
+        params(asset_filter, asset_filter, GL_CLAMP_TO_EDGE);
+    }
+}
+
+#ifdef XW_CAPTURE
+unsigned gl98_panel_uploads, gl98_pointer_uploads, gl98_room_uploads, gl98_room_draws;
+#endif
+
+static void indexed_image(int w, int h, const uint8_t *data, const AeronPaletteEntry *colors)
+{
+    glColorTableEXT(GL_TEXTURE_2D, GL_RGBA, 256, GL_RGBA, GL_UNSIGNED_BYTE, colors);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_COLOR_INDEX8_EXT, w, h, 0, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, data);
+}
+
+static void menu_layer(MenuTexture *cache, const AeronPixelLayerDesc *l)
+{
+    const AeronPixelFrameView *f = &l->frame;
+    if (!cache->name) {
+        glGenTextures(1, &cache->name);
+        glBindTexture(GL_TEXTURE_2D, cache->name);
+        GLenum filter = cache == &room ? asset_filter : GL_NEAREST;
+        params(filter, filter, GL_CLAMP_TO_EDGE);
+    }
+    if (!f->generation || cache->generation != f->generation || cache->pixels != f->pixels ||
+        cache->width != f->width || cache->height != f->height) {
+        glBindTexture(GL_TEXTURE_2D, cache->name);
+        if (cache == &room)
+            indexed_image(f->width, f->height, f->pixels, f->palette);
+        else
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, f->width, f->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, f->pixels);
+        ui_dirty=1;
+        cache->pixels = f->pixels;
+        cache->generation = f->generation;
+        cache->width = f->width;
+        cache->height = f->height;
+#ifdef XW_CAPTURE
+        if (cache == &room) ++gl98_room_uploads;
+        else ++gl98_pointer_uploads;
+#endif
+    }
+    if (cache == &room) {
+        ui.background=cache->name;
+        ui.area=l->logical_rect;
+    } else {
+        ui.cursor=cache->name;
+        ui.position=l->logical_rect;
+    }
+}
+
 int gl98_layer(const AeronPixelLayerDesc *l)
 {
+    const AeronPixelFrameView *f = &l->frame;
+    if (f->pixels && !l->coverage && !l->color_key_enabled && XwPresentation_BaseSource() == XW_PRESENT_FRONTEND) {
+        if (f->format == AERON_PIXEL_FORMAT_INDEX8 && f->palette && f->pitch == f->width &&
+            ((f->width == 640 && f->height == 480) || (f->width == 320 && f->height == 200)) &&
+            l->blend_mode == AERON_LAYER_BLEND_OPAQUE) {
+#ifdef XW_CAPTURE
+            ++gl98_room_draws;
+#endif
+            menu_layer(&room, l);
+            return 1;
+        }
+        if (f->format == AERON_PIXEL_FORMAT_RGBA8888 && f->pitch == f->width*4 &&
+            l->blend_mode == AERON_LAYER_BLEND_PREMULTIPLIED && f->width > 0 && f->width < 128 &&
+            f->height > 0 && f->height < 128) {
+            menu_layer(&pointer, l);
+            return 1;
+        }
+    }
     target(NULL);
     return layer(l);
 }
@@ -487,13 +694,19 @@ AeronRenderSubmission Aeron_SubmitTextureLayer(const AeronTextureLayerDesc *l)
         finish_frame();
         return 1;
     }
-    if (l->texture->retained) {
+    if (l->texture->retained && l->texture->modern_height==gl98_height) {
         target(NULL);
         glCallList(l->texture->commands);
         return 1;
     }
     materialize(l->texture);
     target(NULL);
+    // Classic has already composited the cockpit at 640x480. Filter
+    // only its final upscale, never the material samplers used for 3D.
+    if (!l->texture->modern_height && l->texture->w == 640 && l->texture->h == 480) {
+        glBindTexture(GL_TEXTURE_2D, l->texture->name);
+        params(asset_filter, asset_filter, GL_CLAMP_TO_EDGE);
+    }
     quad(l->texture->name, l->logical_rect, l->blend_mode);
     return 1;
 }
@@ -501,6 +714,7 @@ AeronRenderSubmission Aeron_SubmitTextureLayer(const AeronTextureLayerDesc *l)
 int Aeron_ComposePixelLayerToRenderTarget(AeronRenderTarget *rt, const AeronPixelLayerDesc *l,
                                           int clear, const float rgba[4])
 {
+    if (clear) prepare_clear(rt->color);
     int background = rt->color->cleared;
     rt->color->cleared = 0;
 #ifdef XW_CAPTURE
@@ -547,17 +761,34 @@ void Aeron_DestroyTexture(AeronTexture *t)
     free(t);
 }
 
-static GLuint settings_panel;
-void gl98_panel(const uint32_t *rgba)
+void gl98_panel(const uint8_t *image, const AeronPaletteEntry *colors, const uint8_t *arrow, int x, int y)
 {
-    target(NULL);
-    if (!settings_panel) glGenTextures(1, &settings_panel);
-    if (rgba) {
+    if (!settings_panel) {
+        glGenTextures(1, &settings_panel);
         glBindTexture(GL_TEXTURE_2D, settings_panel);
         params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 640, 480, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     }
-    quad(settings_panel, (AeronRectI){0,0,640,480}, AERON_LAYER_BLEND_OPAQUE);
+    if (image) {
+        ui_dirty=1;
+        glBindTexture(GL_TEXTURE_2D, settings_panel);
+        indexed_image(640, 480, image, colors);
+#ifdef XW_CAPTURE
+        ++gl98_panel_uploads;
+#endif
+    }
+    ui=(UiFrame){.background=settings_panel,.area={0,0,640,480}};
+    if (!arrow) return;
+    if (!settings_arrow) {
+        glGenTextures(1, &settings_arrow);
+        glBindTexture(GL_TEXTURE_2D, settings_arrow);
+        params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
+        indexed_image(12, 16, arrow, colors);
+#ifdef XW_CAPTURE
+        ++gl98_pointer_uploads;
+#endif
+    }
+    ui.cursor=settings_arrow;
+    ui.position=(AeronRectI){x,y,12,16};
 }
 
 void gl98_shutdown(void)
@@ -565,6 +796,9 @@ void gl98_shutdown(void)
     free(scaled_vertices);
     scaled_vertices = NULL;
     scaled_bytes = 0;
+    if (room.name) glDeleteTextures(1, &room.name);
+    if (pointer.name) glDeleteTextures(1, &pointer.name);
+    if (settings_arrow) glDeleteTextures(1, &settings_arrow);
     if (settings_panel) glDeleteTextures(1, &settings_panel);
     while (textures) Aeron_DestroyTexture(textures);
     clear_instruments();
@@ -575,10 +809,13 @@ void gl98_shutdown(void)
     if (vga) glDeleteTextures(1, &vga);
 }
 
+#include "material_gl.h"
+
 int Aeron_UploadTextureData(const AeronTextureUploadDesc *d)
 {
     if (d->pixel_format != AERON_PIXEL_FORMAT_RGBA8888 || d->pitch != d->width*4 || d->x || d->y)
         return 0;
+    material_upload(d);
     glBindTexture(GL_TEXTURE_2D, d->texture->name);
     glTexImage2D(GL_TEXTURE_2D, d->mip_level, GL_RGBA, d->width, d->height, 0,
                  GL_RGBA, GL_UNSIGNED_BYTE, d->pixels);
@@ -594,14 +831,28 @@ int Aeron_UploadTextureBatchCmd(AeronCommandBuffer *cmd, const AeronTextureUploa
 // original dimensions for CPU locks, overlays, copies, and viewport math.
 static void resize_color(AeronTexture *t)
 {
-    t->wide = gl98_modern && t->w == 640 && t->h == 480;
+    t->modern_height = gl98_modern && t->w == 640 && t->h == 480 ? gl98_height : 0;
     glBindTexture(GL_TEXTURE_2D, t->name);
     params(GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, t->wide ? 960 : t->w, t->wide ? 720 : t->h,
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, t->modern_height ? gl98_width : t->w, t->modern_height ? gl98_height : t->h,
                  0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 #ifdef XW_CAPTURE
-    fprintf(stderr, "OpenXW: Direct3D target %dx%d\n", t->wide ? 960 : t->w, t->wide ? 720 : t->h);
+    fprintf(stderr, "OpenXW: Direct3D target %dx%d\n", t->modern_height ? gl98_width : t->w, t->modern_height ? gl98_height : t->h);
 #endif
+}
+
+// Replace the storage only once the game starts a new frame. A replay
+// of the previous frame may still need the old texture or command list.
+static void prepare_clear(AeronTexture *color)
+{
+    if (color->w!=640 || color->h!=480 ||
+        color->modern_height==(gl98_modern ? gl98_height : 0)) return;
+    finish_frame();
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
+    color->retained=0;
+    resize_color(color);
+    glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, color->fbo);
+    glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, color->name, 0);
 }
 
 AeronRenderTarget *Aeron_CreateRenderTarget(const AeronRenderTargetDesc *d)
@@ -670,9 +921,9 @@ AeronDepthTarget *Aeron_CreateDepthTarget(const AeronDepthTargetDesc *d)
     if (!z) return NULL;
     glGenRenderbuffersEXT(1, &z->name);
     glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, z->name);
-    z->wide = gl98_modern && d->width == 640 && d->height == 480;
+    z->modern_height = gl98_modern && d->width == 640 && d->height == 480 ? gl98_height : 0;
     glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, 0x81A5 /* DEPTH_COMPONENT16 */,
-                             z->wide ? 960 : d->width, z->wide ? 720 : d->height);
+                             z->modern_height ? gl98_width : d->width, z->modern_height ? gl98_height : d->height);
     return z;
 }
 void Aeron_DestroyDepthTarget(AeronDepthTarget *z)
@@ -726,13 +977,7 @@ AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
     AeronTexture *color = d->color_target->color;
     d->command_buffer->pass.color = color;
     if (d->clear_color && direct == color) finish_frame();
-    if (color->w == 640 && color->h == 480 && color->wide != gl98_modern && d->clear_color) {
-        finish_frame();
-        glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, 0);
-        resize_color(color);
-        glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, color->fbo);
-        glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, color->name, 0);
-    }
+    if (d->clear_color) prepare_clear(color);
     if (d->clear_color && !d->depth_target && !d->clear_depth && !d->scissor.x && !d->scissor.y &&
         d->scissor.width==color->w && d->scissor.height==color->h && d->clear_color_rgba[3]==1) {
         memcpy(color->clear_rgb,d->clear_color_rgba,sizeof color->clear_rgb);
@@ -742,8 +987,8 @@ AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
     }
     materialize(color);
     target(color);
-    if (!direct && d->depth_target && d->depth_target->wide != color->wide) {
-        d->depth_target->wide = color->wide;
+    if (!direct && d->depth_target && d->depth_target->modern_height != color->modern_height) {
+        d->depth_target->modern_height = color->modern_height;
         glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, d->depth_target->name);
         glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, 0x81A5, physical(color->w), physical(color->h));
     }
@@ -751,7 +996,7 @@ AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
         glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT,
                                      GL_RENDERBUFFER_EXT, d->depth_target->name);
     glEnable(GL_SCISSOR_TEST);
-    glScissor(physical(d->scissor.x), direct ? 720-physical(d->scissor.y+d->scissor.height) : physical(d->scissor.y),
+    glScissor(physical(d->scissor.x), direct ? gl98_height-physical(d->scissor.y+d->scissor.height) : physical(d->scissor.y),
               physical(d->scissor.x+d->scissor.width)-physical(d->scissor.x),
               physical(d->scissor.y+d->scissor.height)-physical(d->scissor.y));
     if (d->clear_color) {
@@ -769,7 +1014,7 @@ AeronRenderPass *Aeron_BeginRenderPass(const AeronRenderPassDesc *d)
     }
     // Departure and return skip FlightStarfield_Render. Consume any
     // pending tunnel here before the first depth-tested world batch.
-    if(color->wide && d->depth_target && fx_enabled(FX_HYPER)) fx_sky();
+    if(color->modern_height && d->depth_target && fx_enabled(FX_HYPER)) fx_sky();
     glEnableClientState(GL_VERTEX_ARRAY);
     glEnableClientState(GL_COLOR_ARRAY);
     glEnableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -833,8 +1078,12 @@ void Aeron_BindTextureSampler(AeronRenderPass *pass, AeronShaderStage stage, uin
     const AeronSamplerDesc *d = &s->desc;
     glBindTexture(GL_TEXTURE_2D, t->name);
     GLenum min = d->min_filter == AERON_FILTER_LINEAR ? GL_LINEAR : GL_NEAREST;
-    if (t->levels > 1 && d->max_lod > 0) {
-        int linear = d->mip_filter == AERON_FILTER_LINEAR;
+    // Pinedra builds missing mip levels for DX5 materials when requested by
+    // the minification filter. Keep small textures and render targets intact.
+    int force = gl98_modern && gl98_mipmaps != GL98_MIP_PINEDRA &&
+                !t->fbo && t->w >= 32 && t->h >= 32;
+    if (force || (t->levels > 1 && d->max_lod > 0)) {
+        int linear = force ? gl98_mipmaps == GL98_MIP_SMOOTH : d->mip_filter == AERON_FILTER_LINEAR;
         min = min == GL_LINEAR ? (linear ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR_MIPMAP_NEAREST)
                                : (linear ? GL_NEAREST_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_NEAREST);
     }
@@ -860,7 +1109,7 @@ void Aeron_BindUniformData(AeronRenderPass *p, AeronShaderStage stage, uint32_t 
 void Aeron_BindVertexBuffer(AeronRenderPass *p, uint32_t slot, AeronBuffer *b, uint32_t offset)
 {
     p->vertices = b->bytes + offset;
-    if (!p->color->wide) return;
+    if (!p->color->modern_height || gl98_scale==1.f) return;
     if (b->used > scaled_bytes) {
         void *larger = realloc(scaled_vertices, b->used);
         if (!larger) { Aeron_RequestFatalRendererError("Projected vertex buffer"); return; }
@@ -886,7 +1135,7 @@ void Aeron_DrawIndexed(AeronRenderPass *p, uint32_t count, uint32_t first, int32
 {
     p->color->cleared = 0;
     const Vertex *v = (const Vertex *)p->vertices + base;
-    if(p->color->wide && (fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR))) {
+    if(p->color->modern_height && (fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR))) {
         // Vertices shared by adjacent triangles need separate face normals.
         // Leave the DX5 stream untouched for repeat submissions.
         static Vertex lit[384];
@@ -900,7 +1149,7 @@ void Aeron_DrawIndexed(AeronRenderPass *p, uint32_t count, uint32_t first, int32
             }
             glVertexPointer(4,GL_FLOAT,sizeof *lit,lit->xyzw);
             glColorPointer(4,GL_UNSIGNED_BYTE,sizeof *lit,lit->rgba);
-            glTexCoordPointer(2,GL_FLOAT,sizeof *lit,lit->uv);
+            material_uv(p,sizeof *lit,lit->uv);
             glDrawArrays(GL_TRIANGLES,0,n);
             start+=n;
         }
@@ -909,7 +1158,7 @@ void Aeron_DrawIndexed(AeronRenderPass *p, uint32_t count, uint32_t first, int32
     }
     glVertexPointer(4, GL_FLOAT, sizeof *v, v->xyzw);
     glColorPointer(4, GL_UNSIGNED_BYTE, sizeof *v, v->rgba);
-    glTexCoordPointer(2, GL_FLOAT, sizeof *v, v->uv);
+    material_uv(p,sizeof *v,v->uv);
     glDrawElements(GL_TRIANGLES, count, GL_UNSIGNED_SHORT, p->indices + first);
     triangles += count / 3;
 }

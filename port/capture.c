@@ -16,12 +16,18 @@ int capture_init(void)
     device = dev_open(1, 0);
     if (!device) return 0;
     pnd_gl_config config = {
-        .width = 960, .height = 720, .framebuffers = 2,
+        .width = gl98_width, .height = gl98_height, .framebuffers = 2,
         .fast = 1, .discard_on_swap = 1, .vp_scale = {1, 1},
         .capture_dir = getenv("XW_CAPTURE_DIR"), .capture_frame = UINT32_MAX
     };
     pnd_gl_create(device, &config);
     return 1;
+}
+
+int capture_resize(int width, int height)
+{
+    fb_resize(width,height);
+    return g->win_w==width && g->win_h==height;
 }
 
 int capture_present(unsigned triangles, int indexed)
@@ -51,6 +57,8 @@ int capture_present(unsigned triangles, int indexed)
             if (!out || fwrite(Dos94_display->published,1,DOS94_SCREEN_BYTES,out)!=DOS94_SCREEN_BYTES ||
                 fclose(out)) return -1;
         }
+        fprintf(stderr, "Menus: %u room uploads in %u draws, %u panel uploads, %u pointer uploads\n",
+                gl98_room_uploads, gl98_room_draws, gl98_panel_uploads, gl98_pointer_uploads);
         fprintf(stderr, "Starfield: %u points\n", gl98_stars);
         fprintf(stderr, "Cockpit: %u uploads in %u frames, %u speed glyphs\n", gl98_updates, gl98_cockpits, hud_speed_glyphs);
         fprintf(stderr, "Frame %u: unsupported=%llu dropped=%llu overflow=%u\n", s->frame,

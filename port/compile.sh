@@ -28,8 +28,16 @@ install -m 644 "$x/aeron/config/scene3d_defaults.yaml" "$out/resources/aeron/"
 if [ "$gl" = ON ]; then
     # Standalone builds use a separate data folder. Collection supplies its own shortcut.
     game=openxw
-    if [ "$3" = gl98 ]; then game=openxw-gl98; fi
-    sed -e "s/PND_GAME:-openxw}/PND_GAME:-$game}/" -e 's/PND_MODE=640x480/PND_MODE=960x720/' "$(dirname "$0")/run.sh" > "$out/run.sh"
+    mode=640x480
+    if [ "$3" = gl98 ]; then game=openxw-gl98; mode=960x720; fi
+    sed -e "s/PND_GAME:-openxw}/PND_GAME:-$game}/" -e "s/PND_MODE=640x480/PND_MODE=$mode/" "$(dirname "$0")/run.sh" > "$out/run.sh"
+    if [ "$3" = collection ]; then
+        sed '/^export XW_DATA/i\
+export XW_CRT_DEFAULT=1
+' "$out/run.sh" > "$out/run.sh.tmp"
+        cat "$out/run.sh.tmp" > "$out/run.sh"
+        rm -f "$out/run.sh.tmp"
+    fi
     edition=(-e 's/resolution_index: 2/resolution_index: 3/')
 else
     edition=(-e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')

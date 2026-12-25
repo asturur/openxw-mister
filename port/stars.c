@@ -2,21 +2,23 @@
 // locks the back buffer just to plot stars. Keep the CPU writes for reads
 // and submit their coordinates instead of uploading the 640x480 surface.
 #include "gl98.h"
+#include "hud.h"
 #include "effects.h"
 #include "compat/internal.h"
 #include "xw/render/flight_starfield.h"
 #include "xw/render/flight_view.h"
 #include "xw/render/renderer.h"
 #include "xw_runtime/platform/classic_surfaces.h"
-#include <pinedra_gl.h>
+#include "star_batch.h"
+#ifdef XW_CAPTURE
+#include <stdio.h>
+#endif
 
-typedef struct {
-    float xyzw[4];
-    uint8_t rgba[4];
-} Star;
-static Star points[FLIGHT_STARFIELD_STAR_COUNT];
+// The target (and therefore the scale) is selected only at unlock.
+static struct { float x,y; unsigned color,id; } accepted[STAR_POINTS];
+static StarBatch sky;
 static unsigned count;
-static uint8_t sparkle[FLIGHT_STARFIELD_STAR_COUNT];
+static const Aperture *grid;
 static AeronRenderTarget *destination;
 static AeronPixelFrameView source;
 unsigned gl98_stars;
@@ -33,25 +35,22 @@ void __wrap_FlightStarfield_Render(void)
         (s->format == AERON_PIXEL_FORMAT_RGB565 || s->format == AERON_PIXEL_FORMAT_RGB555) &&
         AeronSurface_GetFrameView(s->cpu, &source) && source.pixels == g_flightSwFramebufferBase)
         destination = s->rt;
+    grid = destination && gl98_modern ? gl98_aperture() : NULL;
     __real_FlightStarfield_Render();
 }
 
-void gl98_star(int x, int y, unsigned c, unsigned id)
+void gl98_star(int x, int y, float px, float py, unsigned color, unsigned id)
 {
-    if (!destination) return;
-    if (count == FLIGHT_STARFIELD_STAR_COUNT) {
+    if (!destination || aperture_hidden(grid,x,y)) return;
+    if (count == STAR_POINTS) {
         destination = NULL;
         return;
     }
-    int six = source.format == AERON_PIXEL_FORMAT_RGB565;
-    unsigned r = (c >> (10+six)) & 31, g = (c >> 5) & (six ? 63 : 31);
-    // A stable subset of stars gets a larger halo. The DX5 palette can
-    // assign the same brightness to every point. Use the original star ID
-    // so camera motion and clipping never change which ones stand out.
-    unsigned rank=(id*2654435761u)>>24;
-    sparkle[count]=rank<40 ? 88+rank*3 : 0;
-    points[count++] = (Star){{x + .5f, y + .5f, 0, 1},
-        {r*255/31, g*255/(six ? 63 : 31), (c & 31)*255/31, 255}};
+    // Classic retains the original truncated coordinates.
+    accepted[count].x = gl98_modern ? px : x;
+    accepted[count].y = gl98_modern ? py : y;
+    accepted[count].color = color;
+    accepted[count++].id = id;
 }
 
 int gl98_draw_stars(AeronRenderTarget *rt, const AeronPixelLayerDesc *l, const float rgb[3])
@@ -70,31 +69,17 @@ int gl98_draw_stars(AeronRenderTarget *rt, const AeronPixelLayerDesc *l, const f
     gl98_begin_sky(rt);
     glClearColor(rgb[0], rgb[1], rgb[2], 1);
     glClear(GL_COLOR_BUFFER_BIT);
-    if (gl98_scale!=1) {
-        if(fx_enabled(FX_STARS))
-            for(unsigned i=0;i<count;i++)
-                if(sparkle[i])
-                    fx_star(points[i].xyzw[0]*gl98_scale,points[i].xyzw[1]*gl98_scale,sparkle[i]);
-        fx_sky();
-    }
-    if (!count) return 1;
-    glDisable(GL_TEXTURE_2D);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    glDisable(GL_ALPHA_TEST);
-    glDisable(GL_BLEND);
-    glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-    glEnableClientState(GL_VERTEX_ARRAY);
-    glEnableClientState(GL_COLOR_ARRAY);
-    if (gl98_scale != 1) for (unsigned i = 0; i < count; ++i) {
-        points[i].xyzw[0] *= gl98_scale;
-        points[i].xyzw[1] *= gl98_scale;
-    }
-    glVertexPointer(4, GL_FLOAT, sizeof(Star), points->xyzw);
-    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Star), points->rgba);
-    glPointSize(1);
-    glDrawArrays(GL_POINTS, 0, count);
-    glEnable(GL_TEXTURE_2D);
-    gl98_stars += count;
+    if (gl98_modern) fx_sky();
+    stars_reset(&sky);
+    int glow = gl98_modern && fx_enabled(FX_STARS);
+    int rgb565 = source.format == AERON_PIXEL_FORMAT_RGB565;
+    for (unsigned i=0; i<count; ++i)
+        stars_add(&sky,accepted[i].x,accepted[i].y,gl98_scale,
+                  accepted[i].color,rgb565,accepted[i].id,glow);
+#ifdef XW_CAPTURE
+    if (sky.halos.count) fprintf(stderr,"FX stars %u\n",sky.halos.count);
+#endif
+    stars_draw(&sky);
+    gl98_stars += sky.count;
     return 1;
 }

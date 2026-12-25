@@ -24,16 +24,85 @@ static void check(int ok,const char *reason)
 void test_menu_input(AeronInputSnapshot *in)
 {
     static int initialized;
+    if(!initialized && getenv("XW_ASSET_FILTER"))
+        gl98_set_asset_filter(atoi(getenv("XW_ASSET_FILTER")));
     if(!initialized && getenv("XW_FX_TEST")) {
-        initialized=1;
         fx_mask=atoi(getenv("XW_FX_TEST"));
     }
+    initialized=1;
     const char *test=getenv("XW_MENU_TEST");
     if(!test) return;
     AeronControllerSnapshot *p=in->controllers;
     *p=(AeronControllerSnapshot){.connected=1,.kind=AERON_CONTROLLER_KIND_GAMEPAD,.instance_id=1,
         .gamepad_available_buttons=32767,.gamepad_available_axes=63,
         .name="Test gamepad",.guid="0123456789abcdef0123456789abcdef"};
+    if(!strcmp(test,"filter") || !strcmp(test,"nearest")) {
+        // Start with both room and cursor resident. Save Off, reopen the
+        // menu and save again. Both captures end on the same room tick.
+        if(!tick && !gl98_pointer_uploads) return;
+        ++tick;
+        int restore=!strcmp(test,"filter");
+        if(tick==2 || tick==14) key(in,AERON_KEY_F11);
+        if(tick==4 || tick==16) key(in,AERON_KEY_TAB);
+        if(tick==6 || tick==7 || tick==18 || tick==19) key(in,AERON_KEY_DOWN);
+        if(tick==8 || (restore && tick==20)) key(in,AERON_KEY_RIGHT);
+        if(tick==10 || tick==22) key(in,AERON_KEY_ESCAPE);
+        if(tick==12 || tick==24) {
+            int expected=tick==24 && restore;
+            check(!menu_open(),"filter menu still open");
+            check(AeronConfigFile_GetBool(XwConfig_UserDocument(),XW_ASSET_FILTER_KEY,!expected)==expected,
+                  "asset filter preference lost");
+            check(gl98_pointer_uploads==1,"filter replaced the cursor texture");
+        }
+        if(tick==100) done=1;
+        return;
+    }
+    if(!strcmp(test,"roomsize")) {
+        if(!tick && !gl98_pointer_uploads) return;
+        ++tick;
+        if(tick==2) key(in,AERON_KEY_F11);
+        if(tick==4) key(in,AERON_KEY_TAB);
+        if(tick==6) key(in,AERON_KEY_DOWN);
+        if(tick==8) key(in,AERON_KEY_LEFT);
+        if(tick==10) key(in,AERON_KEY_ESCAPE);
+        if(tick==21) {
+            check(!menu_open() && gl98_height==600,"room size not applied");
+            check(gl98_pointer_uploads==1,"room cursor lost during resize");
+            done=1;
+        }
+        return;
+    }
+    if(!strcmp(test,"pointer")) {
+        // Wait until the room cursor is visible. Move for 24 frames in the
+        // room, then 48 frames over two rows, then click the Video tab.
+        static unsigned rooms, cursors;
+        if(!tick && !gl98_pointer_uploads) return;
+        ++tick;
+        if(tick==1) cursors=gl98_pointer_uploads;
+        if(tick==25) {
+            check(gl98_pointer_uploads==cursors,"room pointer uploaded again");
+            check(gl98_room_uploads<gl98_room_draws,"unchanged room uploaded again");
+            rooms=gl98_room_draws;
+            key(in,AERON_KEY_F11);
+            return;
+        }
+        if(tick>=26) {
+            check(menu_open(),"settings did not open");
+            check(gl98_room_draws==rooms,"hidden room redrawn");
+            unsigned expected=tick<=50 ? 1 : tick<=74 ? 2 : 3;
+            check(gl98_panel_uploads==expected,"incorrect settings upload count");
+            if(tick>=27) check(gl98_pointer_uploads==cursors+1,"settings pointer cache failed");
+        }
+        int x=tick<74 ? 30+tick*7 : 156;
+        int y=tick<25 ? 280 : tick<50 ? 120 : tick<74 ? 147 : 78;
+        in->mouse.relative_x=x-in->mouse.raw_x;
+        in->mouse.relative_y=y-in->mouse.raw_y;
+        in->mouse.raw_x=x;
+        in->mouse.raw_y=y;
+        if(tick==74) in->mouse.pressed_buttons=AERON_MOUSE_BUTTON_LEFT;
+        if(tick==75) done=1;
+        return;
+    }
     if(!strcmp(test,"shortcuts")) {
         // Exercise the frontend where Start used to duplicate Select.
         if(!tick && !XwInput_SettingsShortcutAllowed()) return;
@@ -53,16 +122,23 @@ void test_menu_input(AeronInputSnapshot *in)
     if(!menu_open() && !XwFlightSim_IsPlayerControl()) return;
     if(++tick>440) check(0,"timeout");
     if(!strcmp(test,"effects") || !strcmp(test,"effectsmenu")) {
+        if(tick==1) check(gl98_mipmaps==GL98_MIP_FAST,"Fast mipmaps not default");
         if(tick==5 || tick==34) key(in,AERON_KEY_ESCAPE);
-        if(tick==7) key(in,AERON_KEY_TAB);
+        if(tick==6) key(in,AERON_KEY_TAB);
+        if(tick==7 || tick==8) key(in,AERON_KEY_DOWN); // Skip output and filter.
         if(tick>=9 && tick<=31 && tick%2) {
             key(in,tick%4==1?AERON_KEY_DOWN:AERON_KEY_RIGHT);
         }
+        if(tick==32) key(in,AERON_KEY_DOWN);
         if(tick==33 && !strcmp(test,"effectsmenu")) done=1;
+        else if(tick==33) key(in,AERON_KEY_RIGHT);
         if(tick==37) {
             check(!menu_open() && fx_mask==63,"effects not enabled");
+            check(gl98_mipmaps==GL98_MIP_SMOOTH,"mipmap selection not applied");
+            gl98_mipmaps=GL98_MIP_PINEDRA;
             fx_mask=0;
             menu_load_effects();
+            check(gl98_mipmaps==GL98_MIP_SMOOTH,"mipmap selection not saved");
             check(fx_mask==63,"effects not saved");
             key(in,AERON_KEY_TAB);
         }
@@ -106,12 +182,36 @@ void test_menu_input(AeronInputSnapshot *in)
         if(tick==25) key(in,AERON_KEY_ESCAPE);
         return;
     }
+    if(!strcmp(test,"resolution")) {
+        // Save one step at a time, including the wrap from 1080 to 480.
+        // Leave enough ticks between changes to use both DirectDraw buffers.
+        static const int heights[]={720,960,1080,480,540,600,720,540};
+        int pass=(tick-1)/26, step=(tick-1)%26;
+        check(pass<7,"resolution timeout");
+        if(step==4 || step==14) key(in,AERON_KEY_ESCAPE);
+        if(step==6) key(in,AERON_KEY_TAB);
+        // Change renderer and output together, then resize in Classic.
+        if(step==7 && (pass==2 || pass==4)) key(in,AERON_KEY_RIGHT);
+        if(step==8) key(in,AERON_KEY_DOWN);
+        if(step==10) key(in,pass==6?AERON_KEY_LEFT:AERON_KEY_RIGHT);
+        if(step==12 && pass==6) key(in,AERON_KEY_LEFT);
+        if(step==14) check(menu_open() && gl98_height==heights[pass],"resized before save");
+        if(step==24) {
+            int h=heights[pass+1];
+            check(!menu_open() && gl98_height==h && gl98_width==h*4/3,"live output size incorrect");
+            check(AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_HEIGHT_KEY,0)==h,"resolution not saved");
+            check(gl98_modern==(pass<2 || pass>=4),"wrong renderer after resize");
+            check(XwFlightSim_IsPlayerControl(),"flight lost after resize");
+            if(pass==6) done=1;
+        }
+        return;
+    }
     if(!strcmp(test,"renderer")) {
         if(tick==5 || tick==11 || tick==20 || tick==26) key(in,AERON_KEY_ESCAPE);
-        if(tick==7) key(in,AERON_KEY_DOWN);
+        if(tick==7) key(in,AERON_KEY_TAB);
         if(tick==9) key(in,AERON_KEY_RIGHT);
         if(tick==15) {
-            check(!gl98_modern && !menu_open(),"Game renderer failed");
+            check(!gl98_modern && !menu_open(),"Video renderer failed");
             check(!AeronConfigFile_GetBool(XwConfig_UserDocument(),XW_MODERN_KEY,1),"Classic not saved");
             key(in,AERON_KEY_TAB);
         }
@@ -192,6 +292,14 @@ void test_menu_input(AeronInputSnapshot *in)
                 found=map->bindings[i].action==XW_INPUT_ACTION_CYCLE_WEAPON_GROUP;
         check(found,"pad binding missing");
         done=1;
+    }
+}
+void test_menu_frame(int ui)
+{
+    const char *test=getenv("XW_MENU_TEST");
+    if (test && !strcmp(test,"pointer")) {
+        if (tick>=26 && tick<=74) check(ui==GL98_UI_CHANGED,"cursor movement skipped");
+        if (tick==75) check(ui==GL98_UI_IDLE,"idle settings submitted again");
     }
 }
 int test_menu_done(void) { return done; }

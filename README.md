@@ -34,7 +34,7 @@ to `/media/fat/pinedra/cores.d/` and `shortcuts/OpenXW.mgl` to
 shortcuts out of the Collection folder and replace the old registration file.
 
 Install any combination of editions under `/media/fat/games/pinedra/openxw-gl98/`.
-The board outputs 960 × 720 throughout.
+The default game framebuffer is 960 × 720.
 
 | Flight engine | Artwork and flight | Extracted files |
 | --- | --- | --- |
@@ -60,24 +60,31 @@ ordinary menus and live flight. Dialogs, text entry and the recorder keep
 their own Esc behavior. **Start** pauses and resumes flight with the
 default mapping. It leaves settings alone.
 
-Choose **Flight engine** and **Flight renderer** together on **Game**.
-The menu shows only installed editions. Each renderer sets the 3D resolution
-automatically. MiSTer output stays at 960 × 720 so switching keeps the same
-display mode and pointer coordinates.
+Choose an installed edition under **Game → Flight engine**. Choose **Renderer**
+and **Output resolution** under **Video**. Modern draws 3D at the selected
+resolution. Classic scales the original scene to the same output.
+
+The 4:3 choices are 640 × 480, 720 × 540, 800 × 600, 960 × 720 (default),
+1280 × 960 and 1440 × 1080 (experimental). Close settings to apply a new size
+immediately, including during a mission. The game framebuffer size is
+independent of HDMI timing. With aspect preservation, 720 × 540 scales exactly 2× to a
+1440 × 1080 picture on a 1920 × 1080 screen, leaving 240 pixels on each
+side. This port keeps the flight view and cockpit at 4:3.
+If a display cannot show a mode, remove the `output_height` entry under
+`pinedra` in `user/config.yaml` to restore the default.
 
 | Flight engine | Classic | Modern (default) | Cockpit artwork |
 | --- | --- | --- | --- |
-| 1993 Floppy | 320 × 200 | 960 × 720 | 1993 |
-| 1994 CD | 320 × 200 | 960 × 720 | 1994 |
-| 1998 Windows | 640 × 480 | 960 × 720 | 1998 |
+| 1993 Floppy | 320 × 200 | Selected output | 1993 |
+| 1994 CD | 320 × 200 | Selected output | 1994 |
+| 1998 Windows | 640 × 480 | Selected output | 1998 |
 
 * **Flight engine** applies at the next mission selection. A mission
   already selected keeps its engine. Changing edition selects native timing
   for DOS and unlocked timing for 1998. Adjust **Flight update rate** separately.
-* **Flight renderer** applies when you close settings and saves one preference
-  across editions. **Game** previews the next mission. **Video** shows the
-  same choice for your current mission. When the two differ, the help line
-  gives both render sizes. Press **Tab** during flight to toggle temporarily
+* **Renderer** applies when you close settings and saves one preference
+  across editions. Classic shows the active edition's native resolution.
+  Press **Tab** during flight to toggle temporarily
   without changing the saved preference. In settings, Tab changes pages.
 * **Menus and cutscenes** takes effect on the next launch. **In-flight
   menus** follows that choice by default and can be set independently.
@@ -103,8 +110,7 @@ and `bash scripts/test.sh`.
 
 ### Rendering
 
-Open **Select/Back or F11 → Video** and choose **Modern** under **Flight
-renderer**. The six switches below it start off. Save by closing settings
+Open **Select/Back or F11 → Video** and choose **Modern** under **Renderer**. The six switches below it start off. Save by closing settings
 with **Select** or **Esc**. Your choices apply to 1993, 1994 and 1998.
 Switching to Classic bypasses all six and keeps the choices for next time.
 
@@ -121,14 +127,34 @@ Lighting is calculated at triangle vertices. DOS exhaust follows the
 original engine materials. In 1998 the port estimates nozzle positions
 from the ship model, so some glows can be offset.
 
+**Video → 3D mipmaps** applies to Modern 1998 flight. Fast (default)
+samples the nearest mip level for distant surfaces. Smooth blends adjacent
+levels. Pinedra follows the system setting. The selection applies on close
+and is independent of 2D filtering and output resolution.
+
 Modern on MiSTer uses Pinedra fixed-function GL. The cockpit, instruments
 and menus retain the source artwork. Desktop shader effects, HDR, MSAA
 and temporal upscaling are unavailable.
 
+**Video → Filter on 2D assets** uses bilinear scaling for the 320 × 200
+DOS and 640 × 480 Windows rooms and cockpits. It defaults to On and reads
+the earlier menu filter preference if present. Turn it off for nearest
+sampling. Modern keeps the 3D geometry separate. Classic upscales the
+combined flight image, so the filter also affects the world in that mode.
+OpenXW Settings and the pointers always use nearest sampling.
+
+Pinedra draws the pointer as a separate textured quad. The port skips
+unchanged interactive frames and wakes early on SDL input. Interactive
+rooms and Settings request swap interval zero so the display can use
+the latest completed frame. The interval returns to one outside the UI.
+Pinedra's own frame rate and VSync overrides still apply. The pointer
+shares presentation with the image below it. There is no independent
+cursor plane in this SDL backend.
+
 * **1993 and 1994** share the DOS renderer. Classic presents its indexed
   320 × 200 image. Modern reprojects the original mesh vertices in eye
   space before VGA rounding. It uses OpenXW Modern's layout code and
-  polygon triangulation and draws the resulting triangles at 960 × 720.
+  polygon triangulation and draws the resulting triangles at the selected output size.
   The ARM visibility pass identifies the cockpit aperture, markings,
   clipped faces and sprites. GPU hulls skip DOS pixel fills and Gouraud
   shading. The port retains their span parameters for Classic switches and
@@ -143,7 +169,7 @@ and temporal upscaling are unavailable.
   a repeating 4 × 3 checkerboard to preserve diagonal font strokes.
 * **1998** uses Aeron's Direct3D execute-buffer interpreter. Modern scales
   projected positions before rasterization and renders color and depth at
-  960 × 720. Classic uses 640 × 480. Pinedra draws the textured triangles
+  the selected size. Classic uses 640 × 480. Pinedra draws the textured triangles
   with depth, alpha testing and blending.
 
 The 1998 port retains the cockpit and its aperture for the current
@@ -153,9 +179,10 @@ The game already checks speed changes before printing its digits.
 Small separate textures avoid a full driver-side texture copy after a
 sub-image write. Changing the view or exhausting the bounded region list
 rebuilds the base. The 1998 cockpit uses instrument events to avoid scanning for differences.
-Its base and patch textures use the same nearest-neighbor sampling offset
-at 1.5× scale. Even source edges keep patch boundaries on whole output
-pixels and prevent remnants of earlier digits.
+With the filter on, instrument uploads include neighboring pixels and
+the GPU clips the extra border when drawing. With it off, the base and
+patch textures share a nearest-neighbor sampling offset at 1.5× scale.
+Instrument edges align to whole output pixels at every supported scale.
 
 The 1998 engine defaults to OpenXW's unlocked flight timing. Native mode waits
 for eight 4 ms ticks, typically two refreshes at 60 Hz. The DOS profiles
@@ -167,9 +194,28 @@ them on the cleared back buffer and submits a batch of one-pixel GL points.
 Other CPU writes still take the full DirectDraw upload path.
 
 In 1998 Modern, the sky pass replaces a redundant clear and the scene
-draws directly into the 960 × 720 window. The port retains the draw commands
+draws directly into the game window. The port retains the draw commands
 for repeated frames and reconstructs the DirectDraw texture on demand for
 readback, copies and overlays.
+
+### Resolution measurements
+
+These MiSTer Proving Grounds runs used Modern, unlocked timing, audio on
+and all six optional effects off. Each range covers three consecutive
+three-second samples of fresh frames after the first startup sample.
+At 1440 × 1080 the GPU fills 2.25 times as many pixels as at 960 × 720.
+Keep 960 × 720 for more headroom at 60 Hz.
+
+| Game framebuffer | 1993, VSync off | 1998, VSync off | 1998, VSync on |
+| --- | ---: | ---: | ---: |
+| 720 × 540 | 112.9–136.2 | 100.3–104.5 | 58.6–59.9 |
+| 960 × 720 | — | 92.1–97.0 | — |
+| 1440 × 1080 | 54.6–59.6 | 50.5–54.4 | 32.2–43.6 |
+
+A hardware screenshot was taken during the 1440 × 1080 VSync run, which
+may have affected timing. These short runs do not cover heavy missions.
+
+### Earlier performance measurements
 
 On MiSTer core 1.6.3, the 1998 Proving Grounds with unlocked timing, cockpit
 and 48 kHz audio reached about 49 new frames/s uncapped before these changes,
@@ -201,7 +247,7 @@ In steady flight the native build submitted 29–30 new 3D frames per second.
 Unlocked timing reached 51–52 with the full starfield upload. Drawing
 the stars as points reached 60 with VSync, or about 90 with PND_VSYNC=0.
 These rates count frames with new 3D submissions, excluding loading.
-The normal launcher requests VSync. For a one-run throughput test, set
+Flight requests VSync. For a one-run throughput test, set
 `PND_VSYNC=0` after sourcing Pinedra settings and enable `XW_STATS=1`
 and `PND_STATS=45` before starting the game.
 
@@ -270,11 +316,18 @@ emulated device, read-only data and a temporary pilot.
 export PINEDRA_DRIVER=/absolute/path/to/pinedra-gpu/driver
 bash scripts/capture-gl98.sh switch
 bash scripts/capture-gl98.sh shortcuts
+bash scripts/capture-gl98.sh pointer
+bash scripts/capture-gl98.sh filter
+bash scripts/capture-gl98.sh nearest
 bash scripts/capture-gl98.sh settings
 bash scripts/capture-gl98.sh pad
 bash scripts/capture-gl98.sh bindings
 bash scripts/capture-gl98.sh axes
 bash scripts/capture-gl98.sh renderer
+bash scripts/capture-gl98.sh resolution
+bash scripts/capture-gl98.sh roomsize
+XW_HEIGHT=540 bash scripts/capture-gl98.sh flight
+XW_HEIGHT=1080 XW_MODE=320 bash scripts/capture-gl98.sh flight
 bash scripts/capture-gl98.sh effectsmenu
 bash scripts/capture-gl98.sh effects
 XW_MODE=320 bash scripts/capture-gl98.sh effects
@@ -320,6 +373,16 @@ cp build/glshot/result.png build/patches.png
 XW_FULL_COCKPIT=1 XW_THROTTLE_TEST=1 XW_FRAME=380 bash scripts/capture-gl98.sh flight
 cmp build/patches.png build/glshot/result.png
 ```
+
+The pointer test moves through a room, opens settings, moves across two
+rows and clicks Video. It checks texture reuse and verifies that the room
+stops drawing behind the panel. The screenshot shows the final cursor position.
+
+The filter and nearest tests save the 2D asset preference, reopen Video and
+capture the same room tick with filtering on and off, respectively. Use
+`XW_MODE=320` or `XW_MODE=1994` for DOS rooms. Set `XW_ASSET_FILTER=0` on a flight
+capture for unfiltered cockpit art. The pointer capture should produce
+the same image with either filter setting.
 
 The switch test needs at least two edition folders. With all three it
 flies 1998 → 1993 → 1994 → 1998 in one process and checks that the active

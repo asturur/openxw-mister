@@ -3,7 +3,7 @@
 [PR #126](https://github.com/pinedra-collection/collection/pull/126)
 tracks the unified 1993, 1994 and 1998 port on `asturur/collection:codex/openxw`.
 The [Collection change](pinedra-collection.patch) applies to
-[main at c73ce71](https://github.com/pinedra-collection/collection/tree/c73ce7171017fbd94baa2b89758c73654ac951a2).
+[main at c2a764f](https://github.com/pinedra-collection/collection/tree/c2a764f7ca44cf109495964e344b8b690c09d6da).
 The recipe builds only the title. Config supplies the catalogue entry and
 installed-folder importer. The launcher maps `p_X-Wing|openxw|run`.
 The engine source backup stays in this repository.
@@ -15,7 +15,7 @@ Use a fresh destination and a host with Docker, GNU sha256sum and Git.
 
 ```sh
 gh repo clone pinedra-collection/collection build/review
-git -C build/review switch -c codex/openxw c73ce7171017fbd94baa2b89758c73654ac951a2
+git -C build/review switch -c codex/openxw c2a764f7ca44cf109495964e344b8b690c09d6da
 git -C build/review apply --index "$PWD/release/pinedra-collection.patch"
 git -C build/review diff --cached --check
 diff -qr -x mister port build/review/ports/openxw
@@ -26,20 +26,26 @@ cmp build/openxw-gl98-mister/openxw build/check/openxw-mister/openxw
 
 On Linux run `bash ports/config/tests/run.sh` inside the Collection checkout.
 After changes, commit the Collection branch and regenerate the patch from the
-backup root with `git -C build/collection diff --binary --full-index c73ce7171017fbd94baa2b89758c73654ac951a2 HEAD > release/pinedra-collection.patch`.
+backup root with `git -C build/collection diff --binary --full-index c2a764f7ca44cf109495964e344b8b690c09d6da HEAD > release/pinedra-collection.patch`.
 
 ## Verification
 
-Both the standalone and Collection builds produced identical ARM game and
-host binaries with the pinned 0.5.83 development runtime. The Collection
+The standalone build uses runtime 0.5.83. The updated Collection recipe
+built with its pinned 0.5.84 runtime, with a 640 × 480 first start for CRTs. The Collection
 build used pre-fetched Git repositories and the verified runtime archive.
 Config cross-linked for ARM. Linux host tests include an isolated installer
 test for all three editions. The importer also ran with disposable copies of
 the three GOG installations. The packaged ARM game validated all three
 installed editions using the emulated GL driver.
 
-The same game binary is installed on MiSTer via the standalone launcher.
-Testing covered 960 × 720 flight, settings and installation detection.
+The 2D asset option covers rooms and cockpits. The OpenXW settings panel
+always uses nearest sampling. Offline ARM captures check room and settings
+texture reuse and cursor movement. Physical mouse latency still needs
+verification.
+Offline ARM captures exercise live resizing through all six 4:3 sizes
+in one flight and changing resolution from a room. MiSTer tests covered 720 × 540 and
+1440 × 1080 training flights with the 1993 and 1998 engines and
+960 × 720 with 1998. The 1440 × 1080 option remains experimental.
 The instrumented build reached 60 new frames/s with VSync in steady 1998
 Proving Grounds flight on core 1.6.3. See the [rendering notes](../README.md#rendering)
 for test conditions and limits. End-to-end installation through the rebuilt

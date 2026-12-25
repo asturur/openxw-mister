@@ -21,6 +21,8 @@ enum { CAP = 49152 };
 static Point points[CAP];
 static uint8_t indices[CAP];
 static Face faces[128][256];
+// Only clear the face rows actually used by this sweep.
+static bool face_row[128];
 // The sweep classifies visible runs. Only fallback runs, stars and explicit
 // VGA writes can put pixels in the flight aperture. Never scan it for changes.
 enum { PANEL, SKY, MESH, LEGACY, HUD_ON_MESH };
@@ -163,8 +165,8 @@ void __wrap_Dos94_Xw_updatescreen(void)
     ready = used = 0;
     collecting = gl98_modern && owner && owner->ready;
     if (collecting) {
-        XwRenderMath_Layout(320,200,960,720,&layout);
-        memset(faces, 0, sizeof faces);
+        XwRenderMath_Layout(W,H,gl98_width,gl98_height,&layout);
+        memset(face_row, 0, sizeof face_row);
         memset(covered, 0, sizeof covered);
         memset(transient,0,sizeof transient);
         if (rebuild) memset(marks,0,sizeof marks);
@@ -222,6 +224,10 @@ void __wrap_Dos94_TRACE2_drawface(Dos94MeshProjection *p, Dos94Lighting *light, 
         x/=n; y/=n;
         fx_exhaust(x,y,z/n,hypotf(uv[0][0]-x,uv[0][1]-y)*2.5f,colors[0]);
     }
+    if (!face_row[slot]) {
+        memset(faces[slot], 0, sizeof faces[slot]);
+        face_row[slot]=true;
+    }
     faces[slot][id]=(Face){material,smooth};
     for (unsigned j=0; j<build.index_count; ++j) {
         points[used] = poly[tri[j]];
@@ -238,7 +244,7 @@ int dos_hd_span(unsigned row, unsigned start, unsigned end, unsigned current, un
     int kind=current ? LEGACY : SKY;
     if (current && current<128 && id<256 && saved_count<DOS94_SPAN_RUN_CAPACITY) {
         Dos94RasterObject *obj=owner->raster.objectById[current];
-        if (obj) {
+        if (obj && face_row[obj-owner->raster.objects]) {
             const Face *f=&faces[obj-owner->raster.objects][id];
             // Markings temporarily substitute a material during the sweep.
             if (f->material && f->material==obj->material[id] && f->smooth==obj->gouraud[id]) {
@@ -307,11 +313,11 @@ static void panel_update(const AeronPixelFrameView *frame, uint32_t *scratch)
 {
     int smooth=fx_enabled(FX_SMOOTH);
     if (smoothed!=smooth) rebuild=1;
-    if (!rebuild && memcmp(last_palette,frame->palette,sizeof last_palette)) {
-        for (unsigned i=0;i<256;i++)
+    if (rebuild || memcmp(last_palette,frame->palette,sizeof last_palette)) {
+        for (unsigned i=0;!rebuild && i<256;i++)
             if (panel_colors[i] && rgba(last_palette+i)!=rgba(frame->palette+i)) rebuild=1;
+        memcpy(last_palette,frame->palette,sizeof last_palette);
     }
-    memcpy(last_palette,frame->palette,sizeof last_palette);
     if (rebuild) {
         memset(panel_colors,0,sizeof panel_colors);
         smoothed=0;
@@ -362,8 +368,8 @@ static void emit_run(unsigned at, unsigned n, AeronPaletteEntry color)
 {
     Point *p=sprites+6*runs++;
     unsigned row=at/W;
-    float x=(at%W)*3, right=x+3*n;
-    float y=(row*18+2)/5, bottom=((row+1)*18+2)/5;
+    float x=((at%W)*gl98_width+W/2)/W, right=((at%W+n)*gl98_width+W/2)/W;
+    float y=(row*gl98_height+H/2)/H, bottom=((row+1)*gl98_height+H/2)/H;
     p[0]=(Point){{x,y,0,1},color};
     p[1]=p[3]=(Point){{right,y,0,1},color};
     p[2]=p[4]=(Point){{x,bottom,0,1},color};
@@ -465,12 +471,13 @@ int dos_hd_draw(const AeronPixelLayerDesc *layer, uint32_t *scratch, unsigned *t
     panel_update(frame,scratch);
     gl98_times[4]+=Aeron_NowUs()-stamp;
     const Dos94Sky *sky=&owner->sky;
+    const int halos=fx_enabled(FX_STARS);
     for(unsigned i=0;i<sky->previousCount;i++) {
         unsigned at=sky->previous[i];
         if(at>=64000 || !covered[at] || src[at]<248) continue;
         mark(transient,at);
-        if(fx_enabled(FX_STARS))
-            fx_star((at%320+.5f)*3,(at/320+.5f)*3.6f,palette[src[at]].g);
+        if(halos)
+            fx_star((at%W+.5f)*gl98_width/W,(at/W+.5f)*gl98_height/H,palette[src[at]].g);
     }
     for (unsigned i=0; i<used; ++i) points[i].color=palette[indices[i]];
     if(fx_enabled(FX_LIGHTS) || fx_enabled(FX_SPECULAR)) {

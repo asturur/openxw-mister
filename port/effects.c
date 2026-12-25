@@ -7,7 +7,7 @@
 #include "xw_runtime/runtime/flight_types.h"
 #include "xw/assets/model_mesh.h"
 #include "xw_remaster/render_math.h"
-#include <pinedra_gl.h>
+#include "star_batch.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -61,14 +61,15 @@ static uint8_t byte(float v) { return (uint8_t)fminf(255,fmaxf(0,v)); }
 
 typedef struct { V pos, color; float inv_range2; } Light;
 typedef struct { float xyzw[4]; uint8_t color[4]; } Pixel;
-enum { LIGHTS=16, ENGINES=128, STARS=768, SEGMENTS=32, RINGS=7 };
+enum { LIGHTS=16, ENGINES=128, SEGMENTS=32, RINGS=7 };
 static Light lights[LIGHTS];
 static unsigned nlights;
 static V sun;
 static int valid,hyper,dos_view;
 static float cx,cy,fx,fy,phase;
-static Pixel stars[STARS*12], engines[ENGINES*24];
-static unsigned ns,ne;
+static StarHalos dos_halos;
+static Pixel engines[ENGINES*24];
+static unsigned ne;
 static const float circle[8][2]={{1,0},{.7071f,.7071f},{0,1},{-.7071f,.7071f},
     {-1,0},{-.7071f,-.7071f},{0,-1},{.7071f,-.7071f}};
 
@@ -85,9 +86,8 @@ static void halo(Pixel *dst,int n,float x,float y,float z,float r,V color)
 }
 void fx_star(float x,float y,unsigned brightness)
 {
-    if(!fx_enabled(FX_STARS) || ns>=STARS || brightness<32) return;
-    float b=brightness*.55f;
-    halo(stars+ns++*12,4,x,y,0,1.35f+brightness*.008f,(V){.72f*b,.85f*b,b});
+    // DOS uses palette cycling and supplies its own visible subset.
+    if(fx_enabled(FX_STARS)) star_halo(&dos_halos,x,y,brightness);
 }
 
 // DOS engines use three palette-cycled materials. A visible exhaust face
@@ -132,7 +132,7 @@ static void drive(const XwRenderSnapshot *s,const XwSnapObject *o,V pos)
         if(tail.z<=1) continue;
         float x=cx+fx*tail.x/tail.z,y=cy+fy*tail.y/tail.z;
         float radius=fminf(43,fx*size*(xwing?.069f:.12f)/tail.z);
-        if(radius<1 || x<-radius || y<-radius || x>960+radius || y>720+radius) continue;
+        if(radius<1 || x<-radius || y<-radius || x>gl98_width+radius || y>gl98_height+radius) continue;
         float depth=1/(1+tail.z/2048);
         if(g_std3DZCmpMask==STD3D_ZCMP_LESS) depth=1-depth;
         halo(engines+ne++*24,8,x,y,depth,radius,mul(color,facing*power));
@@ -175,12 +175,12 @@ void __real_XwRenderCapture_CaptureWorld(void);
 void __wrap_XwRenderCapture_CaptureWorld(void)
 {
     __real_XwRenderCapture_CaptureWorld();
-    ns=ne=nlights=valid=hyper=0;
+    dos_halos.count=ne=nlights=valid=hyper=0;
     if(!gl98_modern || !(fx_mask & ~((1u<<FX_SMOOTH)|(1u<<FX_STARS)))) return;
     const XwRenderSnapshot *s=XwRenderCapture_Pending();
     if(!s || !s->camera.focal_x || !s->camera.screen_width || !s->camera.screen_height) return;
     const XwSnapCamera *cam=&s->camera;
-    float sx=960.f/cam->screen_width,sy=720.f/cam->screen_height;
+    float sx=(float)gl98_width/cam->screen_width,sy=(float)gl98_height/cam->screen_height;
     cx=(cam->viewport.x+cam->center_x)*sx;
     cy=(cam->viewport.y+cam->center_y+cam->projection_offset_y)*sy;
     fx=cam->focal_x*sx;
@@ -218,7 +218,7 @@ void __wrap_XwRenderCapture_CaptureWorld(void)
 // Direct3D's reciprocal W is focal length in source pixels divided by Z.
 static V unproject(const float *v,int dos)
 {
-    float z=dos ? 32768*v[2]/fmaxf(.000001f,1-v[2]) : fx/(1.5f*fmaxf(v[3],.000001f));
+    float z=dos ? 32768*v[2]/fmaxf(.000001f,1-v[2]) : fx/(gl98_scale*fmaxf(v[3],.000001f));
     return (V){(v[0]-cx)*z/fx,(v[1]-cy)*z/fy,z};
 }
 void fx_shade(float const *a,float const *b,float const *c,uint8_t *ca,uint8_t *cb,uint8_t *cc,int dos)
@@ -280,7 +280,7 @@ static void tunnel(void)
     Pixel ring[RINGS][SEGMENTS], strip[SEGMENTS*6];
     for(int r=0;r<RINGS;r++) {
         float t=r/(RINGS-1.f);
-        float radius=900*t*t;
+        float radius=gl98_height*1.25f*t*t;
         for(int i=0;i<SEGMENTS;i++) {
             float a=i*6.2831853f/SEGMENTS;
             float b=t*(.55f+.21f*sinf(9*a+phase-7*t)+.18f*cosf(5*a+12*t-phase*2));
@@ -308,10 +308,10 @@ void fx_sky(void)
         if(!dos_view) hyper=0;
     }
 #ifdef XW_CAPTURE
-    if(ns && fx_enabled(FX_STARS)) fprintf(stderr,"FX stars %u\n",ns);
+    if(dos_halos.count && fx_enabled(FX_STARS)) fprintf(stderr,"FX stars %u\n",dos_halos.count);
 #endif
-    if(fx_enabled(FX_STARS)) draw(stars,ns*12,0);
-    ns=0;
+    if(fx_enabled(FX_STARS)) star_halos_draw(&dos_halos);
+    dos_halos.count=0;
 }
 
 void fx_draw_glows(int dos)

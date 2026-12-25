@@ -19,7 +19,7 @@
 enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, ERROR_BOX };
 enum { ENGINE, TIMING, FRONTEND, INFLIGHT, INTRO, TRANSITIONS, SUBTITLES, CLASSIC,
        COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
-       RENDERER, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
+       RENDERER, RESOLUTION, ASSET_FILTER, MIPMAPS, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
        MUSIC, MUSIC_VOL, SFX, SFX_VOL, SPEECH, ENGINE_SFX, ENGINE_VOL, FILTER,
        MOUSE, MOUSE_MODE, MOUSE_SPEED, MOUSE_Y, DEFAULTS, EFFECT=80, AXIS=100, INVERT=110,
        DEADZONE=120, BIND=200 };
@@ -27,7 +27,7 @@ typedef struct { int id; const char *label; char value[96]; } Row;
 static struct {
     int open, mode, page, selected, first, count, model, changed, armed;
     int x,y,cursor;
-    int modern, renderer_edited;
+    int modern, renderer_edited, bilinear, output, mipmaps;
     unsigned effects;
     uint64_t repeat;
     int held;
@@ -46,8 +46,34 @@ static const struct { const char *key,*name,*help; } effects[FX_COUNT]={
     [FX_STARS]={"pinedra.stars","Star halos","Add a soft fringe to bright stars."},
     [FX_HYPER]={"pinedra.hyperspace","Hyperspace tunnel","Draw a moving blue tunnel during jumps."},
 };
+// Supported 4:3 modes, shared by startup and live settings changes.
+static const int heights[]={480,540,600,720,960,1080};
+enum { OUTPUT_COUNT=sizeof heights/sizeof *heights, DEFAULT_OUTPUT=3 };
+static int saved_output(void)
+{
+    int fallback=getenv("XW_CRT_DEFAULT") ? 0 : DEFAULT_OUTPUT;
+    int64_t h=AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_HEIGHT_KEY,heights[fallback]);
+    for(int i=0;i<OUTPUT_COUNT;i++) if(heights[i]==h) return i;
+    return fallback;
+}
+void menu_load_output(void)
+{
+    gl98_height=heights[saved_output()];
+    gl98_width=gl98_height*4/3;
+}
+int menu_asset_filter(void)
+{
+    const AeronConfigFile *doc=XwConfig_UserDocument();
+    return AeronConfigFile_GetBool(doc,XW_ASSET_FILTER_KEY,
+                                   AeronConfigFile_GetBool(doc,"pinedra.bilinear_menus",1));
+}
+
+static const char *const mip_names[GL98_MIP_COUNT]={"Pinedra","Fast","Smooth"};
 void menu_load_effects(void)
 {
+    int64_t mode=AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_MIPMAPS_KEY,GL98_MIP_FAST);
+    gl98_mipmaps=mode>=0 && mode<GL98_MIP_COUNT ? (int)mode : GL98_MIP_FAST;
+    fprintf(stderr,"OpenXW: 3D mipmaps %s\n",mip_names[gl98_mipmaps]);
     fx_mask=0;
     for(int i=0;i<FX_COUNT;i++)
         if(AeronConfigFile_GetBool(XwConfig_UserDocument(),effects[i].key,0)) fx_mask|=1u<<i;
@@ -76,6 +102,21 @@ int menu_apply(const XwSettings *draft, int save, int modern, char *error, size_
     if (!AeronConfigFile_Clone(XwConfig_UserDocument(),&doc,&detail))
         return XwSettings_FileError(&detail,error,capacity);
     if (modern>=0 && !AeronConfigFile_SetBool(doc,XW_MODERN_KEY,modern,&detail)) {
+        AeronConfigFile_Destroy(doc);
+        return XwSettings_FileError(&detail,error,capacity);
+    }
+    if (save && m.output!=saved_output() &&
+        !AeronConfigFile_SetInt(doc,XW_HEIGHT_KEY,heights[m.output],&detail)) {
+        AeronConfigFile_Destroy(doc);
+        return XwSettings_FileError(&detail,error,capacity);
+    }
+    if (save && m.bilinear!=menu_asset_filter() &&
+        !AeronConfigFile_SetBool(doc,XW_ASSET_FILTER_KEY,m.bilinear,&detail)) {
+        AeronConfigFile_Destroy(doc);
+        return XwSettings_FileError(&detail,error,capacity);
+    }
+    if (save && m.mipmaps!=gl98_mipmaps &&
+        !AeronConfigFile_SetInt(doc,XW_MIPMAPS_KEY,m.mipmaps,&detail)) {
         AeronConfigFile_Destroy(doc);
         return XwSettings_FileError(&detail,error,capacity);
     }
@@ -138,16 +179,19 @@ static void bindings(void)
         row(BIND+a,XwInputActions_DisplayName(a),*value?value:"-");
     }
 }
-// Only expose distinct render paths. Output stays 4:3 at 960x720.
-static const char *resolution(int modern,int year)
+static const char *classic_size(int year)
 {
-    return modern ? "960x720" : year==1998 ? "640x480" : "320x200";
+    return year==1998 ? "640x480" : "320x200";
 }
 static void renderer_row(int year)
 {
     char label[32];
-    SET(label,"%s / %s",m.modern?"Modern":"Classic",resolution(m.modern,year));
-    row(RENDERER,"Flight renderer",label);
+    if(m.modern) SET(label,"Modern");
+    else SET(label,"Classic / %s",classic_size(year));
+    row(RENDERER,"Renderer",label);
+    int h=heights[m.output];
+    SET(label,"%dx%d%s",h*4/3,h,h==1080?" (experimental)":"");
+    row(RESOLUTION,"Output resolution",label);
 }
 static int next_year(void)
 {
@@ -163,7 +207,6 @@ static void rows(void)
     case PAGE_GAME:
         row(ENGINE,"Flight engine",next_year()==1993?"1993 Floppy":
             next_year()==1994?"1994 CD":"1998 Windows");
-        renderer_row(next_year());
         row(TIMING,"Flight update rate",s->flight_update_rate?"Unlocked":"Native");
         row(FRONTEND,"Menus and cutscenes",!strcmp(s->frontend_version,"xw98")?"1998":dos_label());
         row(INFLIGHT,"In-flight menus",!strcmp(s->inflight_frontend_version,"frontend")?"Follow menus":
@@ -182,8 +225,10 @@ static void rows(void)
     case PAGE_VIDEO:
         renderer_row(XwProfile_HasMission()?
             XwGameVersion_Year(XwProfile_MissionFlight()->version):next_year());
+        row(ASSET_FILTER,"Filter on 2D assets",on(m.bilinear));
         for(int i=0;i<FX_COUNT;i++)
             row(EFFECT+i,effects[i].name,m.modern?on(m.effects&(1u<<i)):"Modern only");
+        row(MIPMAPS,"3D mipmaps",m.modern?mip_names[m.mipmaps]:"Modern only");
         number(BRIGHTNESS,"Brightness",g->brightness,0);
         row(BACKDROPS,"Backdrops",on(g->backdropsEnabled));
         row(STARS,"Detailed starfield",on(g->highDetailStarfield));
@@ -380,6 +425,14 @@ static void change(int d,int activate)
     case AMMO: s->unlimited_ammunition^=1; break;
     case LASERS: s->laser_convergence^=1; break;
     case RENDERER: m.modern^=1; m.renderer_edited=1; break;
+    case RESOLUTION: m.output=(m.output+d+OUTPUT_COUNT)%OUTPUT_COUNT; break;
+    case ASSET_FILTER:
+        m.bilinear^=1;
+        gl98_set_asset_filter(m.bilinear);
+        break;
+    case MIPMAPS:
+        if(m.modern) m.mipmaps=wrap(m.mipmaps+d,GL98_MIP_COUNT);
+        break;
     case BRIGHTNESS: g->brightness=clamp(g->brightness+d,0,8); break;
     case BACKDROPS: g->backdropsEnabled^=1; break;
     case STARS: g->highDetailStarfield^=1; break;
@@ -440,6 +493,9 @@ static void open_page(int initial, const AeronInputSnapshot *in)
     m.open=m.changed=1;
     m.draft=*XwConfig_Settings();
     m.modern=gl98_modern;
+    m.output=saved_output();
+    m.bilinear=menu_asset_filter();
+    m.mipmaps=gl98_mipmaps;
     m.effects=fx_mask;
     m.model=-1;
     for(size_t j=0;j<m.draft.controller.count;j++)
@@ -455,12 +511,20 @@ void menu_request(void) { open_page(XwPort_SettingsPage(),Aeron_InputSnapshot())
 
 static int close_menu(int quit)
 {
+    if(!quit && !gl98_resize(heights[m.output])) {
+        m.output=saved_output();
+        fail("Could not change resolution");
+        rows();
+        m.changed=1;
+        return 1;
+    }
     if((XwPreferences_HasPendingSave() && !XwPreferences_RetrySave(m.error,sizeof m.error)) ||
        !menu_apply(&m.draft,1,m.renderer_edited?m.modern:-1,m.error,sizeof m.error)) {
         fail(NULL);
         m.changed=1;
         return 1;
     }
+    gl98_mipmaps=m.mipmaps;
     fx_mask=m.effects;
     if(m.renderer_edited) gl98_set_modern(m.modern);
     XwPreferences_ApplyPending();
@@ -513,7 +577,7 @@ int menu_input(const AeronInputSnapshot *in)
         if(mouse->relative_x || mouse->relative_y) {
             m.x=mouse->raw_x;
             m.y=mouse->raw_y;
-            m.cursor=m.changed=1;
+            m.cursor=1;
         }
         if(back || (m.mode!=LISTEN && (b&PAD(EAST)))) m.mode=NORMAL;
         else if(m.mode==LISTEN) listen(in);
@@ -535,9 +599,10 @@ int menu_input(const AeronInputSnapshot *in)
     int tab=(KEY(TAB) || (b&PAD(RIGHT_SHOULDER))) - !!(b&PAD(LEFT_SHOULDER));
     int clear=KEY(DELETE) || KEY(BACKSPACE) || (b&PAD(WEST));
     int moving=mouse->relative_x || mouse->relative_y;
-    if(!dir && !side && !enter && !click && !moving && !tab && !clear) return 1;
+    int action=dir || side || enter || click || tab || clear;
+    if(!action && !moving) return 1;
     m.cursor=moving || click;
-    m.changed=1;
+    int previous=m.selected;
     if(m.cursor) {
         m.x=mouse->raw_x; m.y=mouse->raw_y;
         if(click && m.y>=62 && m.y<95 && m.x>=20 && m.x<620) page((m.x-20)/100);
@@ -549,6 +614,12 @@ int menu_input(const AeronInputSnapshot *in)
             }
         } else if(click && m.y>=450) return close_menu(0);
     }
+    // Hover never changes the list of options or scrolls beyond its visible rows.
+    if(!action) {
+        if(previous!=m.selected) m.changed=1;
+        return 1;
+    }
+    m.changed=1;
     if(tab) page(m.page+tab);
     if(dir) m.selected=wrap(m.selected+dir,m.count);
     if(clear && id()>=BIND) clear_action(id()-BIND);
@@ -560,9 +631,8 @@ int menu_input(const AeronInputSnapshot *in)
 
 int menu_draw(void)
 {
-    if(!m.changed) { panel_present(0); return 1; }
-    Panel p={.page=m.page,.first=m.first,.selected=m.selected,.count=m.count,
-             .cursor=m.cursor,.x=m.x,.y=m.y};
+    if(!m.changed) { panel_present(0,m.cursor,m.x,m.y); return 1; }
+    Panel p={.page=m.page,.first=m.first,.selected=m.selected,.count=m.count};
     for(int i=0;i<PANEL_ROWS && i+p.first<m.count;i++) {
         Row *r=&m.rows[i+p.first];
         SET(p.rows[i].label,"%s",r->label);
@@ -580,11 +650,18 @@ int menu_draw(void)
             XwGameVersion_Year(XwProfile_MissionFlight()->version),next_year());
     if(r>=EFFECT && r<EFFECT+FX_COUNT)
         SET(p.help,"%s",m.modern?effects[r-EFFECT].help:"Choose Modern above to enable these effects.");
+    if(r==MIPMAPS) SET(p.help,"1998 flight. Pinedra uses the system setting.");
+    if(r==ASSET_FILTER) SET(p.help,"Smooth room and cockpit art. Settings stay sharp.");
+    if(r==RESOLUTION) {
+        if(heights[m.output]!=gl98_height)
+            SET(p.help,"Active %dx%d. Apply on save and close.",gl98_width,gl98_height);
+        else SET(p.help,"%s",m.modern?"Modern draws 3D at this size.":"Classic scales the original image to this size.");
+    }
     if(r==RENDERER) {
         int active=XwGameVersion_Year(XwProfile_MissionFlight()->version);
-        if(XwProfile_HasMission() && active!=next_year())
-            SET(p.help,"Now %d: %s. Next %d: %s.",active,resolution(m.modern,active),
-                next_year(),resolution(m.modern,next_year()));
+        if(!m.modern && XwProfile_HasMission() && active!=next_year())
+            SET(p.help,"Now %d: %s. Next %d: %s.",active,classic_size(active),
+                next_year(),classic_size(next_year()));
         else SET(p.help,"Saves on close. Tab in flight toggles temporarily.");
     }
     if((r>=INVERT && r<INVERT+4) || r==MOUSE_Y)
@@ -630,7 +707,7 @@ int menu_draw(void)
         break;
     }
     panel_paint(&p);
-    panel_present(1);
+    panel_present(1,m.cursor,m.x,m.y);
     m.changed=0;
     return 1;
 }

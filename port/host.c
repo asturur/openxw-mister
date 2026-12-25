@@ -25,6 +25,14 @@
 #include "xw/flight/replay/replay.h"
 #include "xw/flight/feinput.h"
 
+// Keep paused ticks for audio, input capture and resume timing. Settings
+// are opaque, so there is no need to replay the room or flight underneath.
+void __real_XwPresentation_EndFrame(void);
+void __wrap_XwPresentation_EndFrame(void)
+{
+    if (!menu_open()) __real_XwPresentation_EndFrame();
+}
+
 // Esc in the flight recorder sets the legacy return-to-options flag. Its
 // exit code (13) selects scene 363, which the modern frontend cannot open.
 // Let the viewer restore the live checkpoint and cockpit as on normal exit.
@@ -80,7 +88,11 @@ static int play(int skip)
 {
     AeronInputSnapshot *input = &g_aeron.input;
     *input = (AeronInputSnapshot){.window_width = 640, .window_height = 480, .has_focus = 1};
-    if (!io_init()) return 1;
+#ifdef XW_GL98
+    if (!io_init(gl98_width, gl98_height)) return 1;
+#else
+    if (!io_init(640, 480)) return 1;
+#endif
 #ifdef XW_CAPTURE
     if (!capture_init()) { io_shutdown(); return 1; }
 #endif
@@ -132,6 +144,16 @@ static int play(int skip)
             } else
 #endif
                 XwPresentation_SubmitCursor();
+#ifdef XW_GL98
+            int ui=gl98_finish_ui();
+#ifdef XW_CAPTURE
+            test_menu_frame(ui);
+#else
+            io_menu_timing(ui!=GL98_NORMAL);
+            if (deadline && now>=deadline) break;
+            if (ui==GL98_UI_IDLE) continue;
+#endif
+#endif
 #ifdef XW_CAPTURE
             int result = capture_present(gl98_take_triangles(), gl98_take_indexed());
             if (!result) break;
@@ -140,7 +162,6 @@ static int play(int skip)
 #ifdef XW_GL98
             unsigned n = gl98_take_triangles();
             if (stats) {
-                if (deadline && now >= deadline) break;
                 tick_us += Aeron_NowUs() - now;
                 ++presents;
                 flights += gl98_take_indexed() || n != 0;
@@ -194,7 +215,7 @@ static int play(int skip)
 #ifndef XW_GL98
 static int self_test(void)
 {
-    if (!io_init()) return 1;
+    if (!io_init(640, 480)) return 1;
     int ok = io_test();
     if (ok) puts("Indexed frame and keyboard edges passed");
     if (Aeron_AudioInit()) {

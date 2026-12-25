@@ -14,14 +14,14 @@ data=${XW_DATA:-"$PWD/game-data/$year"}
 game="$PWD/build/openxw-gl98-mister"
 case ${1:-flight} in
     flight) capture="$PWD/build/glshot"; opts=(-e XW_TRAIN=1 -e XW_FRAME="${XW_FRAME:-10}") ;;
-    shortcuts) capture="$PWD/build/glshortcuts"; opts=(-e XW_MENU_TEST=shortcuts) ;;
-    settings|pad|bindings|axes|renderer|effects|effectsmenu|switch|classic|toggle)
+    shortcuts|pointer|roomsize|filter|nearest) capture="$PWD/build/gl$1"; opts=(-e XW_MENU_TEST="$1") ;;
+    settings|pad|bindings|axes|resolution|renderer|effects|effectsmenu|switch|classic|toggle)
         capture="$PWD/build/gl$1"
         opts=(-e XW_TRAIN=1 -e XW_MENU_TEST="$1")
         if [ "$1" = switch ] || { [ "$1" = settings ] && [ "$mode" = 640 ]; }; then data=${XW_DATA:-"$PWD/game-data"}; fi ;;
     replay) capture="$PWD/build/glreplay"; opts=(-e XW_TRAIN=1 -e XW_FRAME=85 -e XW_REPLAY_TEST=1) ;;
     menu) capture="$PWD/build/glmenu"; opts=(-e XW_FRAME="${XW_FRAME:-115}") ;;
-    *) echo "Expected flight, replay, shortcuts, settings, pad, bindings, axes, renderer, effects, effectsmenu, switch, classic, toggle or menu" >&2; exit 2 ;;
+    *) echo "Expected flight, replay, shortcuts, pointer, roomsize, filter, nearest, settings, pad, bindings, axes, resolution, renderer, effects, effectsmenu, switch, classic, toggle or menu" >&2; exit 2 ;;
 esac
 if [ "$mode" = 320 ]; then capture=${capture}93; fi
 if [ "$mode" = 1994 ]; then capture=${capture}94; fi
@@ -56,9 +56,13 @@ arm=(docker run --rm --platform linux/arm/v7 --ulimit core=0 --network none --tm
 run=$(mktemp -d "$capture/frame.XXXXXX")
 "${arm[@]}" -v "$PWD/build/gltest/openxw:/game/openxw:ro" \
     -v "$PWD/build/gltest/libxw_io.so:/game/libxw_io.so:ro" \
-    -e XW_FULL_COCKPIT -e XW_DOS_REFERENCE -e XW_DOS_READBACK -e XW_DOS_DENSE \
+    -e XW_HEIGHT -e XW_ASSET_FILTER -e XW_FULL_COCKPIT -e XW_DOS_REFERENCE -e XW_DOS_READBACK -e XW_DOS_DENSE \
     -v "$run:/capture" -e XW_CHASE_FX -e XW_TEST_TUNNEL -e XW_FX_TEST -e XW_RETAIN_TEST -e XW_THROTTLE_TEST -e XW_REFERENCE_SKY -e XW_CAPTURE_DIR=/capture "${opts[@]}" \
-    debian:bullseye-slim sh -ec 'mkdir /tmp/user; timeout 120 ./openxw --skip-intro'
+    debian:bullseye-slim sh -ec 'mkdir /tmp/user
+        if [ -n "$XW_HEIGHT" ]; then
+            printf "version: 1\npinedra:\n  output_height: %d\n" "$XW_HEIGHT" >/tmp/user/config.yaml
+        fi
+        timeout 120 ./openxw --skip-intro'
 python3 -B "$driver/tools/render_capture.py" "$run" --png "$run/result.png"
 # Fail a blank frame even when all commands were accepted.
 awk 'substr($2,3,6)!="000000" || substr($2,11,6)!="000000" {n++} END {exit n < 1000}' "$run/expect.txt"

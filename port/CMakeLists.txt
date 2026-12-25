@@ -59,6 +59,9 @@ target_sources(openxw PRIVATE "${a}/src/aeron.c" "${a}/src/gamepad.c")
 option(XW_GL98 "Use the classic 1998 Direct3D path on Pinedra GL" OFF)
 if(XW_GL98)
     include(stars.cmake)
+    include(asset_lookup.cmake)
+    target_sources(openxw PRIVATE fill16.c)
+    target_link_options(openxw PRIVATE -Wl,--wrap=SDL_FillSurfaceRect)
     include(dos_hd.cmake)
     # The original menus drive their cursor from the joystick. Keep the
     # mapped source and dead zone, but reserve axis inversion for flight.
@@ -79,9 +82,11 @@ if(XW_GL98)
     if(NOT (XW_DIAGNOSTIC AND XW_REFERENCE_AUDIO))
         include(audio48.cmake)
     endif()
+    include(material.cmake)
+    pinedra_materials(openxw)
     target_sources(openxw PRIVATE gl98.c effects.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
-    foreach(hook XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
-            XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
+    foreach(hook XwPresentation_EndFrame XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
+            panel_copymaskdata XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
             rtsrgb_restoreboxRGB rtsrgb_drawblipsRGB rtsrgb_removeblipsRGB rtsvga2_drawdotVGA)
         target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")
     endforeach()
