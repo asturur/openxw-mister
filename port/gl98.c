@@ -84,6 +84,7 @@ static void finish_frame(void)
 {
     if (!direct) return;
     fx_draw_glows(0);
+    fx_draw_lasers(0);
     glEndList();
     direct->retained = 1;
     direct = NULL;
@@ -469,6 +470,7 @@ static int layer(const AeronPixelLayerDesc *l)
     if (w == 640 && h == 480 && l->logical_rect.width == w && l->logical_rect.height == h &&
         l->coverage && !l->color_key_enabled && l->blend_mode == AERON_LAYER_BLEND_ALPHA &&
         (f->format == AERON_PIXEL_FORMAT_RGB555 || f->format == AERON_PIXEL_FORMAT_RGB565)) {
+        fx_draw_lasers(0);
         draw_cockpit(l);
         return 1;
     }
@@ -793,6 +795,7 @@ void gl98_panel(const uint8_t *image, const AeronPaletteEntry *colors, const uin
 
 void gl98_shutdown(void)
 {
+    fx_shutdown();
     free(scaled_vertices);
     scaled_vertices = NULL;
     scaled_bytes = 0;

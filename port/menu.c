@@ -44,6 +44,7 @@ static const struct { const char *key,*name,*help; } effects[FX_COUNT]={
     [FX_LIGHTS]={"pinedra.lights","Weapon lighting","Lasers and explosions light nearby hulls."},
     [FX_SPECULAR]={"pinedra.specular","Hull highlights","Reflect sunlight on ship surfaces."},
     [FX_STARS]={"pinedra.stars","Star halos","Add a soft fringe to bright stars."},
+    [FX_LASERS]={"pinedra.cool_lasers","Lasers","Cool adds white cores and tapered colored tails."},
     [FX_HYPER]={"pinedra.hyperspace","Hyperspace tunnel","Draw a moving blue tunnel during jumps."},
 };
 // Supported 4:3 modes, shared by startup and live settings changes.
@@ -52,7 +53,12 @@ enum { OUTPUT_COUNT=sizeof heights/sizeof *heights, DEFAULT_OUTPUT=3 };
 static int saved_output(void)
 {
     int fallback=getenv("XW_CRT_DEFAULT") ? 0 : DEFAULT_OUTPUT;
-    int64_t h=AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_HEIGHT_KEY,heights[fallback]);
+    int default_height=heights[fallback];
+#ifdef XW_CAPTURE
+    // A requested capture size should still exercise a fresh profile.
+    if(getenv("XW_HEIGHT")) default_height=atoi(getenv("XW_HEIGHT"));
+#endif
+    int64_t h=AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_HEIGHT_KEY,default_height);
     for(int i=0;i<OUTPUT_COUNT;i++) if(heights[i]==h) return i;
     return fallback;
 }
@@ -69,6 +75,26 @@ int menu_asset_filter(void)
 }
 
 static const char *const mip_names[GL98_MIP_COUNT]={"Pinedra","Fast","Smooth"};
+// Older profiles only store effects that were changed. Missing keys there
+// still mean Off. Seed the in-memory document so even an unrelated first
+// save keeps the new defaults, and --check-installation stays read-only.
+int menu_seed_effects(char *error, size_t capacity)
+{
+    AeronConfigFile *doc=NULL;
+    AeronConfigError detail={0};
+    if(!AeronConfigFile_Clone(XwConfig_UserDocument(),&doc,&detail))
+        return XwSettings_FileError(&detail,error,capacity);
+    for(int i=0;i<FX_COUNT;i++) {
+        if(!AeronConfigFile_SetBool(doc,effects[i].key,1,&detail)) {
+            AeronConfigFile_Destroy(doc);
+            return XwSettings_FileError(&detail,error,capacity);
+        }
+    }
+    int ok=XwConfig_UpdateUser(doc,0,error,capacity);
+    AeronConfigFile_Destroy(doc);
+    return ok;
+}
+
 void menu_load_effects(void)
 {
     int64_t mode=AeronConfigFile_GetInt(XwConfig_UserDocument(),XW_MIPMAPS_KEY,GL98_MIP_FAST);
@@ -226,8 +252,11 @@ static void rows(void)
         renderer_row(XwProfile_HasMission()?
             XwGameVersion_Year(XwProfile_MissionFlight()->version):next_year());
         row(ASSET_FILTER,"Filter on 2D assets",on(m.bilinear));
-        for(int i=0;i<FX_COUNT;i++)
-            row(EFFECT+i,effects[i].name,m.modern?on(m.effects&(1u<<i)):"Modern only");
+        for(int i=0;i<FX_COUNT;i++) {
+            int enabled=m.effects&(1u<<i);
+            const char *value=i==FX_LASERS ? (enabled?"Cool":"Normal") : on(enabled);
+            row(EFFECT+i,effects[i].name,m.modern?value:"Modern only");
+        }
         row(MIPMAPS,"3D mipmaps",m.modern?mip_names[m.mipmaps]:"Modern only");
         number(BRIGHTNESS,"Brightness",g->brightness,0);
         row(BACKDROPS,"Backdrops",on(g->backdropsEnabled));

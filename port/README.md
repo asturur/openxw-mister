@@ -4,6 +4,10 @@ One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
 Collector's CD-ROM and the 1998 Windows edition. Install any combination
 from your own game files. This port includes no game data.
 
+Fresh installs start with Modern and all seven effects enabled. OpenXW
+prefers 1998, then 1994, then 1993, depending on the data installed.
+An existing `user/config.yaml` keeps its previous choices.
+
 ## Installation
 
 In `pinedra/install/` create a folder for each edition you want to add.
@@ -35,6 +39,9 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
 
 * **Game → Flight engine** cycles through installed editions. A selected
   mission retains its edition until the next mission selection.
+* **Video → Lasers** defaults to Cool in Modern for
+  white cores and tapered red, green or blue ion trails in all three
+  editions. Weapon lighting works independently.
 * **Video → 3D mipmaps** defaults to Fast for Modern 1998 flight. Choose
   Smooth to blend levels or Pinedra to follow the system setting.
 * **Video → Renderer** saves Classic or Modern for all editions.
@@ -46,7 +53,7 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
   remove `output_height` under `pinedra` in `user/config.yaml`.
 * **Video → Renderer → Modern** unlocks six independent switches
   for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
-  star halos and the hyperspace tunnel. They start off and save across
+  star halos and the hyperspace tunnel. They start on and save across
   all three editions. Classic bypasses them and keeps your choices.
   In 1998, estimated nozzle positions can leave some exhaust halos offset.
 * **Classic** renders the original 320 × 200 DOS or 640 × 480 Windows scene.

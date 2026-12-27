@@ -506,6 +506,7 @@ int dos_hd_draw(const AeronPixelLayerDesc *layer, uint32_t *scratch, unsigned *t
     glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Point), &points->color);
     if(used) glDrawArrays(GL_TRIANGLES, 0, used);
     fx_draw_glows(1);
+    fx_draw_lasers(1);
     glEnable(GL_TEXTURE_2D);
     gl98_dos_panel(layer->logical_rect);
     draw_foreground(frame,scratch,layer->logical_rect);

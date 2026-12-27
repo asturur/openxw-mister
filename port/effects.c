@@ -8,11 +8,17 @@
 #include "xw/assets/model_mesh.h"
 #include "xw_remaster/render_math.h"
 #include "star_batch.h"
+#include "laser_batch.h"
+#include "xw/flight/object/create.h"
+#include "xw/flight/object/laser.h"
+#include "xw/flight/xw.h"
+#include "xw/render/renderer.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
 #ifdef XW_CAPTURE
 #include <stdio.h>
+unsigned fx_lasers_drawn;
 #endif
 
 unsigned fx_mask;
@@ -70,6 +76,50 @@ static float cx,cy,fx,fy,phase;
 static StarHalos dos_halos;
 static Pixel engines[ENGINES*24];
 static unsigned ne;
+static BoltBatch shots;
+static float camera_rows[9];
+
+// Called only for visible projectile models. Keep missiles, other objects
+// and software rendering on the original engine paths.
+static int laser(unsigned index,int dos)
+{
+    if(!fx_enabled(FX_LASERS) || !valid || dos!=dos_view || (!dos && !g_useHardware3D)) return 0;
+    const ObjectRecord *o=&g_objectTable[index];
+    int type=XwFlightTypes_ProjectileIndex(o->objectType);
+    if(type<0 || type>=6) return 0;
+    V axis=rotate(camera_rows,(V){o->cachedForwardX,o->cachedForwardY,o->cachedForwardZ});
+    return bolt_add(&shots,type/2,g_projectileLaunchOffsetByType[type],
+                    g_objectViewX,g_objectViewY,g_objectViewZ,axis.x,axis.y,axis.z,
+                    cx,cy,fx,dos ? fy : fx,gl98_height,dos,g_std3DZCmpMask==STD3D_ZCMP_LESS);
+}
+
+void __real_RenderScene_DrawRollAlignedObjectModel(uint16_t);
+void __wrap_RenderScene_DrawRollAlignedObjectModel(uint16_t index)
+{
+    if(!laser(index,0)) __real_RenderScene_DrawRollAlignedObjectModel(index);
+}
+
+void __real_Dos94_DRAW_drawlaser(uint16_t);
+void __wrap_Dos94_DRAW_drawlaser(uint16_t index)
+{
+    if(!laser(index,1)) __real_Dos94_DRAW_drawlaser(index);
+}
+
+void fx_draw_lasers(int dos)
+{
+    if(!shots.count || dos_view!=dos || !fx_enabled(FX_LASERS)) return;
+#ifdef XW_CAPTURE
+    fx_lasers_drawn+=shots.count;
+    const BoltVertex *v=shots.vertices;
+    fprintf(stderr,"FX lasers %u tail %.1f %.1f head %.1f %.1f\n",
+            shots.count,v[0].x,v[0].y,v[2].x,v[2].y);
+#endif
+    bolt_draw(&shots,dos || g_std3DZCmpMask==STD3D_ZCMP_LESS);
+    // DOS can present a cached scene again before the next simulation tick.
+    if(!dos) shots.count=0;
+}
+
+void fx_shutdown(void) { bolt_shutdown(&shots); }
 static const float circle[8][2]={{1,0},{.7071f,.7071f},{0,1},{-.7071f,.7071f},
     {-1,0},{-.7071f,-.7071f},{0,-1},{.7071f,-.7071f}};
 
@@ -175,11 +225,12 @@ void __real_XwRenderCapture_CaptureWorld(void);
 void __wrap_XwRenderCapture_CaptureWorld(void)
 {
     __real_XwRenderCapture_CaptureWorld();
-    dos_halos.count=ne=nlights=valid=hyper=0;
+    shots.count=dos_halos.count=ne=nlights=valid=hyper=0;
     if(!gl98_modern || !(fx_mask & ~((1u<<FX_SMOOTH)|(1u<<FX_STARS)))) return;
     const XwRenderSnapshot *s=XwRenderCapture_Pending();
     if(!s || !s->camera.focal_x || !s->camera.screen_width || !s->camera.screen_height) return;
     const XwSnapCamera *cam=&s->camera;
+    if(fx_enabled(FX_LASERS)) memcpy(camera_rows,cam->rows,sizeof camera_rows);
     float sx=(float)gl98_width/cam->screen_width,sy=(float)gl98_height/cam->screen_height;
     cx=(cam->viewport.x+cam->center_x)*sx;
     cy=(cam->viewport.y+cam->center_y+cam->projection_offset_y)*sy;
@@ -199,14 +250,16 @@ void __wrap_XwRenderCapture_CaptureWorld(void)
         phase=s->simulation_ticks*.017f;
     }
 #endif
-    for(unsigned i=0;i<s->object_count;i++) {
+    int lighting=fx_enabled(FX_LIGHTS), exhaust=!dos_view && fx_enabled(FX_EXHAUST);
+    unsigned count=(lighting || exhaust) ? s->object_count : 0;
+    for(unsigned i=0;i<count;i++) {
         const XwSnapObject *o=s->objects+i;
         if(o->slot_class==XW_SNAP_SLOT_MISSION) continue;
         float delta[3];
         XwRenderMath_Local(cam->world_pos,o->world_pos,delta);
         V pos=rotate(cam->rows,(V){delta[0],delta[1],delta[2]});
-        if(fx_enabled(FX_LIGHTS)) add_light(o,pos);
-        if(fx_enabled(FX_EXHAUST) && s->flight_version==98) drive(s,o,pos);
+        if(lighting) add_light(o,pos);
+        if(exhaust) drive(s,o,pos);
     }
 #ifdef XW_CAPTURE
     fprintf(stderr,"FX view %u mask %u lights %u engines %u phase %u sun %.2f %.2f %.2f focal %.2f %.2f\n",

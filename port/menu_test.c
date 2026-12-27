@@ -121,42 +121,63 @@ void test_menu_input(AeronInputSnapshot *in)
     }
     if(!menu_open() && !XwFlightSim_IsPlayerControl()) return;
     if(++tick>440) check(0,"timeout");
+    if(!strcmp(test,"lasers")) {
+        if(tick==1) fx_mask=1u<<FX_LASERS;
+        if(tick>=6) p->gamepad_buttons=1u<<AERON_GAMEPAD_BUTTON_SOUTH;
+        if(tick==6) p->gamepad_pressed_buttons=p->gamepad_buttons;
+        if(tick==9) {
+            check(fx_lasers_drawn>0,"no visible laser drawn");
+            done=1;
+        }
+        return;
+    }
     if(!strcmp(test,"effects") || !strcmp(test,"effectsmenu")) {
-        if(tick==1) check(gl98_mipmaps==GL98_MIP_FAST,"Fast mipmaps not default");
-        if(tick==5 || tick==34) key(in,AERON_KEY_ESCAPE);
+        if(tick==1) {
+            check(gl98_modern && fx_mask==(1u<<FX_COUNT)-1,"fresh Modern defaults missing");
+            check(gl98_mipmaps==GL98_MIP_FAST,"Fast mipmaps not default");
+        }
+        if(tick==5 || tick==38) key(in,AERON_KEY_ESCAPE);
         if(tick==6) key(in,AERON_KEY_TAB);
         if(tick==7 || tick==8) key(in,AERON_KEY_DOWN); // Skip output and filter.
-        if(tick>=9 && tick<=31 && tick%2) {
+        if(tick>=9 && tick<=35 && tick%2) {
             key(in,tick%4==1?AERON_KEY_DOWN:AERON_KEY_RIGHT);
         }
-        if(tick==32) key(in,AERON_KEY_DOWN);
-        if(tick==33 && !strcmp(test,"effectsmenu")) done=1;
-        else if(tick==33) key(in,AERON_KEY_RIGHT);
-        if(tick==37) {
-            check(!menu_open() && fx_mask==63,"effects not enabled");
+        if(tick==36) key(in,AERON_KEY_DOWN);
+        if(tick==37 && stage && !strcmp(test,"effectsmenu")) done=1;
+        else if(tick==37 && stage) key(in,AERON_KEY_RIGHT);
+        if(tick==41 && !stage) {
+            check(!menu_open() && !fx_mask,"effects not disabled");
+            menu_load_effects();
+            check(!fx_mask,"disabled effects not saved");
+            stage=1;
+            tick=4; // Repeat the same menu inputs to restore every effect.
+            return;
+        }
+        if(tick==41) {
+            check(!menu_open() && fx_mask==(1u<<FX_COUNT)-1,"effects not enabled");
             check(gl98_mipmaps==GL98_MIP_SMOOTH,"mipmap selection not applied");
             gl98_mipmaps=GL98_MIP_PINEDRA;
             fx_mask=0;
             menu_load_effects();
             check(gl98_mipmaps==GL98_MIP_SMOOTH,"mipmap selection not saved");
-            check(fx_mask==63,"effects not saved");
+            check(fx_mask==(1u<<FX_COUNT)-1,"effects not saved");
             key(in,AERON_KEY_TAB);
         }
-        if(tick==43) {
+        if(tick==47) {
             for(int i=0;i<FX_COUNT;i++) check(!fx_enabled(i),"Classic leaked a Modern effect");
             key(in,AERON_KEY_TAB);
         }
-        if(tick==49) {
+        if(tick==53) {
             for(int i=0;i<FX_COUNT;i++) check(fx_enabled(i),"Modern effect lost after Tab");
             // Optional isolated effect capture from the same chase camera.
             if(getenv("XW_CHASE_FX")) fx_mask=atoi(getenv("XW_CHASE_FX"));
             key(in,AERON_KEY_F1+2);
         }
-        if(tick>=52 && tick<=82) {
+        if(tick>=56 && tick<=86) {
             p->gamepad_buttons=1u<<AERON_GAMEPAD_BUTTON_SOUTH;
-            if(tick==52) p->gamepad_pressed_buttons=p->gamepad_buttons;
+            if(tick==56) p->gamepad_pressed_buttons=p->gamepad_buttons;
         }
-        if(tick==80) done=1;
+        if(tick==84) done=1;
         return;
     }
     if(!strcmp(test,"axes")) {

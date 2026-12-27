@@ -13,6 +13,7 @@ int menu_apply(const XwSettings *draft, int save, int modern, char *error, size_
 int menu_input(const AeronInputSnapshot *in);
 int menu_draw(void);
 int menu_open(void);
+int menu_seed_effects(char *error, size_t capacity);
 void menu_load_effects(void);
 void menu_request(void);
 #ifdef XW_CAPTURE

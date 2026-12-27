@@ -85,7 +85,8 @@ if(XW_GL98)
     include(material.cmake)
     pinedra_materials(openxw)
     target_sources(openxw PRIVATE gl98.c effects.c cockpit.c hud.c sound93.c editions.c menu.c panel.c)
-    foreach(hook XwPresentation_EndFrame XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
+    foreach(hook RenderScene_DrawRollAlignedObjectModel Dos94_DRAW_drawlaser
+            XwPresentation_EndFrame XwRenderCapture_CaptureWorld replay_replayinput FlightView_CompositeMaskedSoftwareSurface Dos94_fsfx_loadsfx soundext_LoadSpeech
             panel_copymaskdata XwHud_View XwHud_Glyph XwHud_Fill XwHud_Sprite XwHud_Marker
             rtsrgb_restoreboxRGB rtsrgb_drawblipsRGB rtsrgb_removeblipsRGB rtsvga2_drawdotVGA)
         target_link_options(openxw PRIVATE "-Wl,--wrap=${hook}")

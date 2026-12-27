@@ -3,6 +3,7 @@
 #include "gl98.h"
 #include "xw_app/installation.h"
 #include "xw_runtime/config/config.h"
+#include "xw_runtime/storage/storage.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -67,6 +68,8 @@ int editions_open(const char *root, const char *user, int check, int (*play)(int
     // The floppy adapter uses Landru's DOS frontend and music reader.
     XwStorage_BindInstallations(games.xw93.vfs, cd ? games.xw94.vfs : games.xw93.vfs, games.xw98.vfs);
     if (!XwConfig_Load(vfs, error, sizeof error)) goto done;
+    if (XwStorage_ProbeVfs(vfs, AERON_VFS_ROOT_USER, "config.yaml") == 0 &&
+        !menu_seed_effects(error, sizeof error)) goto done;
     XwSettings settings = *XwConfig_Settings();
     // Resolve stale selections without overwriting a user's config on probe.
     const char *flight = editions_next(settings.flight_version, 0);

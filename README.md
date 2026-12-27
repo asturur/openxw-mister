@@ -110,9 +110,12 @@ and `bash scripts/test.sh`.
 
 ### Rendering
 
-Open **Select/Back or F11 → Video** and choose **Modern** under **Renderer**. The six switches below it start off. Save by closing settings
-with **Select** or **Esc**. Your choices apply to 1993, 1994 and 1998.
-Switching to Classic bypasses all six and keeps the choices for next time.
+Fresh installs use **Modern** with all seven effects enabled, including
+**Cool** lasers. OpenXW picks 1998 when installed, then 1994 or 1993.
+Existing profiles keep their settings. Open **Select/Back or F11 → Video**
+to adjust the effects. Close settings with **Select** or **Esc** to save.
+Your choices apply to 1993, 1994 and 1998.
+Switching to Classic bypasses these effects and keeps the choices for next time.
 
 | Effect | What changes in Modern |
 | --- | --- |
@@ -122,6 +125,7 @@ Switching to Classic bypasses all six and keeps the choices for next time.
 | Hull highlights | Adds highlights that move as a ship turns relative to the sun and camera. |
 | Star halos | Adds a faint glow around selected bright stars. |
 | Hyperspace tunnel | Draws a moving blue tunnel during jumps. |
+| Lasers | Normal keeps the original shots. Cool adds white cores and tapered red, green or blue ion trails. Weapon lighting is independent. |
 
 Lighting is calculated at triangle vertices. DOS exhaust follows the
 original engine materials. In 1998 the port estimates nozzle positions
@@ -328,6 +332,7 @@ bash scripts/capture-gl98.sh resolution
 bash scripts/capture-gl98.sh roomsize
 XW_HEIGHT=540 bash scripts/capture-gl98.sh flight
 XW_HEIGHT=1080 XW_MODE=320 bash scripts/capture-gl98.sh flight
+XW_HEIGHT=720 bash scripts/capture-gl98.sh lasers
 bash scripts/capture-gl98.sh effectsmenu
 bash scripts/capture-gl98.sh effects
 XW_MODE=320 bash scripts/capture-gl98.sh effects
