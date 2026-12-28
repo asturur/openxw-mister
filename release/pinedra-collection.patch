@@ -1,32 +1,32 @@
 diff --git a/NOTICE.md b/NOTICE.md
-index 1e71e2c17c19428ec6110adcbee480c26eabcdb7..631d03c1e23d7daf703eca3f8a8396e455951cb6 100644
+index 5cf4294830be104819358c340c90fb361ab426f7..f0c28656bd50be12b8a072289c68fdff70c4cfc5 100644
 --- a/NOTICE.md
 +++ b/NOTICE.md
-@@ -27,6 +27,7 @@ folder. The patches are changes to those projects and are under the same licence
- | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
- | Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
- | Sunstreak | sukoshi1507's port of their own game, with quickjs-ng | github.com/sukoshi1507/sunstreak-pinedra, github.com/quickjs-ng/quickjs | none stated yet for the game and its port; quickjs-ng: MIT |
+@@ -32,6 +32,7 @@ folder. The patches are changes to those projects and are under the same licence
+ | rRootage | Kenta Cho's rRootage with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/abagames/rrootage, github.com/senquack/rRootage-for-Handhelds (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister in them: their own (`ports/rrootage/LICENSES-libraries.txt`) |
+ | Gunroar | Kenta Cho's Gunroar in M-HT's version for D 2 and SDL2, with sukoshi1507's port | github.com/M-HT/gunroar | BSD 2-Clause (the game and the patch) (`ports/gunroar/LICENSES-libraries.txt`) |
+ | Noiz2sa | Kenta Cho's Noiz2sa in ledyba's SDL2 version, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/ledyba/noiz2sa | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML and Boost's smart_ptr: their own (`ports/noiz2sa/LICENSES-libraries.txt`) |
 +| X-Wing | OpenXW with the MiSTer port | github.com/elyosh/OpenXW and github.com/asturur/openxw-mister | GPL 3 |
  | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
  | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
  | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
 diff --git a/ports/README.md b/ports/README.md
-index b8eb71320374a7f6b1631a99d975280fe7a58960..bd52e757e360de99c31a0fbc0944434d4578ec62 100644
+index 3904a343186648dd0e8139703eb9b8a2734a2cda..00041e661f81dfb8ee2100bb293ae27089f04914 100644
 --- a/ports/README.md
 +++ b/ports/README.md
-@@ -49,6 +49,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
- | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
- | [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`3b63814d`) | your installed PC game |
- | [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next (commit `c1ea1c1`), the game's Android build; on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
+@@ -55,6 +55,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
+ | [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
+ | [Cursed Castilla](cursedcastilla/) (`cursedcastilla`) | `cursedcastilla` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | your Steam copy: `data.win` of one build (depot 534291, manifest 8142126060031850682) |
+ | [Bar Hop](barhop/) (`barhop`) | `barhop` | gmloader-next ([`gmloader`](gmloader/), shared) with the game's own GameMaker runner; on the ES2 profile's core | free: Get the game takes the game and GameMaker's runner from PortMaster's port |
 +| [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL | 1993 with B-Wing, 1994 CD or 1998 Windows, separately or together |
  | [Donut Dodo](donutdodo/) (`donutdodo`) | `donutdodo` | Godot 3.5.2 with FRT 2.1.0, [gmcnaught's port](https://github.com/gmcnaught/donut.dodo-mister); on the ES2 profile's core | your copy of the RetroPie Edition (itch.io): `DonutDodo.pck`, one version (SHA-256 in `config/install.c`) |
- | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
- | [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
+ | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
+ | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
 diff --git a/ports/config/config.c b/ports/config/config.c
-index ed63ab291c792d408c84f620a3bd1f480de758b3..3c64faa78365241737003c5da1270211903d428e 100644
+index 7a5dec0f6ed03670211d985d619e5393b7023d85..cb290bfebea725d0c64250816bcfcf07032ace5b 100644
 --- a/ports/config/config.c
 +++ b/ports/config/config.c
-@@ -232,6 +232,9 @@ static const game GAMES[] = {
+@@ -235,6 +235,9 @@ static const game GAMES[] = {
        NULL, NULL },
      { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
        { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
@@ -36,7 +36,7 @@ index ed63ab291c792d408c84f620a3bd1f480de758b3..3c64faa78365241737003c5da1270211
      { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
        { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
      /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
-@@ -3951,6 +3954,8 @@ static int res_ok(int g, int k)
+@@ -4016,6 +4019,8 @@ static int res_ok(int g, int k)
      if (!strcmp(GAMES[g].id, "cavestory"))
          return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                 || !strcmp(RES[k], "1280x720");
@@ -45,7 +45,7 @@ index ed63ab291c792d408c84f620a3bd1f480de758b3..3c64faa78365241737003c5da1270211
      if (!strcmp(GAMES[g].id, "abuse"))
          return !strcmp(RES[k], "640x480");
      /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
-@@ -4030,7 +4035,7 @@ static void size_scan(int g)
+@@ -4110,7 +4115,7 @@ static void size_scan(int g)
   * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
  static int set_own(int g)
  {
@@ -54,7 +54,7 @@ index ed63ab291c792d408c84f620a3bd1f480de758b3..3c64faa78365241737003c5da1270211
                                    "sunstreak", "cashcowdx" };
      const char *id = GAMES[g].id;
      if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
-@@ -9210,6 +9215,10 @@ static const struct { const char *id, *text; } DESCS[] = {
+@@ -9363,6 +9368,10 @@ static const struct { const char *id, *text; } DESCS[] = {
               "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
               "Set resolution, FPS cap and filtering in Options > Video. "
               "https://github.com/asturur/mdk-sdl" },
@@ -66,10 +66,10 @@ index ed63ab291c792d408c84f620a3bd1f480de758b3..3c64faa78365241737003c5da1270211
                         "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                         "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
 diff --git a/ports/config/install.c b/ports/config/install.c
-index 59a64aad662d37ffc8b0cb02915f26e1ca968875..c48e29a100a105662369886e658ea24662ac0e7d 100644
+index 9aad4a1a0a4a113d8070eb5246391db07feae414..4258393c0d8d578455bbee7ec1e6ae719696c49c 100644
 --- a/ports/config/install.c
 +++ b/ports/config/install.c
-@@ -656,6 +656,47 @@ static const rule MDK[] = {
+@@ -778,6 +778,47 @@ static const rule MDK[] = {
  };
  #undef MDK_LEVEL
  #undef MDK_FILE
@@ -117,8 +117,8 @@ index 59a64aad662d37ffc8b0cb02915f26e1ca968875..c48e29a100a105662369886e658ea246
  
  static const rule DARKFORCES[] = {
      R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-@@ -777,6 +818,8 @@ static const game_rules GAMES[] = {
-       "CashCowDX.pck (24,861,488 bytes, unpacked from GOG's Linux installer, where it is in data/noarch/game)"),
+@@ -919,6 +960,8 @@ static const game_rules GAMES[] = {
+       "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
      GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
        "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
 +    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes three editions.",
@@ -126,7 +126,7 @@ index 59a64aad662d37ffc8b0cb02915f26e1ca968875..c48e29a100a105662369886e658ea246
      G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
        "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
  #ifdef PND_OVERLAY
-@@ -1486,6 +1529,17 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1638,6 +1681,17 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
      p->complete = 1;
      int needs = 0, any = 0;
      for (int k = 0; k < g->n; k++) {
@@ -144,7 +144,7 @@ index 59a64aad662d37ffc8b0cb02915f26e1ca968875..c48e29a100a105662369886e658ea246
          needs += g->r[k].need;
          any |= satisfied[k];
          if (g->r[k].need && !satisfied[k]) {
-@@ -2196,7 +2250,7 @@ int install_size_mb(const char *game_id)
+@@ -2379,7 +2433,7 @@ int install_size_mb(const char *game_id)
          { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
          { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
          { "abuse", 170 }, { "homeworld", 320 },
@@ -152,7 +152,7 @@ index 59a64aad662d37ffc8b0cb02915f26e1ca968875..c48e29a100a105662369886e658ea246
 +        { "mdk", 155 }, { "openxw", 800 },
          { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
          { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
-         { "donutdodo", 35 },
+         { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
 diff --git a/ports/config/tests/openxw_install.sh b/ports/config/tests/openxw_install.sh
 new file mode 100644
 index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228ff7edd42
@@ -210,10 +210,10 @@ index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228
 +grep -q "complete 1, missing ''" plan
 +grep -q "/openxw/1994/game.gog" plan
 diff --git a/ports/config/tests/run.sh b/ports/config/tests/run.sh
-index e99961df2d749b378bc03a10c6a3880068cf1dfd..a7cdd2452991b7da974ec4a1f9c10c97f4499340 100644
+index ccaf9b22cadfff391504e249c75e37daf39440e6..fdb75c9ee2848c1ebfddb2759df382ab74f679e8 100644
 --- a/ports/config/tests/run.sh
 +++ b/ports/config/tests/run.sh
-@@ -37,6 +37,7 @@ run hh_install bash tests/hh_install.sh
+@@ -38,6 +38,7 @@ run hh_install bash tests/hh_install.sh
  run openlara_install bash tests/openlara_install.sh
  run homeworld_install bash tests/homeworld_install.sh
  run mdk_install bash tests/mdk_install.sh
@@ -222,27 +222,27 @@ index e99961df2d749b378bc03a10c6a3880068cf1dfd..a7cdd2452991b7da974ec4a1f9c10c97
  run crazytaxi_install bash tests/crazytaxi_install.sh
  run gigawing2_install bash tests/gigawing2_install.sh
 diff --git a/ports/launcher/cores.txt b/ports/launcher/cores.txt
-index c558f200410811f1cc71d440e11b61ff6c1e20ab..2167fe2e679da2921bc03c3578a4420478e69d54 100644
+index 7e392d305969bd99133e27d1d58a60dfe953e791..4779b9b96729a2386977cc47dbfdecb41358f216 100644
 --- a/ports/launcher/cores.txt
 +++ b/ports/launcher/cores.txt
-@@ -47,6 +47,7 @@ p_Voodoo Lights|voodoo-lights|run
- p_Homeworld|homeworld|run
- p_Sunstreak|sunstreak|run
+@@ -51,6 +51,7 @@ p_rRootage|rrootage|run
+ p_Gunroar|gunroar|run
+ p_Noiz2sa|noiz2sa|run
  p_MDK|mdk|run
 +p_X-Wing|openxw|run
  p_Dark Forces|darkforces|run
  p_Pilotwings 64|pilotwings64|run
  p_Lumines|lumines|run
 diff --git a/ports/launcher/pinedrad.sh b/ports/launcher/pinedrad.sh
-index 9fee170e89aba1c46d9995d615c367a33c3b3258..fdacc37efe4c43907c16dc9da9aa43bc54dc090f 100644
+index 58c0a4aba33e227deb36e67e3829e188d0e4a5df..954f5441483d3b10d96e700349468de8ecc776ed 100644
 --- a/ports/launcher/pinedrad.sh
 +++ b/ports/launcher/pinedrad.sh
 @@ -1017,7 +1017,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
  since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
  keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
  if keeps_bit; then
--    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader sunstreak sunstreak-hd donutdodo cashcowdx"
-+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader sunstreak sunstreak-hd donutdodo cashcowdx"
+-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa donutdodo cashcowdx pvz xdelta3"
++    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa donutdodo cashcowdx pvz xdelta3"
      [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
      _pnd_f=
      for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
@@ -6683,7 +6683,7 @@ index 0000000000000000000000000000000000000000..35d6e225884235ad6a3d2494639f6ad6
 +    }
 +}
 diff --git a/release/README.md b/release/README.md
-index 05c344bc2efb5a81aa0ea33a2b05122487976b70..009323a0af509e5632dbcd98f7d7317846a37009 100644
+index 057d6f5addd95dcda6799d4df69783d95d77a8ed..a7cda2eb8449ea1e210e752190a59163abe7162f 100644
 --- a/release/README.md
 +++ b/release/README.md
 @@ -33,6 +33,7 @@ This release has:
@@ -6694,7 +6694,7 @@ index 05c344bc2efb5a81aa0ea33a2b05122487976b70..009323a0af509e5632dbcd98f7d73178
  - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
    decompiled)
  - MDK (MDK SDL, ported by Andrea Bogazzi)
-@@ -298,6 +299,13 @@ MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
+@@ -331,6 +332,13 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
  detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
  https://github.com/Turbochop/pilotwings64-pinedra
  
@@ -6709,7 +6709,7 @@ index 05c344bc2efb5a81aa0ea33a2b05122487976b70..009323a0af509e5632dbcd98f7d73178
  Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
  the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
 diff --git a/release/install.sh b/release/install.sh
-index 55640292eea01c479b6b13bedaa71eeee9aa410c..6b492d67b03111075faf03e4b44ddbebb648561d 100755
+index a8bcb47093146bca6e669a7775f4c9e5c76bedb3..a1e4cbd79076e7873a8a48f3cf840013f6ff43a5 100755
 --- a/release/install.sh
 +++ b/release/install.sh
 @@ -61,7 +61,7 @@ STAGE=$FAT/.pinedra_stage
@@ -6718,6 +6718,6 @@ index 55640292eea01c479b6b13bedaa71eeee9aa410c..6b492d67b03111075faf03e4b44ddbeb
  GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
 -       SuperGeometryDust-pinedra voodoo-lights homeworld mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
 +       SuperGeometryDust-pinedra voodoo-lights homeworld openxw mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
-        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader sunstreak sunstreak-hd donutdodo cashcowdx pinedra-config"
+        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa donutdodo cashcowdx pvz xdelta3 pinedra-config"
  
  say() {
