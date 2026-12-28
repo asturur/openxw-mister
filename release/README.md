@@ -3,7 +3,7 @@
 [PR #126](https://github.com/pinedra-collection/collection/pull/126)
 tracks the unified 1993, 1994 and 1998 port on `asturur/collection:codex/openxw`.
 The [Collection change](pinedra-collection.patch) applies to
-[main at 111f765](https://github.com/pinedra-collection/collection/tree/111f76575096dad14652458278836d7ef0d8e978).
+[main at c898d90](https://github.com/pinedra-collection/collection/tree/c898d90d2df39e575c0ffcfb38328b5dc1e22777).
 The recipe builds only the title. Config supplies the catalogue entry and
 installed-folder importer. The launcher maps `p_X-Wing|openxw|run`.
 The engine source backup stays in this repository.
@@ -15,7 +15,7 @@ Use a fresh destination and a host with Docker, GNU sha256sum and Git.
 
 ```sh
 gh repo clone pinedra-collection/collection build/review
-git -C build/review switch -c codex/openxw 111f76575096dad14652458278836d7ef0d8e978
+git -C build/review switch -c codex/openxw c898d90d2df39e575c0ffcfb38328b5dc1e22777
 git -C build/review apply --index "$PWD/release/pinedra-collection.patch"
 git -C build/review diff --cached --check
 diff -qr -x mister port build/review/ports/openxw
@@ -26,17 +26,25 @@ cmp build/openxw-gl98-mister/openxw build/check/openxw-mister/openxw
 
 On Linux run `bash ports/config/tests/run.sh` inside the Collection checkout.
 After changes, commit the Collection branch and regenerate the patch from the
-backup root with `git -C build/collection diff --binary --full-index 111f76575096dad14652458278836d7ef0d8e978 HEAD > release/pinedra-collection.patch`.
+backup root with `git -C build/collection diff --binary --full-index c898d90d2df39e575c0ffcfb38328b5dc1e22777 HEAD > release/pinedra-collection.patch`.
 
 ## Verification
 
 The standalone build uses runtime 0.5.83. The updated Collection recipe
 built with its pinned 0.5.86 runtime, with a 640 × 480 first start for CRTs. The Collection
 build used pre-fetched Git repositories and the verified runtime archive.
-Config cross-linked for ARM. All 56 Linux host tests passed, including
-the installer test for all three editions. The importer also ran with disposable copies of
-the three GOG installations. The packaged ARM game validated all three
-installed editions using the emulated GL driver.
+Config cross-linked for ARM. All 59 Linux host tests passed, including
+the installer test for all three editions. In ARM emulation, Config's installer
+and innoextract unpacked the 1998 GOG setup, added the 1993 B-Wing folder
+and then imported the 1994 game.gog. OpenXW validated the installed editions
+after each step. The packaged launcher enabled the FPS overlay variable,
+started at 640 × 480 by default and honored a 720 × 540 choice. Config
+reset a saved 1440 × 1080 mode to 640 × 480 before relaunch.
+
+Offline ARM tests covered keeping the previous pilot after a short write,
+replacing it on a successful save, and leaving settings or exiting the
+game with a read-only user folder. Check the exFAT shortcut and on-screen FPS
+counter on MiSTer during hardware testing.
 
 The 2D asset option covers rooms and cockpits. The OpenXW settings panel
 always uses nearest sampling. Offline ARM captures check room and settings

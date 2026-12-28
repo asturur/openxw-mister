@@ -55,6 +55,9 @@ folder alone. Use the same flight engine to resume a saved mission or replay.
 
 ### Settings and controls
 
+You need a keyboard to register your first pilot. A pad covers the common
+flight controls. Keep the keyboard handy for extra commands.
+
 Press **F11** or **Select/Back** to open settings. **Esc** also works in
 ordinary menus and live flight. Dialogs, text entry and the recorder keep
 their own Esc behavior. **Start** pauses and resumes flight with the
@@ -102,8 +105,9 @@ If a display cannot show a mode, remove the `output_height` entry under
   returns to the cockpit. **Game → Exit game** asks for confirmation.
 
 The [Collection recipe](port/README.md) in
-[draft PR #126](https://github.com/pinedra-collection/collection/pull/126)
-uses `games/pinedra/openxw/` with year folders. Its installer moves files
+[PR #126](https://github.com/pinedra-collection/collection/pull/126)
+uses `games/pinedra/openxw/` with year folders. It also accepts the 1998
+GOG Windows setup and 1994 `game.gog` directly. Its installer moves files
 from staging. Use copies. See [reproduction notes](release/README.md).
 The earlier DOS-only build remains available with `bash scripts/package.sh dos`
 and `bash scripts/test.sh`.
@@ -324,6 +328,8 @@ bash scripts/capture-gl98.sh pointer
 bash scripts/capture-gl98.sh filter
 bash scripts/capture-gl98.sh nearest
 bash scripts/capture-gl98.sh settings
+bash scripts/capture-gl98.sh pilot
+bash scripts/capture-gl98.sh savefail
 bash scripts/capture-gl98.sh pad
 bash scripts/capture-gl98.sh bindings
 bash scripts/capture-gl98.sh axes

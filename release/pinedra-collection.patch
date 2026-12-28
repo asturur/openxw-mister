@@ -1,20 +1,20 @@
 diff --git a/NOTICE.md b/NOTICE.md
-index 5cf4294830be104819358c340c90fb361ab426f7..f0c28656bd50be12b8a072289c68fdff70c4cfc5 100644
+index 276bd6c407fff1e716e46336a3ba967f5855edf3..89c4dabeec817a23460d36aac67206ab02919548 100644
 --- a/NOTICE.md
 +++ b/NOTICE.md
-@@ -32,6 +32,7 @@ folder. The patches are changes to those projects and are under the same licence
- | rRootage | Kenta Cho's rRootage with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/abagames/rrootage, github.com/senquack/rRootage-for-Handhelds (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister in them: their own (`ports/rrootage/LICENSES-libraries.txt`) |
- | Gunroar | Kenta Cho's Gunroar in M-HT's version for D 2 and SDL2, with sukoshi1507's port | github.com/M-HT/gunroar | BSD 2-Clause (the game and the patch) (`ports/gunroar/LICENSES-libraries.txt`) |
- | Noiz2sa | Kenta Cho's Noiz2sa in ledyba's SDL2 version, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/ledyba/noiz2sa | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML and Boost's smart_ptr: their own (`ports/noiz2sa/LICENSES-libraries.txt`) |
+@@ -35,6 +35,7 @@ folder. The patches are changes to those projects and are under the same licence
+ | TUMIKI Fighters | Kenta Cho's TUMIKI Fighters in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/tumiki_fighters, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/tumiki/LICENSES-libraries.txt`) |
+ | PARSEC47 | Kenta Cho's PARSEC47 in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/parsec47, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/parsec47/LICENSES-libraries.txt`) |
+ | Torus Trooper | Kenta Cho's Torus Trooper in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/torus_trooper, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/torustrooper/LICENSES-libraries.txt`) |
 +| X-Wing | OpenXW with the MiSTer port | github.com/elyosh/OpenXW and github.com/asturur/openxw-mister | GPL 3 |
  | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
  | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
  | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
 diff --git a/ports/README.md b/ports/README.md
-index 3904a343186648dd0e8139703eb9b8a2734a2cda..00041e661f81dfb8ee2100bb293ae27089f04914 100644
+index f617f5279ac0225dbaba1cf70bc5eedc1e52772c..8ddbae2c6fbdc834c1c304708ee4a2d3c203d3dd 100644
 --- a/ports/README.md
 +++ b/ports/README.md
-@@ -55,6 +55,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
+@@ -58,6 +58,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
  | [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
  | [Cursed Castilla](cursedcastilla/) (`cursedcastilla`) | `cursedcastilla` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | your Steam copy: `data.win` of one build (depot 534291, manifest 8142126060031850682) |
  | [Bar Hop](barhop/) (`barhop`) | `barhop` | gmloader-next ([`gmloader`](gmloader/), shared) with the game's own GameMaker runner; on the ES2 profile's core | free: Get the game takes the game and GameMaker's runner from PortMaster's port |
@@ -23,38 +23,104 @@ index 3904a343186648dd0e8139703eb9b8a2734a2cda..00041e661f81dfb8ee2100bb293ae270
  | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
  | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
 diff --git a/ports/config/config.c b/ports/config/config.c
-index 7a5dec0f6ed03670211d985d619e5393b7023d85..cb290bfebea725d0c64250816bcfcf07032ace5b 100644
+index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf0ed2294c 100644
 --- a/ports/config/config.c
 +++ b/ports/config/config.c
 @@ -235,6 +235,9 @@ static const game GAMES[] = {
        NULL, NULL },
      { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
        { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
-+    { "openxw", "Star Wars: X-Wing", "openxw", "run", "openxw", "OpenXW",
-+      { "1998/IVFiles/XWING.OPT", "1994", "1993/RESOURCE/BMISSION.LFD" }, { "1998", "1994 CD", "1993" }, "",
++    { "openxw", "Star Wars - X-Wing", "openxw", "run", "openxw", "OpenXW",
++      { "1998/XWINGCD/TALK/ACKBAR/ACKBAR.P02", "1994/game.gog", "1993/TOUR5.XID" }, { "1998", "1994 CD", "1993" }, "",
 +      "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
      { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
        { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
      /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
-@@ -4016,6 +4019,8 @@ static int res_ok(int g, int k)
+@@ -744,8 +747,11 @@ static void games_scan(void)
+         snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
+         ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
+         gs[i].data = -1;
++        int xw = !strcmp(GAMES[i].id, "openxw");
++        if (xw)
++            gmask[i] = install_openxw_versions(gdata[i]);
+         for (int k = 0; k < 3 && GAMES[i].data[k]; k++)
+-            if (data_exists(i, GAMES[i].data[k])) {
++            if (xw ? (gmask[i] & (1u << k)) != 0 : data_exists(i, GAMES[i].data[k])) {
+                 gs[i].data = k;
+                 break;
+             }
+@@ -2308,6 +2314,8 @@ static int del_spawn(int go)
+  * shareware episode or Quake II's demo) */
+ static int data_in_folder(int h)
+ {
++    if (!strcmp(GAMES[h].id, "openxw"))
++        return gmask[h] != 0;   /* the CD can also be installed as extracted files */
+     char p[1100];
+     for (int k = 0; k < 3 && GAMES[h].data[k]; k++) {
+         snprintf(p, sizeof p, "%.511s/%s", gdata[h], GAMES[h].data[k]);
+@@ -4090,6 +4098,9 @@ static int res_ok(int g, int k)
      if (!strcmp(GAMES[g].id, "cavestory"))
          return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                 || !strcmp(RES[k], "1280x720");
 +    if (!strcmp(GAMES[g].id, "openxw"))
-+        return !strcmp(RES[k], "640x480");
++        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
++               || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1440x1080");
      if (!strcmp(GAMES[g].id, "abuse"))
          return !strcmp(RES[k], "640x480");
      /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
-@@ -4110,7 +4115,7 @@ static void size_scan(int g)
+@@ -4190,7 +4201,7 @@ static void size_scan(int g)
   * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
  static int set_own(int g)
  {
 -    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "lumines", "lumines2",
 +    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "openxw", "darkforces", "pilotwings64", "lumines", "lumines2",
-                                   "sunstreak", "cashcowdx" };
+                                   "sunstreak", "cashcowdx", "tumiki", "parsec47", "torustrooper" };
      const char *id = GAMES[g].id;
      if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
-@@ -9363,6 +9368,10 @@ static const struct { const char *id, *text; } DESCS[] = {
+@@ -4938,6 +4949,12 @@ static int save_game(int g)
+     return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, addon_want(g) && addon_sel[g][0] ? extra : NULL);
+ }
+ 
++static int fixed_modes(int g)
++{
++    const char *id = GAMES[g].id;
++    return !strcmp(id, "mdk") || !strcmp(id, "darkforces") || !strcmp(id, "openxw");
++}
++
+ /* the size RES[n] (p240: as 640 x 240) into the game's file or Pinedra's settings (the Resolution
+  * row's menu) */
+ static int size_set(int g, int n, int p240)
+@@ -4948,8 +4965,8 @@ static int size_set(int g, int n, int p240)
+     char d[1024];
+     game_dir(g, d, sizeof d);
+     int rw = w, rh = h;
+-    /* MDK and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
+-    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "darkforces"))
++    /* Let the driver scale fixed modes into the visible area. */
++    if (!fixed_modes(g))
+         pnd_area_window(&rw, &rh, area_pct());
+     int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
+     if (r < 0)
+@@ -4969,7 +4986,7 @@ static void area_games(void)
+ {
+     for (int g = 0; g < NGAMES; g++) {
+         gsize *z = &gsz[g];
+-        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
++        if (fixed_modes(g))
+             continue;
+         int rw = z->w, rh = z->h;
+         pnd_area_window(&rw, &rh, area_pct());
+@@ -5879,7 +5896,8 @@ static void install_state(void)
+         /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
+          * alone, no install folder */
+         can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
+-                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g));
++                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g) ||
++                       (!strcmp(GAMES[g].id, "openxw") && gmask[g] != 7u));
+         found_inst[g] = found_usb[g] = 0;
+         addon_inst[g] = 0;
+         if (can_inst[g] && install_known(GAMES[g].id)) {
+@@ -9474,6 +9492,10 @@ static const struct { const char *id, *text; } DESCS[] = {
               "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
               "Set resolution, FPS cap and filtering in Options > Video. "
               "https://github.com/asturur/mdk-sdl" },
@@ -65,11 +131,107 @@ index 7a5dec0f6ed03670211d985d619e5393b7023d85..cb290bfebea725d0c64250816bcfcf07
      { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
                         "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                         "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
+@@ -9980,6 +10002,14 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
+     /* what its data is; gibletto's ports: the versions there */
+     char kinds[128];
+     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
++    if (!strcmp(GAMES[g].id, "openxw") && gmask[g]) {
++        kinds[0] = 0;
++        for (int k = 0; k < 3; k++)
++            if (gmask[g] & (1u << k))
++                snprintf(kinds + strlen(kinds), sizeof kinds - strlen(kinds), "%s%s",
++                         *kinds ? ", " : "", GAMES[g].kind[k]);
++        kd = kinds;
++    }
+     if (vr2_two(g) >= 0 && gmask[g] == 3u)
+         kd = "Arcade (NAOMI) and Dreamcast";
+     if (main_game(g) && gs[g].data >= 0) {
+diff --git a/ports/config/gamecfg.c b/ports/config/gamecfg.c
+index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940bbd0cbab4 100644
+--- a/ports/config/gamecfg.c
++++ b/ports/config/gamecfg.c
+@@ -12,6 +12,7 @@
+ enum {
+     CVAR,                       /* [set |seta ]name "value" (the Quakes) */
+     INI,                        /* name=value */
++    XW_YAML,                    /* OpenXW's pinedra.output_height (4:3) */
+     PERSIST,                    /* persistent extern INDEX name=(INDEX)value; */
+ };
+ 
+@@ -65,6 +66,7 @@ static const gcfg CFGS[] = {
+     { "q3", { "home/baseq3/q3config.cfg", "home/demoq3/q3config.cfg" }, CVAR, "seta ", "r_customwidth",
+       "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 },
+     Q3("teamarena", "home/missionpack/q3config.cfg"),
++    { "openxw", { "user/config.yaml" }, XW_YAML, "", NULL, "output_height", NULL, NULL, 0, 0 },
+     { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
+     { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
+ #ifdef PND_OVERLAY
+@@ -117,11 +119,23 @@ static char *load(const char *path, size_t *len)
+ static int find(const char *buf, const gcfg *c, const char *key, size_t *s, size_t *e)
+ {
+     size_t kl = strlen(key);
++    int pinedra = 0;
+     for (const char *l = buf; *l;) {
+         const char *end = l + strcspn(l, "\r\n"), *p = l, *v = NULL, *ve = NULL;
+         while (p < end && (*p == ' ' || *p == '\t'))
+             p++;
+-        if (c->fmt == CVAR) {
++        if (c->fmt == XW_YAML) {
++            /* Aeron emits a two-space indent per level. Keep comments and
++             * identically named keys in other maps untouched. */
++            if (p == l && p < end && *p != '#')
++                pinedra = !strncmp(p, "pinedra:", 8);
++            if (pinedra && p - l == 2 && end - p > (long)kl && !strncmp(p, key, kl) && p[kl] == ':') {
++                v = p + kl + 1;
++                while (v < end && (*v == ' ' || *v == '\t'))
++                    v++;
++                ve = v + strcspn(v, " \t#\r\n");
++            }
++        } else if (c->fmt == CVAR) {
+             if (!strncmp(p, "set", 3) && (p[3] == ' ' || (p[3] && strchr("asu", p[3]) && p[4] == ' ')))
+                 for (p += 3; p < end && *p != ' '; p++)
+                     ;
+@@ -176,9 +190,24 @@ static void path_of(char *p, size_t n, const char *dir, const char *id, int data
+     snprintf(p, n, "%s/%s", dir, gamecfg_file(id, data));
+ }
+ 
++static int xw_height(int h)
++{
++    return h == 480 || h == 540 || h == 600 || h == 720 || h == 960 || h == 1080;
++}
++
+ /* what gamecfg_read says of buf */
+ static int size_in(const char *buf, const gcfg *c, int *w, int *h)
+ {
++    if (c->fmt == XW_YAML) {
++        size_t s, e;
++        int n = 0;
++        if (!find(buf, c, c->h, &s, &e))
++            return 0;
++        if (sscanf(buf + s, "%5d%n", h, &n) != 1 || s + n != e || !xw_height(*h))
++            return -1;
++        *w = *h * 4 / 3;
++        return 1;
++    }
+     /* MDK SDL stores both dimensions in a single key. */
+     if (c->w && !c->h) {
+         size_t s, e;
+@@ -268,6 +297,10 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
+     char *buf = load(p, &len);
+     if (!buf)
+         return 0;
++    if (c->fmt == XW_YAML && (!xw_height(h) || w != h * 4 / 3)) {
++        free(buf);
++        return -1;
++    }
+     if (!size_in(buf, c, &ow, &oh)) {
+         free(buf);
+         return 0;
 diff --git a/ports/config/install.c b/ports/config/install.c
-index 9aad4a1a0a4a113d8070eb5246391db07feae414..4258393c0d8d578455bbee7ec1e6ae719696c49c 100644
+index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be6ea87780 100644
 --- a/ports/config/install.c
 +++ b/ports/config/install.c
-@@ -778,6 +778,47 @@ static const rule MDK[] = {
+@@ -833,6 +833,59 @@ static const rule MDK[] = {
  };
  #undef MDK_LEVEL
  #undef MDK_FILE
@@ -90,9 +252,12 @@ index 9aad4a1a0a4a113d8070eb5246391db07feae414..4258393c0d8d578455bbee7ec1e6ae71
 +static const long long xw_cd_sizes[] = { 89526528, 0 };
 +enum { XW_CD_IMAGE = 0 };
 +static const rule OPENXW[] = {
-+    [XW_CD_IMAGE] = RS(xw_cd_sizes, "1994", "game.gog", "1994", 0, 1, PAK_ANY, NULL, NULL),
++    [XW_CD_IMAGE] = RS(xw_cd_sizes, "", "game.gog", "1994", 0, 1, PAK_ANY, NULL, NULL),
 +    XW_DOS("1993"),
 +    XW("1993", "SMALL.FNT", 0),
++    XW("1993", "SHIP1.XID", 1), XW("1993", "SHIP2.XID", 1),
++    XW("1993", "SHIP3.XID", 1), XW("1993", "SHIP4.XID", 1),
++    XW("1993", "TOUR1.XID", 1), XW("1993", "TOUR2.XID", 1), XW("1993", "TOUR3.XID", 1),
 +    XW("1993/RESOURCE", "BMISSION.LFD", 1), XW("1993", "TOUR5.XID", 1),
 +    XW_DOS("1994"),
 +    XW("1994/RESOURCE", "BLAST.LFD", 1), XW("1994/RESOURCE", "SFX.LFD", 1),
@@ -102,14 +267,23 @@ index 9aad4a1a0a4a113d8070eb5246391db07feae414..4258393c0d8d578455bbee7ec1e6ae71
 +    XW("1994/RESOURCE", "INMUSIC.LFD", 1), XW("1994/RESOURCE", "MISSIONS.LFD", 1),
 +    XW("1994/RESOURCE", "MAINMENU.LFD", 1), XW("1994/CLASSIC", "*.*", 1),
 +    XW("1998/IVFiles", "XWING.OPT", 1), XW("1998/IVFiles", "*.OPT", 0),
-+    XW("1998/IVFiles", "*.ACT", 0), XW("1998/IVFiles", "*.LST", 1),
++    XW("1998/IVFiles", "*.ACT", 0), XW("1998/IVFiles", "*.LST", 0),
++    XW("1998/IVFiles", "SPEC320.LST", 1), XW("1998/IVFiles", "SPEC640.LST", 1),
++    XW("1998/IVFiles", "SPEC2320.LST", 1), XW("1998/IVFiles", "SPEC2640.LST", 1),
++    XW("1998/IVFiles", "SPEC3320.LST", 1), XW("1998/IVFiles", "SPEC3640.LST", 1),
++    XW("1998/IVFiles", "DSTAR320.LST", 1), XW("1998/IVFiles", "DSTAR640.LST", 1),
 +    XW("1998/X-Wing Data", "*.XID", 1), XW("1998/X-Wing Data", "*.FNT", 1),
-+    XW("1998/X-Wing Data", "VGA.PAC", 1), XW("1998/X-Wing Data/CP640", "*.PNL", 1),
++    XW("1998/X-Wing Data", "VGA.PAC", 1), XW("1998/X-Wing Data/CP640", "*.PNL", 0),
++    XW("1998/X-Wing Data/CP640", "XWINGP.PNL", 1), XW("1998/X-Wing Data/CP640", "YWINGP.PNL", 1),
++    XW("1998/X-Wing Data/CP640", "AWINGP.PNL", 1), XW("1998/X-Wing Data/CP640", "BWINGP.PNL", 1),
++    XW("1998/X-Wing Data/CP640", "PARTS.PNL", 1),
 +    XW("1998/X-Wing Data/CP640", "*.LFD", 0), XW("1998/X-Wing Data/CP640", "*.INT", 0),
-+    XW("1998/X-Wing Data/RESOURCE", "*.ICO", 0),
-+    XW("1998/X-Wing Data/RESOURCE", "*.LFD", 1), XW("1998/X-Wing Data/MISSION", "*.*", 1),
-+    XW("1998/X-Wing Data/CLASSIC", "*.*", 1), XW("1998/XWINGCD/MUSIC", "*.WAV", 1),
-+    XW("1998/XWINGCD/TALK/ACKBAR", "*.*", 1), XW("1998/XWINGCD/TALK/DODONNA", "*.*", 0),
++    XW("1998/X-Wing Data/RESOURCE", "*.ICO", 0), XW("1998/X-Wing Data/RESOURCE", "*.LFD", 0),
++    XW("1998/X-Wing Data/RESOURCE", "MAINMENU.LFD", 1), XW("1998/X-Wing Data/RESOURCE", "XWING.LFD", 1),
++    XW("1998/X-Wing Data/RESOURCE", "BLAST.LFD", 1), XW("1998/X-Wing Data/MISSION", "*.*", 1),
++    XW("1998/X-Wing Data/CLASSIC", "*.*", 1), XW("1998/XWINGCD/MUSIC", "*.WAV", 0),
++    XW("1998/XWINGCD/MUSIC", "MAINMENU.WAV", 1), XW("1998/XWINGCD/TALK/ACKBAR", "ACKBAR.P02", 1),
++    XW("1998/XWINGCD/TALK/ACKBAR", "*.*", 0), XW("1998/XWINGCD/TALK/DODONNA", "*.*", 0),
 +    XW("1998/XWINGCD/X-WING DATA/RESOURCE", "*.LFD", 0),
 +};
 +#undef XW_DOS
@@ -117,55 +291,194 @@ index 9aad4a1a0a4a113d8070eb5246391db07feae414..4258393c0d8d578455bbee7ec1e6ae71
  
  static const rule DARKFORCES[] = {
      R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-@@ -919,6 +960,8 @@ static const game_rules GAMES[] = {
+@@ -974,6 +1027,9 @@ static const game_rules GAMES[] = {
        "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
      GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
        "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
-+    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes three editions.",
-+      "one or more folders named 1993 (B-Wing), 1994 (game.gog or CD files) or 1998 (Windows)"),
++    GS("openxw", OPENXW, "setup_star_warstm_x-wing_(1998)_1.0_(46351).exe",
++      "X-Wing Special Edition on GOG and Steam includes three editions.",
++      "the 1994 game.gog or folders named 1993 (B-Wing), 1994 (CD files) or 1998 (Windows)"),
      G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
        "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
  #ifdef PND_OVERLAY
-@@ -1638,6 +1681,17 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1383,6 +1439,54 @@ static int dst_has(const char *dir, const char *name)
+     return r;
+ }
+ 
++/* Use the same requirements for Launch and Install. A directory or the first
++ * file copied during an interrupted install does not make an edition playable. */
++static unsigned xw_bit(const rule *r)
++{
++    return r->dest[3] == '8' ? 1u : r->dest[3] == '4' ? 2u : 4u;
++}
++
++static int xw_has(const char *dir, const rule *r)
++{
++    struct stat st;
++    char path[PATHLEN + 300];
++    if (!strchr(r->pattern, '*')) {
++        snprintf(path, sizeof path, "%s/%s", dir, r->pattern);
++        return !stat(path, &st) && S_ISREG(st.st_mode) && (!r->sizes || st.st_size == r->sizes[0]);
++    }
++    DIR *d = opendir(dir);
++    if (!d)
++        return 0;
++    struct dirent *e;
++    int found = 0;
++    while (!found && (e = readdir(d))) {
++        if (fnmatch(r->pattern, e->d_name, FNM_CASEFOLD | FNM_PERIOD))
++            continue;
++        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
++        found = !stat(path, &st) && S_ISREG(st.st_mode);
++    }
++    closedir(d);
++    return found;
++}
++
++unsigned install_openxw_versions(const char *dir)
++{
++    unsigned mask = 7u;
++    char path[PATHLEN];
++    snprintf(path, sizeof path, "%s/1994", dir);
++    int image = xw_has(path, &OPENXW[XW_CD_IMAGE]);
++    for (size_t i = 0; i < sizeof OPENXW / sizeof OPENXW[0]; i++) {
++        const rule *r = &OPENXW[i];
++        unsigned bit = xw_bit(r);
++        if (!r->need || !(mask & bit) || (image && bit == 2u))
++            continue;
++        snprintf(path, sizeof path, "%s/%s", dir, r->dest);
++        if (!xw_has(path, r))
++            mask &= ~bit;
++    }
++    return mask;
++}
++
+ /* whether the directory path ends in the anchor's components (any case) */
+ static int ends_with_ci(const char *dir, const char *anchor)
+ {
+@@ -1677,13 +1781,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+ {
+     char gdir[PATHLEN];
+     game_path(gdir, sizeof gdir, root, dir);
++    unsigned xw_supplied = 0;
++    int xw_setup[MAXSETUP] = {0};
++    /* Other space sims also have IVFiles. Only relax the year prefix for
++     * an installer that contains X-Wing's own data directory. */
++    if (g->r == OPENXW)
++        for (int i = 0; i < nfl; i++)
++            if (fl[i].inst >= 0 && !strncasecmp(fl[i].inner, "X-Wing Data/", 12))
++                xw_setup[fl[i].inst] = 1;
+     int satisfied[g->n + 1];
+     memset(satisfied, 0, sizeof satisfied);
+     for (int k = 0; k < g->n; k++) {
+         const rule *r = &g->r[k];
+         char ddir[PATHLEN];
+         snprintf(ddir, sizeof ddir, "%s%s%s", gdir, *r->dest ? "/" : "", r->dest);
+-        if (r->pattern && r->need && dst_has(ddir, r->pattern))
++        if (g->r == OPENXW)
++            satisfied[k] = (r->need || k == XW_CD_IMAGE) && xw_has(ddir, r);
++        else if (r->pattern && r->need && dst_has(ddir, r->pattern))
+             satisfied[k] = 1;
+         char **bases = NULL;
+         int nb = 0;
+@@ -1729,6 +1843,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+                 int placed = ends_with_ci(parent, r->anchor) && (!r->beside || beside_ok(parent, r->beside)) &&
+                              (r->pak == PAK_ANY ||
+                               (fl[i].inst >= 0 ? setups[fl[i].inst].kind : pak_kind(fl[i].path)) == r->pak);
++                /* Match GOG's top-level directories exactly. XWINGCD has its own
++                 * X-WING DATA/RESOURCE/MAINMENU.LFD beside the game's copy. */
++                if (g->r == OPENXW && fl[i].inst >= 0 && xw_setup[fl[i].inst] && !strncmp(r->anchor, "1998/", 5)) {
++                    const char *dir98 = r->anchor + 5;
++                    const char *last = strrchr(fl[i].inner, '/');
++                    if (last && (size_t)(last - fl[i].inner) == strlen(dir98) &&
++                        !strncasecmp(fl[i].inner, dir98, strlen(dir98)))
++                        placed = 1;
++                }
+                 if (r->sizes) {         /* a file of the name and another size is not the rule's at all */
+                     const long long *z = r->sizes;
+                     while (*z && *z != fl[i].size)
+@@ -1779,6 +1902,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+                 continue;
+             int had = p->nfiles;
+             add(p, &fl[i], dst);
++            if (g->r == OPENXW && p->nfiles > had)
++                xw_supplied |= xw_bit(r);
+             if (r->shared && p->nfiles > had && fl[i].inst < 0)
+                 p->files[had].keep = 1;
+             if (pass && p->nfiles > had)
+@@ -1804,6 +1929,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+     }
+     if (keep)
+         return;
++    /* An interrupted edition must not block adding an unrelated one.
++     * A CD image stands alone and needs none of the extracted CD files. */
++    if (g->r == OPENXW) {
++        p->complete = xw_supplied != 0;
++        for (int k = 0; k < g->n; k++) {
++            const rule *r = &g->r[k];
++            unsigned bit = xw_bit(r);
++            if (!r->need || satisfied[k] || !(xw_supplied & bit) || (bit == 2u && satisfied[XW_CD_IMAGE]))
++                continue;
++            p->complete = 0;
++            size_t len = strlen(p->missing);
++            if (len + strlen(r->dest) + strlen(r->pattern) + 4 <= sizeof p->missing)
++                snprintf(p->missing + len, sizeof p->missing - len, "%s%s/%s",
++                         len ? ", " : "", r->dest, r->pattern);
++        }
++        return;
++    }
      p->complete = 1;
      int needs = 0, any = 0;
      for (int k = 0; k < g->n; k++) {
-+        /* Only check editions the player supplied. A CD image stands
-+         * alone and needs none of the extracted CD files. */
-+        if (g->r == OPENXW && g->r[k].need) {
-+            const char *year = g->r[k].dest;
-+            int present = 0;
-+            for (int j = 0; j < g->n; j++)
-+                if (satisfied[j] && !strncmp(year, g->r[j].dest, 4))
-+                    present = 1;
-+            if (!present || (satisfied[XW_CD_IMAGE] && !strncmp(year, "1994", 4)))
-+                continue;
-+        }
-         needs += g->r[k].need;
-         any |= satisfied[k];
-         if (g->r[k].need && !satisfied[k]) {
-@@ -2379,7 +2433,7 @@ int install_size_mb(const char *game_id)
+@@ -2672,7 +2814,7 @@ int install_size_mb(const char *game_id)
          { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
          { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
          { "abuse", 170 }, { "homeworld", 320 },
 -        { "mdk", 155 },
-+        { "mdk", 155 }, { "openxw", 800 },
++        { "mdk", 155 }, { "openxw", 262 },
          { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
          { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
          { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
+diff --git a/ports/config/install.h b/ports/config/install.h
+index 4ecacf73147f601653e0c6db3fe4c7031d2f9f9b..2cd9f6c50a611c0aacc74a7451031bcbe0256dbe 100644
+--- a/ports/config/install.h
++++ b/ports/config/install.h
+@@ -6,6 +6,10 @@
+ #define INSTALL_H
+ 
+ #include <stdatomic.h>
++#include <stddef.h>
++
++/* Installed X-Wing editions in catalogue order: 1998, 1994 CD, 1993. */
++unsigned install_openxw_versions(const char *dir);
+ 
+ #define INST_MAX 8              /* setup files in one plan */
+ #define INST_CDS 3              /* CD images in one plan: Quake's and its two packs' */
 diff --git a/ports/config/tests/openxw_install.sh b/ports/config/tests/openxw_install.sh
 new file mode 100644
-index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228ff7edd42
+index 0000000000000000000000000000000000000000..ee35650a08afb46acb77d5236626bfef26354596
 --- /dev/null
 +++ b/ports/config/tests/openxw_install.sh
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,109 @@
 +#!/bin/bash
 +set -eu
 +cd "$(dirname "$0")/.."
 +T=$(mktemp -d "${TMPDIR:-/tmp}/openxw.XXXXXX")
 +trap 'rm -rf "$T"' EXIT
 +${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
-+mkdir -p "$T"/{tools,openxw,install/other,install/1994/{Resource,cp,mission,classic}}
++${CC:-cc} -O1 -o "$T/openxwcfg" tests/openxwcfg.c
++cat > "$T/versions.c" <<'EOF'
++#include "install.h"
++#include <stdio.h>
++int main(int argc, char **argv) { printf("%u\n", install_openxw_versions(argv[1])); }
++EOF
++${CC:-cc} -O1 -w -I. -o "$T/versions" "$T/versions.c" install.c tr1psx.c -lpthread
++versions() { test "$("$T/versions" "$T/openxw")" = "$1"; }
++mkdir -p "$T"/{tools,openxw/{1994,1998/IVFiles,user},install/other,install/1994/{Resource,cp,mission,classic}}
++cd "$T/openxw"
++"$T/openxwcfg"
++touch 1998/IVFiles/XWING.OPT
++versions 0
 +cd "$T/install/1994"
 +touch Resource/{mainmenu,blast,sfx,speech,xwing,species,adlib,roland,gmidi,lgmusic,tlmusic,inmusic,missions,intro}.lfd
 +touch Resource/bwing.cft cp/{xwing,ywing,awing,bwing}{p.pnl,.int} cp/{parts,camerap}.pnl cp/{camera,film}.lfd
@@ -173,7 +486,7 @@ index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228
 +plan() { "$T/insttest" "$T" openxw openxw "$T/tools" "$@" > "$T/plan"; }
 +mv cp/bwing.int "$T/held"
 +plan
-+grep -q "complete 0, missing 'BWING.INT'" "$T/plan" || { cat "$T/plan"; exit 1; }
++grep -q "complete 0, missing '1994/CP/BWING.INT'" "$T/plan" || { cat "$T/plan"; exit 1; }
 +mv "$T/held" cp/bwing.int
 +plan install
 +grep -q "complete 1, missing ''" "$T/plan"
@@ -182,15 +495,60 @@ index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228
 +test -f "$T/openxw/1994/CLASSIC/TEST.XWI"
 +test ! -e "$T/openxw/UNUSED.XID"
 +
++versions 2
 +# Floppy resources with the same names land alongside the CD, never on top.
 +cp -R "$T/openxw/1994" "$T/install/1993"
 +echo floppy > "$T/install/1993/RESOURCE/INTRO.LFD"
 +touch "$T/install/1993/"{RESOURCE/bmission.lfd,tour5.xid,TOPACE.PLT}
++plan
++grep -q "complete 0, missing '1993/SHIP1.XID" "$T/plan"
++grep -q "1993/TOUR3.XID" "$T/plan"
++touch "$T/install/1993/"{SHIP{1..4},TOUR{1..3}}.XID
++plan install
++versions 6
 +mkdir -p "$T/install/1998/"{IVFiles,"X-Wing Data"/{RESOURCE,MISSION,CLASSIC,CP640},XWINGCD/{MUSIC,TALK/ACKBAR}}
 +cd "$T/install/1998"
 +touch IVFiles/{xwing.opt,spec640.lst} "X-Wing Data"/{tiny.fnt,ship1.xid,vga.pac,CP640/xwingp.pnl,RESOURCE/mainmenu.lfd,MISSION/m.xwi,CLASSIC/c.xwi}
 +touch XWINGCD/{MUSIC/mainmenu.wav,TALK/ACKBAR/ackbar.p02}
++plan
++grep -q "complete 0, missing '1998/IVFiles/SPEC320.LST" "$T/plan"
++touch IVFiles/{spec,spec2,spec3,dstar}{320,640}.lst
++plan
++grep -q '1998/X-Wing Data/CP640/YWINGP.PNL' "$T/plan"
++touch "X-Wing Data"/{CP640/{ywingp,awingp,bwingp,parts}.pnl,RESOURCE/{xwing,blast}.lfd}
++mv XWINGCD/MUSIC/mainmenu.wav "$T/held"
++plan
++grep -q "complete 0, missing '1998/XWINGCD/MUSIC/MAINMENU.WAV'" "$T/plan"
++mv "$T/held" XWINGCD/MUSIC/mainmenu.wav
++
++# The Windows GOG setup lacks the 1998 wrapper.
++echo '1 XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD' > "$T/list"
++find . -type f -printf '1 %P\n' >> "$T/list"
++cat > "$T/tools/innoextract" <<'EOF'
++#!/bin/sh
++case "$*" in
++    *setup_other.exe*) echo '1 IVFiles/UNRELATED.OPT' ;;
++    *) cat "$(dirname "$0")/../list" ;;
++esac
++EOF
++chmod +x "$T/tools/innoextract"
++cd "$T"
++mv install/1998 extracted
++touch install/setup_xwing.exe install/setup_other.exe
++plan
++grep -q "complete 1, missing '', setups 1" plan
++if grep -q UNRELATED.OPT plan; then exit 1; fi
++grep -q "/openxw/1998/X-Wing Data/CP640/YWINGP.PNL" plan
++grep -qi '^  X-Wing Data/RESOURCE/mainmenu.lfd -> /openxw/1998/X-Wing Data/RESOURCE/MAINMENU.LFD' plan
++grep -q 'XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD -> /openxw/1998/XWINGCD/' plan
++mv install/setup_xwing.exe .
++mv extracted install/1998
 +plan install
++versions 7
++mv openxw/1998/IVFiles/DSTAR640.LST install/1998/IVFiles/
++versions 6
++plan install
++versions 7
 +grep -q "complete 1, missing ''" "$T/plan"
 +grep -q floppy "$T/openxw/1993/RESOURCE/INTRO.LFD"
 +test ! -s "$T/openxw/1994/RESOURCE/INTRO.LFD"
@@ -205,12 +563,47 @@ index 0000000000000000000000000000000000000000..1354cdb58b372e19b2a146537b20a228
 +touch install/1994/game.gog
 +plan
 +grep -q "complete 0" plan
-+truncate -s 89526528 install/1994/game.gog
-+plan
++mv install/1994/game.gog install/
++truncate -s 89526528 install/game.gog
++plan install
++versions 2
 +grep -q "complete 1, missing ''" plan
 +grep -q "/openxw/1994/game.gog" plan
+diff --git a/ports/config/tests/openxwcfg.c b/ports/config/tests/openxwcfg.c
+new file mode 100644
+index 0000000000000000000000000000000000000000..70df9500cd78ca665465b278b8b3aabfae9fdac3
+--- /dev/null
++++ b/ports/config/tests/openxwcfg.c
+@@ -0,0 +1,27 @@
++#include "../gamecfg.c"
++#include <assert.h>
++
++int main(void)
++{
++    int w, h;
++    assert(gamecfg_read(".", "openxw", 0, &w, &h) == 0);
++    FILE *f = fopen("user/config.yaml", "wb");
++    assert(f);
++    fputs("other:\r\n  output_height: 600\r\npinedra:\r\n  modern: true\r\n"
++          "  output_height: 1080 # saved\r\nvideo:\r\n  output_height: 720\r\n", f);
++    assert(!fclose(f));
++    assert(gamecfg_read(".", "openxw", 2, &w, &h) == 1 && w == 1440 && h == 1080);
++    assert(gamecfg_write(".", "openxw", 0, 1280, 720) == -1);
++    int heights[] = { 540, 600, 720, 960, 1080, 480 };
++    for (int i = 0; i < N(heights); i++) {
++        int y = heights[i], x = y * 4 / 3;
++        assert(gamecfg_write(".", "openxw", 1, x, y) == 1);
++        assert(gamecfg_read(".", "openxw", 0, &w, &h) == 1 && w == x && h == y);
++    }
++    size_t len;
++    char *buf = load("user/config.yaml", &len);
++    assert(buf && !strcmp(buf, "other:\r\n  output_height: 600\r\npinedra:\r\n  modern: true\r\n"
++                               "  output_height: 480 # saved\r\nvideo:\r\n  output_height: 720\r\n"));
++    free(buf);
++    return 0;
++}
 diff --git a/ports/config/tests/run.sh b/ports/config/tests/run.sh
-index ccaf9b22cadfff391504e249c75e37daf39440e6..fdb75c9ee2848c1ebfddb2759df382ab74f679e8 100644
+index 8d1edd9e5f3932d8fba8093f29edf3ca8396d19d..3cc1dbe70b8e0740d5bd5072157a11f8dfdbbdd1 100644
 --- a/ports/config/tests/run.sh
 +++ b/ports/config/tests/run.sh
 @@ -38,6 +38,7 @@ run hh_install bash tests/hh_install.sh
@@ -218,40 +611,40 @@ index ccaf9b22cadfff391504e249c75e37daf39440e6..fdb75c9ee2848c1ebfddb2759df382ab
  run homeworld_install bash tests/homeworld_install.sh
  run mdk_install bash tests/mdk_install.sh
 +run openxw_install bash tests/openxw_install.sh
+ run usb_install bash tests/usb_install.sh
+ run proxy bash tests/proxy.sh
  run darkforces_install bash tests/darkforces_install.sh
- run crazytaxi_install bash tests/crazytaxi_install.sh
- run gigawing2_install bash tests/gigawing2_install.sh
 diff --git a/ports/launcher/cores.txt b/ports/launcher/cores.txt
-index 7e392d305969bd99133e27d1d58a60dfe953e791..4779b9b96729a2386977cc47dbfdecb41358f216 100644
+index 7f9a6d14e3df5356961d37ca9d76da0dd79e3313..e22eee96861e3ee7163667cd85af38206da7ce6a 100644
 --- a/ports/launcher/cores.txt
 +++ b/ports/launcher/cores.txt
-@@ -51,6 +51,7 @@ p_rRootage|rrootage|run
- p_Gunroar|gunroar|run
- p_Noiz2sa|noiz2sa|run
+@@ -54,6 +54,7 @@ p_TUMIKI Fighters|tumiki|run
+ p_PARSEC47|parsec47|run
+ p_Torus Trooper|torustrooper|run
  p_MDK|mdk|run
 +p_X-Wing|openxw|run
  p_Dark Forces|darkforces|run
  p_Pilotwings 64|pilotwings64|run
  p_Lumines|lumines|run
 diff --git a/ports/launcher/pinedrad.sh b/ports/launcher/pinedrad.sh
-index 58c0a4aba33e227deb36e67e3829e188d0e4a5df..954f5441483d3b10d96e700349468de8ecc776ed 100644
+index b64d2767c3f61ff42b0284f5bd8856f5b825d483..ce8a23decdb5b3f9e67fa820c23d2c6f47126cea 100644
 --- a/ports/launcher/pinedrad.sh
 +++ b/ports/launcher/pinedrad.sh
-@@ -1017,7 +1017,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
+@@ -1082,7 +1082,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
  since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
  keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
  if keeps_bit; then
--    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa donutdodo cashcowdx pvz xdelta3"
-+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa donutdodo cashcowdx pvz xdelta3"
+-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3"
++    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3"
      [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
      _pnd_f=
      for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 diff --git a/ports/openxw/CMakeLists.txt b/ports/openxw/CMakeLists.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..887fe5f76603b77c8fb372c7a0ed73b6cac43152
+index 0000000000000000000000000000000000000000..d45f646de1e87886b0fe6252f5ca69c5d2cb4d6b
 --- /dev/null
 +++ b/ports/openxw/CMakeLists.txt
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,118 @@
 +cmake_minimum_required(VERSION 3.20)
 +project(openxw_mister C CXX)
 +get_filename_component(root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
@@ -314,6 +707,7 @@ index 0000000000000000000000000000000000000000..887fe5f76603b77c8fb372c7a0ed73b6
 +if(XW_GL98)
 +    include(stars.cmake)
 +    include(asset_lookup.cmake)
++    include(pilot_save.cmake)
 +    target_sources(openxw PRIVATE fill16.c)
 +    target_link_options(openxw PRIVATE -Wl,--wrap=SDL_FillSurfaceRect)
 +    include(dos_hd.cmake)
@@ -371,10 +765,10 @@ index 0000000000000000000000000000000000000000..887fe5f76603b77c8fb372c7a0ed73b6
 +endif()
 diff --git a/ports/openxw/README.md b/ports/openxw/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..fc5230b14fadfb13cb52486c29f527255c316df9
+index 0000000000000000000000000000000000000000..ad7f4b571bde886f4c9850f588c72de460ada1a8
 --- /dev/null
 +++ b/ports/openxw/README.md
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,123 @@
 +# Star Wars X-Wing on MiSTer
 +
 +One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
@@ -387,7 +781,15 @@ index 0000000000000000000000000000000000000000..fc5230b14fadfb13cb52486c29f52725
 +
 +## Installation
 +
-+In `pinedra/install/` create a folder for each edition you want to add.
++A keyboard is required to type your pilot name on first launch. Some
++flight commands also need a keyboard unless you rebind them to a pad.
++
++Collection can unpack GOG's 1998 Windows installer directly. Put
++`setup_star_warstm_x-wing_(1998)_1.0_(46351).exe` or the 1994 CD's
++`game.gog` (89,526,528 bytes) in `pinedra/install/`. For the 1993
++edition or already extracted files, use the year folders below.
++Extract macOS `.pkg` installers on a computer first.
++
 +Use copies of the game files because **Install game files** moves matching
 +files out of the staging area. Keep the year folders separate.
 +
@@ -397,7 +799,8 @@ index 0000000000000000000000000000000000000000..fc5230b14fadfb13cb52486c29f52725
 +| `1994/` | GOG game.gog (89,526,528 bytes) or extracted CD files with RESOURCE, CP, MISSION, CLASSIC, fonts, XID files and VGA.PAC |
 +| `1998/` | IVFiles, X-Wing Data and XWINGCD from the installed game |
 +
-+Select **Star Wars X-Wing → Install game files** in Collection. For a manual
++Select **Star Wars - X-Wing → Install game files** in Collection. Repeat
++to add another edition. All three take about 262 MB together. For a manual
 +installation, place the same year folders under `games/pinedra/openxw/`.
 +Keep pilots and settings in the shared `user/` folder there. Check detected
 +editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
@@ -405,7 +808,12 @@ index 0000000000000000000000000000000000000000..fc5230b14fadfb13cb52486c29f52725
 +## Controls and graphics
 +
 +**Select/Back** or **F11** opens settings. Use L1/R1 or Tab for pages.
-+Esc or Select saves and closes. Start pauses flight. On **Pad** choose the
++Esc or Select saves and closes. If saving fails, Enter or A confirms
++returning to play or exiting without saving. Esc lets you keep editing.
++OpenXW writes pilot updates to a temporary file before replacing the
++previous pilot. Keep a backup of your `user/` folder.
++
++Start pauses flight. On **Pad** choose the
 +axes, inversion and dead zones, then scroll past Restore pad defaults to
 +rebind actions. Pitch inversion applies only in flight.
 +
@@ -426,8 +834,10 @@ index 0000000000000000000000000000000000000000..fc5230b14fadfb13cb52486c29f52725
 +* **Video → Output resolution** offers 640 × 480, 720 × 540, 800 × 600,
 +  960 × 720, 1280 × 960 and 1440 × 1080 (experimental). Fresh Collection installs start at 640 × 480. The standalone default is 960 × 720.
 +  Close settings to apply the new size in the current flight or room. OpenXW keeps
-+  a 4:3 view at every size. To restore the default outside the game,
-+  remove `output_height` under `pinedra` in `user/config.yaml`.
++  a 4:3 view at every size. To reset a saved mode for a CRT, choose
++  **Resolution → 640 × 480** in Collection before launching. The game
++  and Collection share this setting. Choose 1280 × 960 in the game.
++* **Show FPS** in Collection turns on the Pinedra frame counter.
 +* **Video → Renderer → Modern** unlocks six independent switches
 +  for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
 +  star halos and the hyperspace tunnel. They start on and save across
@@ -1211,7 +1621,7 @@ index 0000000000000000000000000000000000000000..707e6f0fd87960c06a3f12f53726b5ef
 +}
 diff --git a/ports/openxw/compile.sh b/ports/openxw/compile.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..4cab2a70d06c5e2b17b0dc398b90f32458f44c6a
+index 0000000000000000000000000000000000000000..10bd5c87c322be1788a000bf568a378e2bef4bc7
 --- /dev/null
 +++ b/ports/openxw/compile.sh
 @@ -0,0 +1,68 @@
@@ -1250,7 +1660,7 @@ index 0000000000000000000000000000000000000000..4cab2a70d06c5e2b17b0dc398b90f324
 +    sed -e "s/PND_GAME:-openxw}/PND_GAME:-$game}/" -e "s/PND_MODE=640x480/PND_MODE=$mode/" "$(dirname "$0")/run.sh" > "$out/run.sh"
 +    if [ "$3" = collection ]; then
 +        sed '/^export XW_DATA/i\
-+export XW_CRT_DEFAULT=1
++export XW_COLLECTION_HEIGHT=${pnd_h:-480}
 +' "$out/run.sh" > "$out/run.sh.tmp"
 +        cat "$out/run.sh.tmp" > "$out/run.sh"
 +        rm -f "$out/run.sh.tmp"
@@ -4738,10 +5148,10 @@ index 0000000000000000000000000000000000000000..4f5cd122b8884f98a9e6e9b529fc9e11
 +}
 diff --git a/ports/openxw/menu.c b/ports/openxw/menu.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fbbc11389f
+index 0000000000000000000000000000000000000000..2e1dfc8e64b0ea0e6d8123eb4da75907ebc55f2d
 --- /dev/null
 +++ b/ports/openxw/menu.c
-@@ -0,0 +1,742 @@
+@@ -0,0 +1,762 @@
 +#include <aeron/aeron.h>
 +#include "menu.h"
 +#include "gl98.h"
@@ -4760,7 +5170,7 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +#define SET(dst, ...) snprintf(dst, sizeof(dst), __VA_ARGS__)
 +#define PAD(name) (1u << AERON_GAMEPAD_BUTTON_##name)
 +#define KEY(name) in->key_pressed[AERON_KEY_##name]
-+enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, ERROR_BOX };
++enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, SAVE_FAILED, EXIT_FAILED, ERROR_BOX };
 +enum { ENGINE, TIMING, FRONTEND, INFLIGHT, INTRO, TRANSITIONS, SUBTITLES, CLASSIC,
 +       COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
 +       RENDERER, RESOLUTION, ASSET_FILTER, MIPMAPS, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
@@ -4796,8 +5206,9 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +enum { OUTPUT_COUNT=sizeof heights/sizeof *heights, DEFAULT_OUTPUT=3 };
 +static int saved_output(void)
 +{
-+    int fallback=getenv("XW_CRT_DEFAULT") ? 0 : DEFAULT_OUTPUT;
-+    int default_height=heights[fallback];
++    const char *collection=getenv("XW_COLLECTION_HEIGHT");
++    int fallback=collection ? 0 : DEFAULT_OUTPUT;
++    int default_height=collection ? atoi(collection) : heights[fallback];
 +#ifdef XW_CAPTURE
 +    // A requested capture size should still exercise a fresh profile.
 +    if(getenv("XW_HEIGHT")) default_height=atoi(getenv("XW_HEIGHT"));
@@ -5282,6 +5693,13 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +int menu_open(void) { return m.open; }
 +void menu_request(void) { open_page(XwPort_SettingsPage(),Aeron_InputSnapshot()); }
 +
++static int leave_menu(int quit)
++{
++    XwPort_SetSettingsOpen(0);
++    m.open=0;
++    return !quit;
++}
++
 +static int close_menu(int quit)
 +{
 +    if(!quit && !gl98_resize(heights[m.output])) {
@@ -5293,7 +5711,8 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +    }
 +    if((XwPreferences_HasPendingSave() && !XwPreferences_RetrySave(m.error,sizeof m.error)) ||
 +       !menu_apply(&m.draft,1,m.renderer_edited?m.modern:-1,m.error,sizeof m.error)) {
-+        fail(NULL);
++        fprintf(stderr,"OpenXW: settings not saved: %s\n",m.error);
++        m.mode=quit ? EXIT_FAILED : SAVE_FAILED;
 +        m.changed=1;
 +        return 1;
 +    }
@@ -5303,9 +5722,7 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +    XwPreferences_ApplyPending();
 +    fprintf(stderr,"OpenXW: settings saved, next flight %s, frontend %s\n",
 +            m.draft.flight_version,m.draft.frontend_version);
-+    XwPort_SetSettingsOpen(0);
-+    m.open=0;
-+    return !quit;
++    return leave_menu(quit);
 +}
 +
 +static int navigate(const AeronInputSnapshot *in)
@@ -5356,6 +5773,13 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +        else if(m.mode==LISTEN) listen(in);
 +        else if(enter || (click && mouse->raw_x>=36 && mouse->raw_x<604 && mouse->raw_y>=179 && mouse->raw_y<307)) {
 +            if(m.mode==QUIT) return close_menu(1);
++            if(m.mode==EXIT_FAILED) return leave_menu(1);
++            if(m.mode==SAVE_FAILED) {
++                // Undo live previews. A failed resize must never trap the player.
++                gl98_set_asset_filter(menu_asset_filter());
++                gl98_resize(heights[saved_output()]);
++                return leave_menu(0);
++            }
 +            if(m.mode==CONFLICT) assign(1);
 +            if(m.mode==RESET) {
 +                if(m.page==PAGE_KEYS) m.draft.keyboard=XwConfig_DefaultSettings()->keyboard;
@@ -5473,6 +5897,12 @@ index 0000000000000000000000000000000000000000..64daaae083b32c1e5fa518d891dbc7fb
 +        SET(p.prompt,"Save settings and exit OpenXW?");
 +        SET(p.detail,"Current flight progress will be lost.");
 +        break;
++    case SAVE_FAILED:
++    case EXIT_FAILED:
++        SET(p.prompt,"Could not save settings");
++        SET(p.detail,"%s",m.mode==EXIT_FAILED ? "Exit without saving?" : "Discard changes and return to the game?");
++        SET(p.hint,"Enter/A Yes     Esc/Select Keep editing");
++        break;
 +    case ERROR_BOX:
 +        SET(p.prompt,"Settings");
 +        SET(p.detail,"%s",m.error);
@@ -5515,10 +5945,10 @@ index 0000000000000000000000000000000000000000..9549367d00057e6b12aca691a7408118
 +#endif
 diff --git a/ports/openxw/menu_test.c b/ports/openxw/menu_test.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..23bb88a5bcf9a5ab2847106239d78c58bb615d54
+index 0000000000000000000000000000000000000000..17e07fa69c55879979ef924ce51543ed1e0ef868
 --- /dev/null
 +++ b/ports/openxw/menu_test.c
-@@ -0,0 +1,326 @@
+@@ -0,0 +1,375 @@
 +// Capture-only integration tests. Use the same snapshots as the SDL adapter.
 +#include "menu.h"
 +#include "gl98.h"
@@ -5527,6 +5957,9 @@ index 0000000000000000000000000000000000000000..23bb88a5bcf9a5ab2847106239d78c58
 +#include "xw_runtime/input/input_bridge.h"
 +#include "xw_runtime/input/controller_mapping.h"
 +#include "xw_runtime/config/config.h"
++#include "xw_runtime/storage/file_io.h"
++#include "xw_runtime/storage/storage.h"
++#include "xw/frontend/register.h"
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include <string.h>
@@ -5576,6 +6009,52 @@ index 0000000000000000000000000000000000000000..23bb88a5bcf9a5ab2847106239d78c58
 +            check(gl98_pointer_uploads==1,"filter replaced the cursor texture");
 +        }
 +        if(tick==100) done=1;
++        return;
++    }
++    if(!strcmp(test,"pilot")) {
++        if(done || !gl98_pointer_uploads) return;
++        // The capture runner binds a new, disposable user directory.
++        const char *path="CHECK.PLT";
++        REGISTER_PilotFileRecord old={0}, next={0}, loaded;
++        next.score=100;
++        check(XwStorage_WriteAtomic(path,&old,sizeof old),"seed pilot");
++        AeronFile *f=XwStorage_Open(path,"wb");
++        check(f && XwFile_Write(&next,1,16,f)==16,"start short save");
++        check(!XwStorage_Open(path,"wb"),"overlapping write");
++        check(XwStorage_CloseGlobalStream(f,1)!=0,"accepted short pilot");
++        f=XwStorage_Open(path,"rb");
++        check(f && XwFile_Read(&loaded,sizeof loaded,1,f)==1 && !XwFile_Close(f) &&
++              !memcmp(&old,&loaded,sizeof old),"lost old pilot");
++        f=XwStorage_OpenRoot(AERON_VFS_ROOT_USER,path,"wb");
++        check(f && XwFile_Write(&next,sizeof next,1,f)==1 && !XwFile_Close(f),"save pilot");
++        f=XwStorage_Open(path,"rb");
++        check(f && XwFile_Read(&loaded,sizeof loaded,1,f)==1 && !XwFile_Close(f) &&
++              !memcmp(&next,&loaded,sizeof next),"new pilot missing");
++        check(!XwStorage_Open("CHECK.PLT.tmp","rb"),"stale pilot temp");
++        done=1;
++        return;
++    }
++    if(!strcmp(test,"savefail")) {
++        // With XW_USER mounted read-only, exercise both escape routes.
++        if(!tick && !gl98_pointer_uploads) return;
++        ++tick;
++        if(tick==2 || tick==14) key(in,AERON_KEY_F11);
++        if(tick==4) key(in,AERON_KEY_TAB);
++        if(tick==6 || (tick>=16 && tick<=21)) key(in,AERON_KEY_DOWN);
++        if(tick==7) key(in,AERON_KEY_LEFT);
++        if(tick==8) key(in,AERON_KEY_ESCAPE);
++        if(tick==10 || tick==23 || tick==25) {
++            check(menu_open(),"expected a confirmation");
++            key(in,AERON_KEY_RETURN);
++        }
++        if(tick==12) check(!menu_open() && gl98_height==720,"could not discard changes");
++        if(tick==27) {
++            check(menu_open(),"missing exit warning");
++            key(in,AERON_KEY_RETURN);
++            check(!menu_input(in) && !menu_open(),"could not exit without saving");
++            memset(in,0,sizeof *in);
++            done=1;
++        }
 +        return;
 +    }
 +    if(!strcmp(test,"roomsize")) {
@@ -6039,17 +6518,90 @@ index 0000000000000000000000000000000000000000..4c4639be1b99fbbedacd51a58bb19c7a
 +    }
 +    return frames;
 +}
+diff --git a/ports/openxw/pilot_save.cmake b/ports/openxw/pilot_save.cmake
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6c5fa20843e4d8b45678940462a488f20e62a78
+--- /dev/null
++++ b/ports/openxw/pilot_save.cmake
+@@ -0,0 +1,66 @@
++# Both frontends and flight use the same writable-file registry. Redirect
++# truncating pilot opens there and commit on close, including Landru's closes.
++set(storage_dir "${xw}/src/xw_runtime/storage")
++set(storage_src "${storage_dir}/storage.c")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${storage_src}")
++file(READ "${storage_src}" storage_code)
++function(storage_replace before after)
++    string(REPLACE "${before}" "${after}" updated "${storage_code}")
++    if(updated STREQUAL storage_code)
++        message(FATAL_ERROR "OpenXW pilot storage hook changed: ${before}")
++    endif()
++    set(storage_code "${updated}" PARENT_SCOPE)
++endfunction()
++
++storage_replace("struct WritableFile* next;" "struct WritableFile* next; int staged;")
++storage_replace("if (!AeronVfs_Open(XwStorage_RootVfs(root), root, g_lastPath, open_mode, &file)) {" [=[
++    char temporary[XW_PATH_CAPACITY];
++    const char *target = g_lastPath;
++    if (record) {
++        record->staged = root == AERON_VFS_ROOT_USER && open_mode == AERON_VFS_WRITE &&
++                         XwStorage_Extension(g_lastPath, ".plt");
++        if (record->staged) {
++            for (WritableFile *w = g_writableFiles; w; w = w->next)
++                if (w->staged && XwStorage_Equals(w->path, g_lastPath)) {
++                    free(record);
++                    return NULL;
++                }
++            if (snprintf(temporary, sizeof temporary, "%s.tmp", g_lastPath) >= (int)sizeof temporary) {
++                free(record);
++                return NULL;
++            }
++            target = temporary;
++        }
++    }
++    if (!AeronVfs_Open(XwStorage_RootVfs(root), root, target, open_mode, &file)) {]=])
++# Never let flight's error cleanup remove the previous, still valid pilot.
++storage_replace("strcpy(path, record->path);" "strcpy(path, record->path); if (record->staged) remove_on_error = 0;")
++string(APPEND storage_code [=[
++
++#include "xw/frontend/register.h"
++int XwFile_CloseDirect(AeronFile *stream);
++int XwFile_Close(AeronFile *stream)
++{
++    for (WritableFile *w = g_writableFiles; w; w = w->next) {
++        if (w->file != stream || !w->staged) continue;
++        char path[XW_PATH_CAPACITY], temporary[XW_PATH_CAPACITY + 4];
++        strcpy(path, w->path);
++        snprintf(temporary, sizeof temporary, "%s.tmp", path);
++        // Same four layouts as XwPilot_Read, including briefing's double record.
++        const int64_t n = AeronVfs_Tell(stream), size = sizeof(REGISTER_PilotFileRecord);
++        int valid = (n == size || n == size + 1 || n == 2 * size || n == 2 * (size + 1)) &&
++                    !AeronVfs_HasError(stream) && AeronVfs_Flush(stream);
++        if (!XwFile_CloseDirect(stream) && valid &&
++            AeronVfs_Rename(g_vfs, AERON_VFS_ROOT_USER, temporary, path))
++            return 0;
++        AeronVfs_Remove(g_vfs, AERON_VFS_ROOT_USER, temporary);
++        Aeron_LogError("xw.files", "Could not save pilot %s", path);
++        return EOF;
++    }
++    return XwFile_CloseDirect(stream);
++}
++]=])
++set_source_files_properties("${storage_dir}/file_io.c" PROPERTIES COMPILE_DEFINITIONS XwFile_Close=XwFile_CloseDirect)
++file(CONFIGURE OUTPUT storage.c CONTENT "${storage_code}" @ONLY)
++set_source_files_properties("${storage_src}" PROPERTIES HEADER_FILE_ONLY TRUE)
++target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/storage.c")
 diff --git a/ports/openxw/run.sh b/ports/openxw/run.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..b7afdefdd2dc1fa3698fdba39a4fe41151fad2d3
+index 0000000000000000000000000000000000000000..c1bdec89d88db07a347e29c319706aa4ab5bd497
 --- /dev/null
 +++ b/ports/openxw/run.sh
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +#!/bin/bash
 +cd "$(dirname "$0")" || exit 1
 +. /media/fat/pinedra/settings.sh "${PND_GAME:-openxw}"
 +[ "$pnd_data_ok" ] || exit 1
 +export LD_LIBRARY_PATH="$PWD:/media/fat/pinedra/lib" PND_MODE=640x480
++[ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
 +export XW_DATA="$pnd_data" XW_USER="$pnd_data/user"
 +mkdir -p "$XW_USER" || exit 1
 +exec ./openxw "$@"
@@ -6683,7 +7235,7 @@ index 0000000000000000000000000000000000000000..35d6e225884235ad6a3d2494639f6ad6
 +    }
 +}
 diff --git a/release/README.md b/release/README.md
-index 057d6f5addd95dcda6799d4df69783d95d77a8ed..a7cda2eb8449ea1e210e752190a59163abe7162f 100644
+index a99658e557079f3d8ec887adec41cf94f792e9e6..44a97b07b3ef6e077343c63361da8ec582ec3ddf 100644
 --- a/release/README.md
 +++ b/release/README.md
 @@ -33,6 +33,7 @@ This release has:
@@ -6694,11 +7246,13 @@ index 057d6f5addd95dcda6799d4df69783d95d77a8ed..a7cda2eb8449ea1e210e752190a59163
  - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
    decompiled)
  - MDK (MDK SDL, ported by Andrea Bogazzi)
-@@ -331,6 +332,13 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
+@@ -347,6 +348,15 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
  detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
  https://github.com/Turbochop/pilotwings64-pinedra
  
-+X-Wing accepts one or more installed editions under separate year folders
++X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
++setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
++For extracted files, X-Wing accepts one or more editions in year folders
 +in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
 +for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
 +`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
@@ -6709,7 +7263,7 @@ index 057d6f5addd95dcda6799d4df69783d95d77a8ed..a7cda2eb8449ea1e210e752190a59163
  Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
  the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
 diff --git a/release/install.sh b/release/install.sh
-index a8bcb47093146bca6e669a7775f4c9e5c76bedb3..a1e4cbd79076e7873a8a48f3cf840013f6ff43a5 100755
+index 340e259c0ac4aae6c3f8d217f90eee3d6cffb0e6..088b22ac4842b78d39557515d02d3a04a08733fc 100755
 --- a/release/install.sh
 +++ b/release/install.sh
 @@ -61,7 +61,7 @@ STAGE=$FAT/.pinedra_stage
@@ -6718,6 +7272,6 @@ index a8bcb47093146bca6e669a7775f4c9e5c76bedb3..a1e4cbd79076e7873a8a48f3cf840013
  GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
 -       SuperGeometryDust-pinedra voodoo-lights homeworld mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
 +       SuperGeometryDust-pinedra voodoo-lights homeworld openxw mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
-        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa donutdodo cashcowdx pvz xdelta3 pinedra-config"
+        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3 pinedra-config"
  
  say() {

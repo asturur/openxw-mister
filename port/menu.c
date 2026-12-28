@@ -16,7 +16,7 @@
 #define SET(dst, ...) snprintf(dst, sizeof(dst), __VA_ARGS__)
 #define PAD(name) (1u << AERON_GAMEPAD_BUTTON_##name)
 #define KEY(name) in->key_pressed[AERON_KEY_##name]
-enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, ERROR_BOX };
+enum { NORMAL, LISTEN, CONFLICT, RESET, QUIT, SAVE_FAILED, EXIT_FAILED, ERROR_BOX };
 enum { ENGINE, TIMING, FRONTEND, INFLIGHT, INTRO, TRANSITIONS, SUBTITLES, CLASSIC,
        COLLISIONS, INVULNERABLE, AMMO, LASERS, CLOSE, EXIT_GAME,
        RENDERER, RESOLUTION, ASSET_FILTER, MIPMAPS, BRIGHTNESS, BACKDROPS, STARS, DEBRIS, GLOW, FIGHTERS, SHIPS, STATION,
@@ -52,8 +52,9 @@ static const int heights[]={480,540,600,720,960,1080};
 enum { OUTPUT_COUNT=sizeof heights/sizeof *heights, DEFAULT_OUTPUT=3 };
 static int saved_output(void)
 {
-    int fallback=getenv("XW_CRT_DEFAULT") ? 0 : DEFAULT_OUTPUT;
-    int default_height=heights[fallback];
+    const char *collection=getenv("XW_COLLECTION_HEIGHT");
+    int fallback=collection ? 0 : DEFAULT_OUTPUT;
+    int default_height=collection ? atoi(collection) : heights[fallback];
 #ifdef XW_CAPTURE
     // A requested capture size should still exercise a fresh profile.
     if(getenv("XW_HEIGHT")) default_height=atoi(getenv("XW_HEIGHT"));
@@ -538,6 +539,13 @@ static void open_page(int initial, const AeronInputSnapshot *in)
 int menu_open(void) { return m.open; }
 void menu_request(void) { open_page(XwPort_SettingsPage(),Aeron_InputSnapshot()); }
 
+static int leave_menu(int quit)
+{
+    XwPort_SetSettingsOpen(0);
+    m.open=0;
+    return !quit;
+}
+
 static int close_menu(int quit)
 {
     if(!quit && !gl98_resize(heights[m.output])) {
@@ -549,7 +557,8 @@ static int close_menu(int quit)
     }
     if((XwPreferences_HasPendingSave() && !XwPreferences_RetrySave(m.error,sizeof m.error)) ||
        !menu_apply(&m.draft,1,m.renderer_edited?m.modern:-1,m.error,sizeof m.error)) {
-        fail(NULL);
+        fprintf(stderr,"OpenXW: settings not saved: %s\n",m.error);
+        m.mode=quit ? EXIT_FAILED : SAVE_FAILED;
         m.changed=1;
         return 1;
     }
@@ -559,9 +568,7 @@ static int close_menu(int quit)
     XwPreferences_ApplyPending();
     fprintf(stderr,"OpenXW: settings saved, next flight %s, frontend %s\n",
             m.draft.flight_version,m.draft.frontend_version);
-    XwPort_SetSettingsOpen(0);
-    m.open=0;
-    return !quit;
+    return leave_menu(quit);
 }
 
 static int navigate(const AeronInputSnapshot *in)
@@ -612,6 +619,13 @@ int menu_input(const AeronInputSnapshot *in)
         else if(m.mode==LISTEN) listen(in);
         else if(enter || (click && mouse->raw_x>=36 && mouse->raw_x<604 && mouse->raw_y>=179 && mouse->raw_y<307)) {
             if(m.mode==QUIT) return close_menu(1);
+            if(m.mode==EXIT_FAILED) return leave_menu(1);
+            if(m.mode==SAVE_FAILED) {
+                // Undo live previews. A failed resize must never trap the player.
+                gl98_set_asset_filter(menu_asset_filter());
+                gl98_resize(heights[saved_output()]);
+                return leave_menu(0);
+            }
             if(m.mode==CONFLICT) assign(1);
             if(m.mode==RESET) {
                 if(m.page==PAGE_KEYS) m.draft.keyboard=XwConfig_DefaultSettings()->keyboard;
@@ -728,6 +742,12 @@ int menu_draw(void)
     case QUIT:
         SET(p.prompt,"Save settings and exit OpenXW?");
         SET(p.detail,"Current flight progress will be lost.");
+        break;
+    case SAVE_FAILED:
+    case EXIT_FAILED:
+        SET(p.prompt,"Could not save settings");
+        SET(p.detail,"%s",m.mode==EXIT_FAILED ? "Exit without saving?" : "Discard changes and return to the game?");
+        SET(p.hint,"Enter/A Yes     Esc/Select Keep editing");
         break;
     case ERROR_BOX:
         SET(p.prompt,"Settings");

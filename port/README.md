@@ -10,7 +10,15 @@ An existing `user/config.yaml` keeps its previous choices.
 
 ## Installation
 
-In `pinedra/install/` create a folder for each edition you want to add.
+A keyboard is required to type your pilot name on first launch. Some
+flight commands also need a keyboard unless you rebind them to a pad.
+
+Collection can unpack GOG's 1998 Windows installer directly. Put
+`setup_star_warstm_x-wing_(1998)_1.0_(46351).exe` or the 1994 CD's
+`game.gog` (89,526,528 bytes) in `pinedra/install/`. For the 1993
+edition or already extracted files, use the year folders below.
+Extract macOS `.pkg` installers on a computer first.
+
 Use copies of the game files because **Install game files** moves matching
 files out of the staging area. Keep the year folders separate.
 
@@ -20,7 +28,8 @@ files out of the staging area. Keep the year folders separate.
 | `1994/` | GOG game.gog (89,526,528 bytes) or extracted CD files with RESOURCE, CP, MISSION, CLASSIC, fonts, XID files and VGA.PAC |
 | `1998/` | IVFiles, X-Wing Data and XWINGCD from the installed game |
 
-Select **Star Wars X-Wing → Install game files** in Collection. For a manual
+Select **Star Wars - X-Wing → Install game files** in Collection. Repeat
+to add another edition. All three take about 262 MB together. For a manual
 installation, place the same year folders under `games/pinedra/openxw/`.
 Keep pilots and settings in the shared `user/` folder there. Check detected
 editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
@@ -28,7 +37,12 @@ editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
 ## Controls and graphics
 
 **Select/Back** or **F11** opens settings. Use L1/R1 or Tab for pages.
-Esc or Select saves and closes. Start pauses flight. On **Pad** choose the
+Esc or Select saves and closes. If saving fails, Enter or A confirms
+returning to play or exiting without saving. Esc lets you keep editing.
+OpenXW writes pilot updates to a temporary file before replacing the
+previous pilot. Keep a backup of your `user/` folder.
+
+Start pauses flight. On **Pad** choose the
 axes, inversion and dead zones, then scroll past Restore pad defaults to
 rebind actions. Pitch inversion applies only in flight.
 
@@ -49,8 +63,10 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
 * **Video → Output resolution** offers 640 × 480, 720 × 540, 800 × 600,
   960 × 720, 1280 × 960 and 1440 × 1080 (experimental). Fresh Collection installs start at 640 × 480. The standalone default is 960 × 720.
   Close settings to apply the new size in the current flight or room. OpenXW keeps
-  a 4:3 view at every size. To restore the default outside the game,
-  remove `output_height` under `pinedra` in `user/config.yaml`.
+  a 4:3 view at every size. To reset a saved mode for a CRT, choose
+  **Resolution → 640 × 480** in Collection before launching. The game
+  and Collection share this setting. Choose 1280 × 960 in the game.
+* **Show FPS** in Collection turns on the Pinedra frame counter.
 * **Video → Renderer → Modern** unlocks six independent switches
   for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
   star halos and the hyperspace tunnel. They start on and save across

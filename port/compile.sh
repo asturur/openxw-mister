@@ -33,7 +33,7 @@ if [ "$gl" = ON ]; then
     sed -e "s/PND_GAME:-openxw}/PND_GAME:-$game}/" -e "s/PND_MODE=640x480/PND_MODE=$mode/" "$(dirname "$0")/run.sh" > "$out/run.sh"
     if [ "$3" = collection ]; then
         sed '/^export XW_DATA/i\
-export XW_CRT_DEFAULT=1
+export XW_COLLECTION_HEIGHT=${pnd_h:-480}
 ' "$out/run.sh" > "$out/run.sh.tmp"
         cat "$out/run.sh.tmp" > "$out/run.sh"
         rm -f "$out/run.sh.tmp"

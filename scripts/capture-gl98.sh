@@ -14,14 +14,15 @@ data=${XW_DATA:-"$PWD/game-data/$year"}
 game="$PWD/build/openxw-gl98-mister"
 case ${1:-flight} in
     flight) capture="$PWD/build/glshot"; opts=(-e XW_TRAIN=1 -e XW_FRAME="${XW_FRAME:-10}") ;;
-    shortcuts|pointer|roomsize|filter|nearest) capture="$PWD/build/gl$1"; opts=(-e XW_MENU_TEST="$1") ;;
+    savefail) capture="$PWD/build/glsavefail"; opts=(-e XW_MENU_TEST=savefail -e XW_USER=/game/resources/aeron) ;;
+    pilot|shortcuts|pointer|roomsize|filter|nearest) capture="$PWD/build/gl$1"; opts=(-e XW_MENU_TEST="$1") ;;
     settings|pad|bindings|axes|resolution|renderer|lasers|effects|effectsmenu|switch|classic|toggle)
         capture="$PWD/build/gl$1"
         opts=(-e XW_TRAIN=1 -e XW_MENU_TEST="$1")
         if [ "$1" = switch ] || { [ "$1" = settings ] && [ "$mode" = 640 ]; }; then data=${XW_DATA:-"$PWD/game-data"}; fi ;;
     replay) capture="$PWD/build/glreplay"; opts=(-e XW_TRAIN=1 -e XW_FRAME=85 -e XW_REPLAY_TEST=1) ;;
     menu) capture="$PWD/build/glmenu"; opts=(-e XW_FRAME="${XW_FRAME:-115}") ;;
-    *) echo "Expected flight, replay, shortcuts, pointer, roomsize, filter, nearest, settings, pad, bindings, axes, resolution, renderer, lasers, effects, effectsmenu, switch, classic, toggle or menu" >&2; exit 2 ;;
+    *) echo "Expected flight, replay, shortcuts, savefail, pilot, pointer, roomsize, filter, nearest, settings, pad, bindings, axes, resolution, renderer, lasers, effects, effectsmenu, switch, classic, toggle or menu" >&2; exit 2 ;;
 esac
 if [ "$mode" = 320 ]; then capture=${capture}93; fi
 if [ "$mode" = 1994 ]; then capture=${capture}94; fi

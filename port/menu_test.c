@@ -6,6 +6,9 @@
 #include "xw_runtime/input/input_bridge.h"
 #include "xw_runtime/input/controller_mapping.h"
 #include "xw_runtime/config/config.h"
+#include "xw_runtime/storage/file_io.h"
+#include "xw_runtime/storage/storage.h"
+#include "xw/frontend/register.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,6 +58,52 @@ void test_menu_input(AeronInputSnapshot *in)
             check(gl98_pointer_uploads==1,"filter replaced the cursor texture");
         }
         if(tick==100) done=1;
+        return;
+    }
+    if(!strcmp(test,"pilot")) {
+        if(done || !gl98_pointer_uploads) return;
+        // The capture runner binds a new, disposable user directory.
+        const char *path="CHECK.PLT";
+        REGISTER_PilotFileRecord old={0}, next={0}, loaded;
+        next.score=100;
+        check(XwStorage_WriteAtomic(path,&old,sizeof old),"seed pilot");
+        AeronFile *f=XwStorage_Open(path,"wb");
+        check(f && XwFile_Write(&next,1,16,f)==16,"start short save");
+        check(!XwStorage_Open(path,"wb"),"overlapping write");
+        check(XwStorage_CloseGlobalStream(f,1)!=0,"accepted short pilot");
+        f=XwStorage_Open(path,"rb");
+        check(f && XwFile_Read(&loaded,sizeof loaded,1,f)==1 && !XwFile_Close(f) &&
+              !memcmp(&old,&loaded,sizeof old),"lost old pilot");
+        f=XwStorage_OpenRoot(AERON_VFS_ROOT_USER,path,"wb");
+        check(f && XwFile_Write(&next,sizeof next,1,f)==1 && !XwFile_Close(f),"save pilot");
+        f=XwStorage_Open(path,"rb");
+        check(f && XwFile_Read(&loaded,sizeof loaded,1,f)==1 && !XwFile_Close(f) &&
+              !memcmp(&next,&loaded,sizeof next),"new pilot missing");
+        check(!XwStorage_Open("CHECK.PLT.tmp","rb"),"stale pilot temp");
+        done=1;
+        return;
+    }
+    if(!strcmp(test,"savefail")) {
+        // With XW_USER mounted read-only, exercise both escape routes.
+        if(!tick && !gl98_pointer_uploads) return;
+        ++tick;
+        if(tick==2 || tick==14) key(in,AERON_KEY_F11);
+        if(tick==4) key(in,AERON_KEY_TAB);
+        if(tick==6 || (tick>=16 && tick<=21)) key(in,AERON_KEY_DOWN);
+        if(tick==7) key(in,AERON_KEY_LEFT);
+        if(tick==8) key(in,AERON_KEY_ESCAPE);
+        if(tick==10 || tick==23 || tick==25) {
+            check(menu_open(),"expected a confirmation");
+            key(in,AERON_KEY_RETURN);
+        }
+        if(tick==12) check(!menu_open() && gl98_height==720,"could not discard changes");
+        if(tick==27) {
+            check(menu_open(),"missing exit warning");
+            key(in,AERON_KEY_RETURN);
+            check(!menu_input(in) && !menu_open(),"could not exit without saving");
+            memset(in,0,sizeof *in);
+            done=1;
+        }
         return;
     }
     if(!strcmp(test,"roomsize")) {
