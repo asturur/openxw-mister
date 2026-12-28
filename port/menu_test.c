@@ -306,6 +306,23 @@ void test_menu_input(AeronInputSnapshot *in)
         }
         return;
     }
+    if(!strcmp(test,"timing")) {
+        // An explicit Native preference survives switching and reopening.
+        if(tick==2 || tick==14) key(in,AERON_KEY_F11);
+        if(tick==4 || tick==16) key(in,AERON_KEY_DOWN);
+        if(tick==6 || tick==10 || tick==18) key(in,AERON_KEY_RIGHT);
+        if(tick==8) key(in,AERON_KEY_UP);
+        if(tick==12 || tick==20) key(in,AERON_KEY_ESCAPE);
+        if(tick==13 || tick==21) {
+            check(!menu_open(),"could not save timing");
+            check(!strcmp(XwConfig_Settings()->flight_version,"xw93"),"expected floppy edition");
+            check(XwConfig_Settings()->flight_update_rate==(tick==13 ? XW_FLIGHT_UPDATE_RATE_NATIVE :
+                  XW_FLIGHT_UPDATE_RATE_UNLOCKED),"flight timing preference lost");
+            check(XwProfile_ActiveFlightRate()==XW_FLIGHT_UPDATE_RATE_UNLOCKED,"active flight clock changed");
+            if(tick==21) done=1;
+        }
+        return;
+    }
     if(!strcmp(test,"switch")) {
         if(!menu_open()) live++;
         const char *order=getenv("XW_EXPECT_FLIGHTS");
@@ -316,6 +333,7 @@ void test_menu_input(AeronInputSnapshot *in)
             int active=XwGameVersion_Year(XwProfile_ActiveFlight()->version);
             fprintf(stderr,"Settings test: flying %d\n",active);
             check(active==1900+expected,"wrong flight engine");
+            check(XwProfile_ActiveFlightRate()==XW_FLIGHT_UPDATE_RATE_UNLOCKED,"switch reset flight timing");
             if(!year[2]) { done=1; return; }
             key(in,AERON_KEY_ESCAPE);
         } else if(live==6 && !menu_open()) {

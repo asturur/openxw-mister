@@ -8,6 +8,32 @@ function(dos_patch file declarations before after)
     if(updated STREQUAL body)
         message(FATAL_ERROR "DOS ${file} hook changed: ${before}")
     endif()
+    if(file STREQUAL "sweep_visibility")
+        # Only the count is live when a mesh opens. Avoid zeroing 128
+        # complete face/lighting stacks on every one of the 200 rows.
+        string(REPLACE "memset(v->active, 0, sizeof v->active);" "" updated "${updated}")
+        string(REPLACE "memset(v->mesh, 0, sizeof v->mesh);" "" updated "${updated}")
+        string(REPLACE "ActiveMesh* state = &v->mesh[id];"
+            "ActiveMesh* state = &v->mesh[id];
+    if (dos_fast_visibility && !v->active[id]) state->count = 0;" updated "${updated}")
+        string(REPLACE "static void draw_row(Visibility* v) {"
+            "#include \"dos_visibility.h\"
+static void draw_row(Visibility* v) {" updated "${updated}")
+        string(REPLACE "int8_t saved = v->mask;"
+            "if (dos_fast_visibility && simple_row(v,s)) goto restore_marks;
+    ++dos_ordered_rows;
+    memset(v->active, 0, sizeof v->active);
+    if (!dos_fast_visibility) memset(v->mesh, 0, sizeof v->mesh);
+    int8_t saved = v->mask;" updated "${updated}")
+        string(REPLACE "for (unsigned i = 1; i <= Dos94_display->raster.numMarks; ++i) {"
+            "restore_marks:
+    for (unsigned i = 1; i <= Dos94_display->raster.numMarks; ++i) {" updated "${updated}")
+        if(NOT updated MATCHES "simple_row" OR NOT updated MATCHES "state->count = 0")
+            message(FATAL_ERROR "OpenXW visibility hook changed")
+        endif()
+        set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/sweep_visibility.c"
+            PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
     set(body "${updated}")
     file(CONFIGURE OUTPUT "${file}.c" CONTENT "${declarations}\n${body}" @ONLY)
     set_source_files_properties("${src}" PROPERTIES HEADER_FILE_ONLY TRUE)
@@ -21,7 +47,9 @@ dos_patch(display "int dos_hd_changed(void);"
 dos_patch(vga "void dos_hd_write(unsigned, unsigned);"
     "Dos94_display->screen[offset] = color"
     "dos_hd_write(offset, color)")
-dos_patch(sweep_visibility "int dos_hd_span(unsigned, unsigned, unsigned, unsigned, unsigned);
+dos_patch(sweep_visibility "extern int dos_fast_visibility;
+extern unsigned dos_sky_rows, dos_simple_rows, dos_ordered_rows;
+int dos_hd_span(unsigned, unsigned, unsigned, unsigned, unsigned);
 void dos_skip_span(unsigned);"
     "uint8_t material = r->backgroundColor"
     "if (dos_hd_span(v->row, v->start, end, v->current, v->current < 128 ? v->mesh[v->current].currentFace : 0)) {

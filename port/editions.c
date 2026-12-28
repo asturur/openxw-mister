@@ -73,10 +73,8 @@ int editions_open(const char *root, const char *user, int check, int (*play)(int
     XwSettings settings = *XwConfig_Settings();
     // Resolve stale selections without overwriting a user's config on probe.
     const char *flight = editions_next(settings.flight_version, 0);
-    if (strcmp(settings.flight_version, flight)) {
+    if (strcmp(settings.flight_version, flight))
         strcpy(settings.flight_version, flight);
-        settings.flight_update_rate = win ? XW_FLIGHT_UPDATE_RATE_UNLOCKED : XW_FLIGHT_UPDATE_RATE_NATIVE;
-    }
     if (!dos || !win) {
         strcpy(settings.frontend_version, win ? "xw98" : "xw94");
         strcpy(settings.inflight_frontend_version, "frontend");

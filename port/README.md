@@ -76,8 +76,10 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
   **Modern** draws 3D at the selected size using Pinedra fixed-function GL.
   Both use the edition's original cockpit artwork.
   DOS Modern retains the cockpit and uploads instrument changes in small
-  patches. It keeps the original visibility pass and some VGA geometry.
-  Small seams can occur. Desktop shader effects are unavailable.
+  patches. Sky and non-overlapping spans skip the full DOS visibility
+  pass. Overlaps, clipped edges and complex rows retain DOS ordering.
+  Some geometry still uses VGA and small seams can occur. Desktop shader
+  effects are unavailable.
 * The MiSTer build caches asset lookups across all three editions. DOS
   Modern clears face data only for objects used in the current sweep.
   Modern 1998 skips stars safely behind opaque cockpit artwork. A new
@@ -87,9 +89,10 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
   leaving transparent windshield areas untouched. A one-texel margin
   protects bilinear edges. Dense or fragmented masks use the original
   full rectangle. Instruments keep their separate patch updates.
-* The 1998 engine defaults to unlocked flight timing. DOS defaults to
-  native timing. For smoother DOS flight, choose the edition first, then
-  **Game → Flight update rate → Unlocked** before selecting a mission.
+* All three editions default to **Game → Flight update rate → Unlocked**.
+  The setting survives edition changes. Select **Native** for the original
+  cadence. If an earlier profile saved Native, select Unlocked once before
+  choosing your next mission. The current mission keeps its timing.
   A DOS installation supplies adaptive AdLib music. Some floppy
   sound effects are missing. External MIDI is currently unavailable.
 

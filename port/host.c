@@ -182,6 +182,7 @@ static int play(int skip)
                             gl98_times[4] / (gl98_cockpits * 1000.), (double)gl98_pixels / gl98_cockpits,
                             gl98_updates, gl98_cockpits, hud_speed_glyphs);
                     if (gl98_stars) fprintf(stderr, "Starfield: %u points\n", gl98_stars);
+                    dos_visibility_report();
                     gl98_stars = 0;
                     gl98_updates = gl98_cockpits = gl98_pixels = hud_speed_glyphs = 0;
                     tick_us = 0;

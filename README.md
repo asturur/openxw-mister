@@ -83,8 +83,8 @@ If a display cannot show a mode, remove the `output_height` entry under
 | 1998 Windows | 640 × 480 | Selected output | 1998 |
 
 * **Flight engine** applies at the next mission selection. A mission
-  already selected keeps its engine. Changing edition selects native timing
-  for DOS and unlocked timing for 1998. Adjust **Flight update rate** separately.
+  already selected keeps its engine and clock. **Flight update rate**
+  defaults to Unlocked and stays the same when you switch editions.
 * **Renderer** applies when you close settings and saves one preference
   across editions. Classic shows the active edition's native resolution.
   Press **Tab** during flight to toggle temporarily
@@ -163,8 +163,12 @@ cursor plane in this SDL backend.
   320 × 200 image. Modern reprojects the original mesh vertices in eye
   space before VGA rounding. It uses OpenXW Modern's layout code and
   polygon triangulation and draws the resulting triangles at the selected output size.
-  The ARM visibility pass identifies the cockpit aperture, markings,
-  clipped faces and sprites. GPU hulls skip DOS pixel fills and Gouraud
+  The ARM handles the cockpit mask, markings and sprites. Empty rows
+  skip object ordering. On rows with a single visible face at a time,
+  a shared edge closes one face and opens its neighbour. Clipping,
+  overlapping objects, trench cover and rows with more than 64 events
+  use the original ordering algorithm. Only active meshes need face lists.
+  GPU hulls skip DOS pixel fills and Gouraud
   shading. The port retains their span parameters for Classic switches and
   screenshot readback. Unsupported faces still use VGA rasterization.
   Small seams can occur where the two resolutions meet.
@@ -192,11 +196,12 @@ the GPU clips the extra border when drawing. With it off, the base and
 patch textures share a nearest-neighbor sampling offset at 1.5× scale.
 Instrument edges align to whole output pixels at every supported scale.
 
-The 1998 engine defaults to OpenXW's unlocked flight timing. Native mode waits
-for eight 4 ms ticks, typically two refreshes at 60 Hz. The DOS profiles
-default to native timing. To target 60 distinct frames/s, choose a DOS
-edition and set **Game → Flight update rate → Unlocked** before selecting
-the mission. The renderer setting is independent of this choice.
+All editions start with Unlocked timing on a fresh profile. **Native**
+waits for four 4.237 ms ticks in 1993, four 4 ms ticks in 1994 or eight
+4 ms ticks in 1998. The 1993 interval is slightly longer than one refresh
+at 60 Hz. If an earlier profile saved Native, select **Game → Flight
+update rate → Unlocked** once before choosing a mission. Changing the
+renderer or edition preserves the selected timing.
 The 1998 renderer records stars as the game plots
 them on the cleared back buffer and submits a batch of one-pixel GL points.
 Other CPU writes still take the full DirectDraw upload path.
@@ -323,6 +328,7 @@ emulated device, read-only data and a temporary pilot.
 ```sh
 export PINEDRA_DRIVER=/absolute/path/to/pinedra-gpu/driver
 bash scripts/capture-gl98.sh switch
+bash scripts/capture-gl98.sh timing
 bash scripts/capture-gl98.sh shortcuts
 bash scripts/capture-gl98.sh pointer
 bash scripts/capture-gl98.sh filter
@@ -371,7 +377,11 @@ python3 scripts/check-cockpit.py build/unsmoothed.txt build/glshot93/expect.txt
 For DOS, set `XW_DOS_READBACK=1` to write the reconstructed indexed frame
 to `vga.bin` next to the PNG. Compare that file byte for byte with another
 capture at the same tick using both `XW_DOS_READBACK=1` and
-`XW_DOS_REFERENCE=1` to enable the full software sweep. Set
+`XW_DOS_REFERENCE=1` to enable the full software sweep. To compare only
+the visibility changes, set `XW_DOS_ORDERED=1` instead of the reference
+flag. Compare `ring.txt`, `mem.txt` and `vga.bin` between runs. The DOS
+visibility log reports sky, simple and ordered row counts and total
+sweep time. The release build prints it with `XW_STATS=1`. Set
 `XW_DOS_DENSE=1` to exercise the dense overlay fallback. These options
 apply only to the capture build.
 

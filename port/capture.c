@@ -48,6 +48,7 @@ int capture_present(unsigned triangles, int indexed)
     // A complete throttle-to-zero run takes longer than 600 frames.
     unsigned limit_frame=getenv("XW_THROTTLE_TEST") ? 1000 : 600;
     if (done || s->frame > limit_frame) {
+        dos_visibility_report();
         if (getenv("XW_DOS_READBACK")) {
             if (!Dos94_display || !gl98_modern || !indexed) return -1;
             dos_hd_classic();

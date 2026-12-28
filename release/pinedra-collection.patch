@@ -1,8 +1,8 @@
 diff --git a/NOTICE.md b/NOTICE.md
-index 276bd6c407fff1e716e46336a3ba967f5855edf3..89c4dabeec817a23460d36aac67206ab02919548 100644
+index a50e0eb53469b3c9d12596fd263fc385b7934914..663116c7f5a3af0b3ee1355ec8d1c25b97f6a2b8 100644
 --- a/NOTICE.md
 +++ b/NOTICE.md
-@@ -35,6 +35,7 @@ folder. The patches are changes to those projects and are under the same licence
+@@ -36,6 +36,7 @@ folder. The patches are changes to those projects and are under the same licence
  | TUMIKI Fighters | Kenta Cho's TUMIKI Fighters in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/tumiki_fighters, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/tumiki/LICENSES-libraries.txt`) |
  | PARSEC47 | Kenta Cho's PARSEC47 in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/parsec47, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/parsec47/LICENSES-libraries.txt`) |
  | Torus Trooper | Kenta Cho's Torus Trooper in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/torus_trooper, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/torustrooper/LICENSES-libraries.txt`) |
@@ -11,7 +11,7 @@ index 276bd6c407fff1e716e46336a3ba967f5855edf3..89c4dabeec817a23460d36aac67206ab
  | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
  | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
 diff --git a/ports/README.md b/ports/README.md
-index f617f5279ac0225dbaba1cf70bc5eedc1e52772c..8ddbae2c6fbdc834c1c304708ee4a2d3c203d3dd 100644
+index 28b6aa2417f1d0f9dc576a220c27ef2ef95801e0..ad982c829f5a1ef9c671530ea6e4141a358e62bb 100644
 --- a/ports/README.md
 +++ b/ports/README.md
 @@ -58,6 +58,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
@@ -23,7 +23,7 @@ index f617f5279ac0225dbaba1cf70bc5eedc1e52772c..8ddbae2c6fbdc834c1c304708ee4a2d3
  | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
  | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
 diff --git a/ports/config/config.c b/ports/config/config.c
-index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf0ed2294c 100644
+index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac5115b4b4243 100644
 --- a/ports/config/config.c
 +++ b/ports/config/config.c
 @@ -235,6 +235,9 @@ static const game GAMES[] = {
@@ -36,7 +36,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
      { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
        { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
      /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
-@@ -744,8 +747,11 @@ static void games_scan(void)
+@@ -752,8 +755,11 @@ static void games_scan(void)
          snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
          ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
          gs[i].data = -1;
@@ -49,7 +49,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
                  gs[i].data = k;
                  break;
              }
-@@ -2308,6 +2314,8 @@ static int del_spawn(int go)
+@@ -2316,6 +2322,8 @@ static int del_spawn(int go)
   * shareware episode or Quake II's demo) */
  static int data_in_folder(int h)
  {
@@ -58,7 +58,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
      char p[1100];
      for (int k = 0; k < 3 && GAMES[h].data[k]; k++) {
          snprintf(p, sizeof p, "%.511s/%s", gdata[h], GAMES[h].data[k]);
-@@ -4090,6 +4098,9 @@ static int res_ok(int g, int k)
+@@ -4098,6 +4106,9 @@ static int res_ok(int g, int k)
      if (!strcmp(GAMES[g].id, "cavestory"))
          return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                 || !strcmp(RES[k], "1280x720");
@@ -68,7 +68,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
      if (!strcmp(GAMES[g].id, "abuse"))
          return !strcmp(RES[k], "640x480");
      /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
-@@ -4190,7 +4201,7 @@ static void size_scan(int g)
+@@ -4198,7 +4209,7 @@ static void size_scan(int g)
   * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
  static int set_own(int g)
  {
@@ -77,7 +77,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
                                    "sunstreak", "cashcowdx", "tumiki", "parsec47", "torustrooper" };
      const char *id = GAMES[g].id;
      if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
-@@ -4938,6 +4949,12 @@ static int save_game(int g)
+@@ -4946,6 +4957,12 @@ static int save_game(int g)
      return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, addon_want(g) && addon_sel[g][0] ? extra : NULL);
  }
  
@@ -90,7 +90,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
  /* the size RES[n] (p240: as 640 x 240) into the game's file or Pinedra's settings (the Resolution
   * row's menu) */
  static int size_set(int g, int n, int p240)
-@@ -4948,8 +4965,8 @@ static int size_set(int g, int n, int p240)
+@@ -4956,8 +4973,8 @@ static int size_set(int g, int n, int p240)
      char d[1024];
      game_dir(g, d, sizeof d);
      int rw = w, rh = h;
@@ -101,7 +101,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
          pnd_area_window(&rw, &rh, area_pct());
      int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
      if (r < 0)
-@@ -4969,7 +4986,7 @@ static void area_games(void)
+@@ -4977,7 +4994,7 @@ static void area_games(void)
  {
      for (int g = 0; g < NGAMES; g++) {
          gsize *z = &gsz[g];
@@ -110,7 +110,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
              continue;
          int rw = z->w, rh = z->h;
          pnd_area_window(&rw, &rh, area_pct());
-@@ -5879,7 +5896,8 @@ static void install_state(void)
+@@ -5887,7 +5904,8 @@ static void install_state(void)
          /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
           * alone, no install folder */
          can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
@@ -120,7 +120,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
          found_inst[g] = found_usb[g] = 0;
          addon_inst[g] = 0;
          if (can_inst[g] && install_known(GAMES[g].id)) {
-@@ -9474,6 +9492,10 @@ static const struct { const char *id, *text; } DESCS[] = {
+@@ -9489,6 +9507,10 @@ static const struct { const char *id, *text; } DESCS[] = {
               "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
               "Set resolution, FPS cap and filtering in Options > Video. "
               "https://github.com/asturur/mdk-sdl" },
@@ -131,7 +131,7 @@ index 2c5c35c0dca1877b072b10191180272238774566..13389088ad91ae9a912bb1e991ae57cf
      { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
                         "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                         "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
-@@ -9980,6 +10002,14 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
+@@ -9995,6 +10017,14 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
      /* what its data is; gibletto's ports: the versions there */
      char kinds[128];
      const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
@@ -228,10 +228,10 @@ index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940b
          free(buf);
          return 0;
 diff --git a/ports/config/install.c b/ports/config/install.c
-index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be6ea87780 100644
+index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f30a56a14a 100644
 --- a/ports/config/install.c
 +++ b/ports/config/install.c
-@@ -833,6 +833,59 @@ static const rule MDK[] = {
+@@ -844,6 +844,59 @@ static const rule MDK[] = {
  };
  #undef MDK_LEVEL
  #undef MDK_FILE
@@ -291,7 +291,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
  
  static const rule DARKFORCES[] = {
      R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-@@ -974,6 +1027,9 @@ static const game_rules GAMES[] = {
+@@ -989,6 +1042,9 @@ static const game_rules GAMES[] = {
        "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
      GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
        "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
@@ -301,7 +301,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
      G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
        "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
  #ifdef PND_OVERLAY
-@@ -1383,6 +1439,54 @@ static int dst_has(const char *dir, const char *name)
+@@ -1398,6 +1454,54 @@ static int dst_has(const char *dir, const char *name)
      return r;
  }
  
@@ -356,7 +356,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
  /* whether the directory path ends in the anchor's components (any case) */
  static int ends_with_ci(const char *dir, const char *anchor)
  {
-@@ -1677,13 +1781,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1692,13 +1796,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
  {
      char gdir[PATHLEN];
      game_path(gdir, sizeof gdir, root, dir);
@@ -381,7 +381,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
              satisfied[k] = 1;
          char **bases = NULL;
          int nb = 0;
-@@ -1729,6 +1843,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1744,6 +1858,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                  int placed = ends_with_ci(parent, r->anchor) && (!r->beside || beside_ok(parent, r->beside)) &&
                               (r->pak == PAK_ANY ||
                                (fl[i].inst >= 0 ? setups[fl[i].inst].kind : pak_kind(fl[i].path)) == r->pak);
@@ -397,7 +397,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
                  if (r->sizes) {         /* a file of the name and another size is not the rule's at all */
                      const long long *z = r->sizes;
                      while (*z && *z != fl[i].size)
-@@ -1779,6 +1902,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1794,6 +1917,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                  continue;
              int had = p->nfiles;
              add(p, &fl[i], dst);
@@ -406,7 +406,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
              if (r->shared && p->nfiles > had && fl[i].inst < 0)
                  p->files[had].keep = 1;
              if (pass && p->nfiles > had)
-@@ -1804,6 +1929,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1819,6 +1944,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
      }
      if (keep)
          return;
@@ -430,7 +430,7 @@ index 695a02b08b334db72a05299ade812fd20fccfc43..47d9a38aa14efab72060d6d1705b89be
      p->complete = 1;
      int needs = 0, any = 0;
      for (int k = 0; k < g->n; k++) {
-@@ -2672,7 +2814,7 @@ int install_size_mb(const char *game_id)
+@@ -2687,7 +2829,7 @@ int install_size_mb(const char *game_id)
          { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
          { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
          { "abuse", 170 }, { "homeworld", 320 },
@@ -603,7 +603,7 @@ index 0000000000000000000000000000000000000000..70df9500cd78ca665465b278b8b3aabf
 +    return 0;
 +}
 diff --git a/ports/config/tests/run.sh b/ports/config/tests/run.sh
-index 8d1edd9e5f3932d8fba8093f29edf3ca8396d19d..3cc1dbe70b8e0740d5bd5072157a11f8dfdbbdd1 100644
+index 1338cb348a8614b3bd1555da877f7a852d2a4e0f..15a0ca4223333d8ad7ef93a3e7162de2c91a8f35 100644
 --- a/ports/config/tests/run.sh
 +++ b/ports/config/tests/run.sh
 @@ -38,6 +38,7 @@ run hh_install bash tests/hh_install.sh
@@ -615,7 +615,7 @@ index 8d1edd9e5f3932d8fba8093f29edf3ca8396d19d..3cc1dbe70b8e0740d5bd5072157a11f8
  run proxy bash tests/proxy.sh
  run darkforces_install bash tests/darkforces_install.sh
 diff --git a/ports/launcher/cores.txt b/ports/launcher/cores.txt
-index 7f9a6d14e3df5356961d37ca9d76da0dd79e3313..e22eee96861e3ee7163667cd85af38206da7ce6a 100644
+index 672823be5628ee21d54e5e7095fbbbd5beb71c55..f873afad060305656aa157661599d20061f9e1d9 100644
 --- a/ports/launcher/cores.txt
 +++ b/ports/launcher/cores.txt
 @@ -54,6 +54,7 @@ p_TUMIKI Fighters|tumiki|run
@@ -627,15 +627,15 @@ index 7f9a6d14e3df5356961d37ca9d76da0dd79e3313..e22eee96861e3ee7163667cd85af3820
  p_Pilotwings 64|pilotwings64|run
  p_Lumines|lumines|run
 diff --git a/ports/launcher/pinedrad.sh b/ports/launcher/pinedrad.sh
-index b64d2767c3f61ff42b0284f5bd8856f5b825d483..ce8a23decdb5b3f9e67fa820c23d2c6f47126cea 100644
+index 5619493b1a7a01d922ab7e473d4015281f0182b8..3dea9a467774682802058f5fdcede874292dcb83 100644
 --- a/ports/launcher/pinedrad.sh
 +++ b/ports/launcher/pinedrad.sh
 @@ -1082,7 +1082,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
  since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
  keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
  if keeps_bit; then
--    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3"
-+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3"
+-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3"
++    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3"
      [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
      _pnd_f=
      for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
@@ -765,10 +765,10 @@ index 0000000000000000000000000000000000000000..d45f646de1e87886b0fe6252f5ca69c5
 +endif()
 diff --git a/ports/openxw/README.md b/ports/openxw/README.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..ad7f4b571bde886f4c9850f588c72de460ada1a8
+index 0000000000000000000000000000000000000000..872d82eab98d8f977044d9bbc488b231cf661552
 --- /dev/null
 +++ b/ports/openxw/README.md
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,126 @@
 +# Star Wars X-Wing on MiSTer
 +
 +One OpenXW launcher runs the 1993 floppy edition with B-Wing, the 1994
@@ -847,8 +847,10 @@ index 0000000000000000000000000000000000000000..ad7f4b571bde886f4c9850f588c72de4
 +  **Modern** draws 3D at the selected size using Pinedra fixed-function GL.
 +  Both use the edition's original cockpit artwork.
 +  DOS Modern retains the cockpit and uploads instrument changes in small
-+  patches. It keeps the original visibility pass and some VGA geometry.
-+  Small seams can occur. Desktop shader effects are unavailable.
++  patches. Sky and non-overlapping spans skip the full DOS visibility
++  pass. Overlaps, clipped edges and complex rows retain DOS ordering.
++  Some geometry still uses VGA and small seams can occur. Desktop shader
++  effects are unavailable.
 +* The MiSTer build caches asset lookups across all three editions. DOS
 +  Modern clears face data only for objects used in the current sweep.
 +  Modern 1998 skips stars safely behind opaque cockpit artwork. A new
@@ -858,9 +860,10 @@ index 0000000000000000000000000000000000000000..ad7f4b571bde886f4c9850f588c72de4
 +  leaving transparent windshield areas untouched. A one-texel margin
 +  protects bilinear edges. Dense or fragmented masks use the original
 +  full rectangle. Instruments keep their separate patch updates.
-+* The 1998 engine defaults to unlocked flight timing. DOS defaults to
-+  native timing. For smoother DOS flight, choose the edition first, then
-+  **Game → Flight update rate → Unlocked** before selecting a mission.
++* All three editions default to **Game → Flight update rate → Unlocked**.
++  The setting survives edition changes. Select **Native** for the original
++  cadence. If an earlier profile saved Native, select Unlocked once before
++  choosing your next mission. The current mission keeps its timing.
 +  A DOS installation supplies adaptive AdLib music. Some floppy
 +  sound effects are missing. External MIDI is currently unavailable.
 +
@@ -1306,10 +1309,10 @@ index 0000000000000000000000000000000000000000..b7f6eda96936b4046a13f3b4a2b0d77c
 +bash "$here/compile.sh" "$d" "$work" collection
 diff --git a/ports/openxw/capture.c b/ports/openxw/capture.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..d1d57814596c075bbe8d8104c74a32aa0b1b088b
+index 0000000000000000000000000000000000000000..ae689e7a30db980fd2ebdfe802a2a25eb0e41853
 --- /dev/null
 +++ b/ports/openxw/capture.c
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,87 @@
 +// The emulated driver records real Pinedra commands for offline model replay.
 +#include "gl_int.h"
 +#include "gl98.h"
@@ -1360,6 +1363,7 @@ index 0000000000000000000000000000000000000000..d1d57814596c075bbe8d8104c74a32aa
 +    // A complete throttle-to-zero run takes longer than 600 frames.
 +    unsigned limit_frame=getenv("XW_THROTTLE_TEST") ? 1000 : 600;
 +    if (done || s->frame > limit_frame) {
++        dos_visibility_report();
 +        if (getenv("XW_DOS_READBACK")) {
 +            if (!Dos94_display || !gl98_modern || !indexed) return -1;
 +            dos_hd_classic();
@@ -1621,7 +1625,7 @@ index 0000000000000000000000000000000000000000..707e6f0fd87960c06a3f12f53726b5ef
 +}
 diff --git a/ports/openxw/compile.sh b/ports/openxw/compile.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..10bd5c87c322be1788a000bf568a378e2bef4bc7
+index 0000000000000000000000000000000000000000..b0bd6454282f806908815a303007133986686a2d
 --- /dev/null
 +++ b/ports/openxw/compile.sh
 @@ -0,0 +1,68 @@
@@ -1667,7 +1671,7 @@ index 0000000000000000000000000000000000000000..10bd5c87c322be1788a000bf568a378e
 +    fi
 +    edition=(-e 's/resolution_index: 2/resolution_index: 3/')
 +else
-+    edition=(-e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')
++    edition=(-e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')
 +fi
 +sed "${edition[@]}" -e 's/hdr_output: true/hdr_output: false/' \
 +    -e '/^# Flight starts in modern mode/d' "$x/resources/config.yaml" > "$out/resources/config.yaml"
@@ -1684,21 +1688,21 @@ index 0000000000000000000000000000000000000000..10bd5c87c322be1788a000bf568a378e
 +    fi
 +    mkdir -p "$out/resources94/aeron"
 +    cp "$out/resources/aeron/scene3d_defaults.yaml" "$out/resources94/aeron/"
-+    sed -e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' \
++    sed -e 's/version: xw98/version: xw94/g' \
 +        "$out/resources-both/config.yaml" >"$out/resources94/config.yaml"
 +    mkdir -p "$out/resources93/aeron"
 +    install -m 644 "$x/aeron/config/scene3d_defaults.yaml" "$out/resources93/aeron/"
-+    sed -e 's/update_rate: unlocked/update_rate: native/' -e '/^frontend:/,/^flight:/s/version: xw98/version: xw94/' \
++    sed -e '/^frontend:/,/^flight:/s/version: xw98/version: xw94/' \
 +        -e '/^flight:/,/^paths:/s/version: xw98/version: xw93/' \
 +        -e 's/arrangement: windows/arrangement: adlb/' -e 's/skip_intro: false/skip_intro: true/' \
 +        "$out/resources/config.yaml" > "$out/resources93/config.yaml"
 +fi
 diff --git a/ports/openxw/dos_hd.c b/ports/openxw/dos_hd.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6cf4f1a7d7
+index 0000000000000000000000000000000000000000..315849951746752fadaa461cff89e4957703a410
 --- /dev/null
 +++ b/ports/openxw/dos_hd.c
-@@ -0,0 +1,517 @@
+@@ -0,0 +1,540 @@
 +// Fixed-function DOS flight. Keep the engine's object poses, lighting,
 +// visibility, palette, cockpit masks and sprite pass. Reproject mesh vertices
 +// from eye space before integer VGA rounding and draw them at output resolution.
@@ -1732,6 +1736,21 @@ index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6c
 +static uint32_t transient[WORDS], marks[WORDS], dirty[H/TH];
 +static unsigned used;
 +static int collecting, ready, rebuild=1, fresh;
++int dos_fast_visibility;
++unsigned dos_sky_rows, dos_simple_rows, dos_ordered_rows;
++static uint64_t sweep_us;
++#ifdef XW_CAPTURE
++static int reference;
++#endif
++void dos_visibility_report(void)
++{
++    unsigned total=dos_sky_rows+dos_simple_rows+dos_ordered_rows;
++    if (total)
++        fprintf(stderr,"DOS visibility: %u sky, %u simple, %u ordered rows, %llu us total\n",
++                dos_sky_rows,dos_simple_rows,dos_ordered_rows,(unsigned long long)sweep_us);
++    dos_sky_rows=dos_simple_rows=dos_ordered_rows=0;
++    sweep_us=0;
++}
 +static uint8_t background;
 +static Dos94Display *owner;
 +static XwLayoutTransform layout;
@@ -1840,7 +1859,7 @@ index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6c
 +int dos_hd_occluded(unsigned at)
 +{
 +#ifdef XW_CAPTURE
-+    if (getenv("XW_DOS_REFERENCE")) return 0;
++    if (reference) return 0;
 +#endif
 +    return collecting && covered[at]==MESH;
 +}
@@ -1967,7 +1986,7 @@ index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6c
 +    }
 +#ifdef XW_CAPTURE
 +    // Reference mode writes the original indexed hull for readback tests.
-+    if (kind==MESH && getenv("XW_DOS_REFERENCE")) {
++    if (kind==MESH && reference) {
 +        saved_count=defer_shade=0;
 +        return 0;
 +    }
@@ -1978,7 +1997,15 @@ index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6c
 +void __real_Dos94_XTRANS2_drawxtrans(void);
 +void __wrap_Dos94_XTRANS2_drawxtrans(void)
 +{
++    dos_fast_visibility=collecting;
++#ifdef XW_CAPTURE
++    reference=getenv("XW_DOS_REFERENCE")!=NULL;
++    if (reference || getenv("XW_DOS_ORDERED")) dos_fast_visibility=0;
++#endif
++    uint64_t stamp=Aeron_NowUs();
 +    __real_Dos94_XTRANS2_drawxtrans();
++    sweep_us+=Aeron_NowUs()-stamp;
++    dos_fast_visibility=0;
 +    if (!collecting) return;
 +    background=owner->raster.backgroundColor;
 +    fresh=ready=1;
@@ -2218,10 +2245,10 @@ index 0000000000000000000000000000000000000000..7b8b417d016c0d04ed682d4e89046b6c
 +}
 diff --git a/ports/openxw/dos_hd.cmake b/ports/openxw/dos_hd.cmake
 new file mode 100644
-index 0000000000000000000000000000000000000000..46a0606f8d665c54c270956a6548fcddf43492da
+index 0000000000000000000000000000000000000000..f93d178e6e9afbfa453a8c2bb573b27dd093e62b
 --- /dev/null
 +++ b/ports/openxw/dos_hd.cmake
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,85 @@
 +# Hook the common VGA write primitive for glyphs, sprites, filled boxes,
 +# restores, radar blips, crosses and brackets, including local calls.
 +function(dos_patch file declarations before after)
@@ -2231,6 +2258,32 @@ index 0000000000000000000000000000000000000000..46a0606f8d665c54c270956a6548fcdd
 +    string(REPLACE "${before}" "${after}" updated "${body}")
 +    if(updated STREQUAL body)
 +        message(FATAL_ERROR "DOS ${file} hook changed: ${before}")
++    endif()
++    if(file STREQUAL "sweep_visibility")
++        # Only the count is live when a mesh opens. Avoid zeroing 128
++        # complete face/lighting stacks on every one of the 200 rows.
++        string(REPLACE "memset(v->active, 0, sizeof v->active);" "" updated "${updated}")
++        string(REPLACE "memset(v->mesh, 0, sizeof v->mesh);" "" updated "${updated}")
++        string(REPLACE "ActiveMesh* state = &v->mesh[id];"
++            "ActiveMesh* state = &v->mesh[id];
++    if (dos_fast_visibility && !v->active[id]) state->count = 0;" updated "${updated}")
++        string(REPLACE "static void draw_row(Visibility* v) {"
++            "#include \"dos_visibility.h\"
++static void draw_row(Visibility* v) {" updated "${updated}")
++        string(REPLACE "int8_t saved = v->mask;"
++            "if (dos_fast_visibility && simple_row(v,s)) goto restore_marks;
++    ++dos_ordered_rows;
++    memset(v->active, 0, sizeof v->active);
++    if (!dos_fast_visibility) memset(v->mesh, 0, sizeof v->mesh);
++    int8_t saved = v->mask;" updated "${updated}")
++        string(REPLACE "for (unsigned i = 1; i <= Dos94_display->raster.numMarks; ++i) {"
++            "restore_marks:
++    for (unsigned i = 1; i <= Dos94_display->raster.numMarks; ++i) {" updated "${updated}")
++        if(NOT updated MATCHES "simple_row" OR NOT updated MATCHES "state->count = 0")
++            message(FATAL_ERROR "OpenXW visibility hook changed")
++        endif()
++        set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/sweep_visibility.c"
++            PROPERTIES INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}")
 +    endif()
 +    set(body "${updated}")
 +    file(CONFIGURE OUTPUT "${file}.c" CONTENT "${declarations}\n${body}" @ONLY)
@@ -2245,7 +2298,9 @@ index 0000000000000000000000000000000000000000..46a0606f8d665c54c270956a6548fcdd
 +dos_patch(vga "void dos_hd_write(unsigned, unsigned);"
 +    "Dos94_display->screen[offset] = color"
 +    "dos_hd_write(offset, color)")
-+dos_patch(sweep_visibility "int dos_hd_span(unsigned, unsigned, unsigned, unsigned, unsigned);
++dos_patch(sweep_visibility "extern int dos_fast_visibility;
++extern unsigned dos_sky_rows, dos_simple_rows, dos_ordered_rows;
++int dos_hd_span(unsigned, unsigned, unsigned, unsigned, unsigned);
 +void dos_skip_span(unsigned);"
 +    "uint8_t material = r->backgroundColor"
 +    "if (dos_hd_span(v->row, v->start, end, v->current, v->current < 128 ? v->mesh[v->current].currentFace : 0)) {
@@ -2279,12 +2334,93 @@ index 0000000000000000000000000000000000000000..46a0606f8d665c54c270956a6548fcdd
 +    "${xw}/src/xw_remaster/render_math.c"
 +    "${xw}/src/xw_remaster/dos_mesh.c"
 +    "${xw}/src/xw_remaster/dos_triangulate.c")
+diff --git a/ports/openxw/dos_visibility.h b/ports/openxw/dos_visibility.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec540a12da88165e6464685bdcf66dbac13bdf86
+--- /dev/null
++++ b/ports/openxw/dos_visibility.h
+@@ -0,0 +1,75 @@
++// Included inside the pinned DOS sweep after the mask and span helpers.
++// A row with no overlapping faces needs neither a depth ordering stack nor
++// per-object visibility lists. Validate first so fallback has no side effects.
++static bool simple_row(Visibility *v, const Dos94Sweep *s)
++{
++    if (s->leftCount || s->rightCount) return false;
++    if (!s->sortedCount && !s->activeCount) {
++        advance_mask(v,g_flightVpWidth);
++        ++dos_sky_rows;
++        return true;
++    }
++
++    // Merge the two sorted streams with the same tie break as draw_row.
++    // Keep the engine ordering for clipped edges, trench cover and overlaps.
++    typedef struct { uint16_t event; uint8_t object, face, normal; } Boundary;
++    Boundary edges[64];
++    unsigned count=s->sortedCount+s->activeCount, normal=0, active=0;
++    if (count>sizeof edges/sizeof edges[0]) return false;
++    Dos94Raster *r=&Dos94_display->raster;
++    unsigned current=0, face=0;
++    for (unsigned i=0;i<count;i++) {
++        bool next=normal<s->sortedCount && (active==s->activeCount ||
++            Dos94Sweep_EventKey(s->sorted[normal].event)<=Dos94Sweep_EventKey(s->active[active].event));
++        uint16_t event=next ? s->sorted[normal++].event : s->active[active++].event;
++        const Dos94EdgeEvent *e=&r->events[event];
++        unsigned id=e->object;
++        if (!id || id==128) return false;
++        if (id<r->markFirst && current && current!=id) return false;
++        if (id<128) {
++            const Dos94RasterObject *obj=r->objectById[id];
++            if (!obj) return false;
++            Dos94RasterEdge edge=obj->edges[e->edge];
++            // XOR closes the current face and opens its neighbour. If the
++            // old face isn't incident, or two faces open, there is overlap.
++            if (face ? (face!=edge.face1 && face!=edge.face2) : (edge.face1 && edge.face2))
++                return false;
++            face^=edge.face1^edge.face2;
++            current=face ? id : 0;
++        } else if (id<r->markFirst) {
++            current=current ? 0 : id;
++        }
++        edges[i]=(Boundary){event,current,face,normal};
++    }
++    if (current) return false;
++
++    // Keep the original VGA endpoints for Gouraud readback and intersect
++    // with the cockpit mask. Pinedra draws the hulls at output resolution.
++    for (unsigned i=0;i<count;i++) {
++        Boundary b=edges[i];
++        const Dos94EdgeEvent *e=&r->events[b.event];
++        v->eventObject=e->object;
++        v->eventX=e->x;
++        v->eventLight=e->light;
++        v->eventEdge=e->edge;
++        v->normalCursor=b.normal;
++        v->activeCursor=i+1-b.normal;
++        if (!advance_mask(v,e->x)) break;
++        // A marking changes material without opening a second object.
++        // Use the original swap logic, including its end-of-row cleanup.
++        if (e->object>=r->markFirst) {
++            marking_event(v,e->edge,(uint8_t)-e->object,e->x);
++            continue;
++        }
++        output_span(v,e->x);
++        v->current=b.object;
++        if (b.face) {
++            v->mesh[b.object].currentFace=b.face;
++            v->mesh[b.object].currentLeft=(SpanEndpoint){.x=e->x,.light=e->light};
++        }
++    }
++    v->eventObject=0;
++    advance_mask(v,g_flightVpWidth);
++    ++dos_simple_rows;
++    return true;
++}
 diff --git a/ports/openxw/editions.c b/ports/openxw/editions.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..a5caffde0da6cf46e10d087564842c616f98e1ce
+index 0000000000000000000000000000000000000000..7340b3509817c1c558000c80d1e01aa2f50fe7b3
 --- /dev/null
 +++ b/ports/openxw/editions.c
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,99 @@
 +#include <unistd.h>
 +#include "menu.h"
 +#include "gl98.h"
@@ -2360,10 +2496,8 @@ index 0000000000000000000000000000000000000000..a5caffde0da6cf46e10d087564842c61
 +    XwSettings settings = *XwConfig_Settings();
 +    // Resolve stale selections without overwriting a user's config on probe.
 +    const char *flight = editions_next(settings.flight_version, 0);
-+    if (strcmp(settings.flight_version, flight)) {
++    if (strcmp(settings.flight_version, flight))
 +        strcpy(settings.flight_version, flight);
-+        settings.flight_update_rate = win ? XW_FLIGHT_UPDATE_RATE_UNLOCKED : XW_FLIGHT_UPDATE_RATE_NATIVE;
-+    }
 +    if (!dos || !win) {
 +        strcpy(settings.frontend_version, win ? "xw98" : "xw94");
 +        strcpy(settings.inflight_frontend_version, "frontend");
@@ -3999,10 +4133,10 @@ index 0000000000000000000000000000000000000000..e20581b35855cdfc34217815bb517689
 +}
 diff --git a/ports/openxw/gl98.h b/ports/openxw/gl98.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..51fa1e872da0e4e20c88fa3f9e694a051dc29bd4
+index 0000000000000000000000000000000000000000..e37d4a3287d2b3c4c16e7711669f9e2a150f9527
 --- /dev/null
 +++ b/ports/openxw/gl98.h
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,40 @@
 +#pragma once
 +#include <aeron/render.h>
 +
@@ -4041,13 +4175,14 @@ index 0000000000000000000000000000000000000000..51fa1e872da0e4e20c88fa3f9e694a05
 +void gl98_dos_dense(const uint32_t *data, AeronRectI rect);
 +void gl98_dos_panel(AeronRectI rect);
 +void dos_hd_classic(void);
++void dos_visibility_report(void);
 +void gl98_begin_sky(AeronRenderTarget *rt);
 diff --git a/ports/openxw/host.c b/ports/openxw/host.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c0a9ec5ff27ea5b0866ea4426af8ac8cfe79fb6
+index 0000000000000000000000000000000000000000..28c2daa8e1acca2e1a19dc03d1d50f425043e131
 --- /dev/null
 +++ b/ports/openxw/host.c
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,282 @@
 +#include <stdlib.h>
 +#include <string.h>
 +#include "internal.h"
@@ -4232,6 +4367,7 @@ index 0000000000000000000000000000000000000000..2c0a9ec5ff27ea5b0866ea4426af8ac8
 +                            gl98_times[4] / (gl98_cockpits * 1000.), (double)gl98_pixels / gl98_cockpits,
 +                            gl98_updates, gl98_cockpits, hud_speed_glyphs);
 +                    if (gl98_stars) fprintf(stderr, "Starfield: %u points\n", gl98_stars);
++                    dos_visibility_report();
 +                    gl98_stars = 0;
 +                    gl98_updates = gl98_cockpits = gl98_pixels = hud_speed_glyphs = 0;
 +                    tick_us = 0;
@@ -5148,10 +5284,10 @@ index 0000000000000000000000000000000000000000..4f5cd122b8884f98a9e6e9b529fc9e11
 +}
 diff --git a/ports/openxw/menu.c b/ports/openxw/menu.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e1dfc8e64b0ea0e6d8123eb4da75907ebc55f2d
+index 0000000000000000000000000000000000000000..db1fbeef04513333d1f033c733e71a5a80777e11
 --- /dev/null
 +++ b/ports/openxw/menu.c
-@@ -0,0 +1,762 @@
+@@ -0,0 +1,760 @@
 +#include <aeron/aeron.h>
 +#include "menu.h"
 +#include "gl98.h"
@@ -5583,10 +5719,8 @@ index 0000000000000000000000000000000000000000..2e1dfc8e64b0ea0e6d8123eb4da75907
 +    switch(r) {
 +    case ENGINE: {
 +        const char *next=editions_next(s->flight_version,d);
-+        if(strcmp(next,s->flight_version)) {
-+            strcpy(s->flight_version,next);
-+            s->flight_update_rate=!strcmp(next,"xw98")?XW_FLIGHT_UPDATE_RATE_UNLOCKED:XW_FLIGHT_UPDATE_RATE_NATIVE;
-+        }
++        // The flight clock is a separate preference shared across editions.
++        if(strcmp(next,s->flight_version)) strcpy(s->flight_version,next);
 +        break;
 +    }
 +    case TIMING: s->flight_update_rate=!s->flight_update_rate; break;
@@ -5945,10 +6079,10 @@ index 0000000000000000000000000000000000000000..9549367d00057e6b12aca691a7408118
 +#endif
 diff --git a/ports/openxw/menu_test.c b/ports/openxw/menu_test.c
 new file mode 100644
-index 0000000000000000000000000000000000000000..17e07fa69c55879979ef924ce51543ed1e0ef868
+index 0000000000000000000000000000000000000000..611c0cb0ed0dfcf3bb621b2d52fa2920f74a63a7
 --- /dev/null
 +++ b/ports/openxw/menu_test.c
-@@ -0,0 +1,375 @@
+@@ -0,0 +1,393 @@
 +// Capture-only integration tests. Use the same snapshots as the SDL adapter.
 +#include "menu.h"
 +#include "gl98.h"
@@ -6257,6 +6391,23 @@ index 0000000000000000000000000000000000000000..17e07fa69c55879979ef924ce51543ed
 +        }
 +        return;
 +    }
++    if(!strcmp(test,"timing")) {
++        // An explicit Native preference survives switching and reopening.
++        if(tick==2 || tick==14) key(in,AERON_KEY_F11);
++        if(tick==4 || tick==16) key(in,AERON_KEY_DOWN);
++        if(tick==6 || tick==10 || tick==18) key(in,AERON_KEY_RIGHT);
++        if(tick==8) key(in,AERON_KEY_UP);
++        if(tick==12 || tick==20) key(in,AERON_KEY_ESCAPE);
++        if(tick==13 || tick==21) {
++            check(!menu_open(),"could not save timing");
++            check(!strcmp(XwConfig_Settings()->flight_version,"xw93"),"expected floppy edition");
++            check(XwConfig_Settings()->flight_update_rate==(tick==13 ? XW_FLIGHT_UPDATE_RATE_NATIVE :
++                  XW_FLIGHT_UPDATE_RATE_UNLOCKED),"flight timing preference lost");
++            check(XwProfile_ActiveFlightRate()==XW_FLIGHT_UPDATE_RATE_UNLOCKED,"active flight clock changed");
++            if(tick==21) done=1;
++        }
++        return;
++    }
 +    if(!strcmp(test,"switch")) {
 +        if(!menu_open()) live++;
 +        const char *order=getenv("XW_EXPECT_FLIGHTS");
@@ -6267,6 +6418,7 @@ index 0000000000000000000000000000000000000000..17e07fa69c55879979ef924ce51543ed
 +            int active=XwGameVersion_Year(XwProfile_ActiveFlight()->version);
 +            fprintf(stderr,"Settings test: flying %d\n",active);
 +            check(active==1900+expected,"wrong flight engine");
++            check(XwProfile_ActiveFlightRate()==XW_FLIGHT_UPDATE_RATE_UNLOCKED,"switch reset flight timing");
 +            if(!year[2]) { done=1; return; }
 +            key(in,AERON_KEY_ESCAPE);
 +        } else if(live==6 && !menu_open()) {
@@ -7235,7 +7387,7 @@ index 0000000000000000000000000000000000000000..35d6e225884235ad6a3d2494639f6ad6
 +    }
 +}
 diff --git a/release/README.md b/release/README.md
-index a99658e557079f3d8ec887adec41cf94f792e9e6..44a97b07b3ef6e077343c63361da8ec582ec3ddf 100644
+index d0d6b8a2af835abca5b6ee4676f068d48a924e8f..6273a3379fb26e8f52340d1b1cb674f9393b38f2 100644
 --- a/release/README.md
 +++ b/release/README.md
 @@ -33,6 +33,7 @@ This release has:
@@ -7246,7 +7398,7 @@ index a99658e557079f3d8ec887adec41cf94f792e9e6..44a97b07b3ef6e077343c63361da8ec5
  - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
    decompiled)
  - MDK (MDK SDL, ported by Andrea Bogazzi)
-@@ -347,6 +348,15 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
+@@ -348,6 +349,15 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
  detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
  https://github.com/Turbochop/pilotwings64-pinedra
  
@@ -7263,7 +7415,7 @@ index a99658e557079f3d8ec887adec41cf94f792e9e6..44a97b07b3ef6e077343c63361da8ec5
  Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
  the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
 diff --git a/release/install.sh b/release/install.sh
-index 340e259c0ac4aae6c3f8d217f90eee3d6cffb0e6..088b22ac4842b78d39557515d02d3a04a08733fc 100755
+index 76bbd68d6663f0a4d306e4eb5ac210b818e76b7d..69e74a8bfb81a40c9cdcafb7395e9789166c3c6f 100755
 --- a/release/install.sh
 +++ b/release/install.sh
 @@ -61,7 +61,7 @@ STAGE=$FAT/.pinedra_stage
@@ -7272,6 +7424,6 @@ index 340e259c0ac4aae6c3f8d217f90eee3d6cffb0e6..088b22ac4842b78d39557515d02d3a04
  GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
 -       SuperGeometryDust-pinedra voodoo-lights homeworld mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
 +       SuperGeometryDust-pinedra voodoo-lights homeworld openxw mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
-        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx pvz xdelta3 pinedra-config"
+        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3 pinedra-config"
  
  say() {

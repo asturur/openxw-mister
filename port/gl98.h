@@ -36,4 +36,5 @@ void gl98_dos_upload(const uint32_t *data, int x, int y, int w, int h);
 void gl98_dos_dense(const uint32_t *data, AeronRectI rect);
 void gl98_dos_panel(AeronRectI rect);
 void dos_hd_classic(void);
+void dos_visibility_report(void);
 void gl98_begin_sky(AeronRenderTarget *rt);

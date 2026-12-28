@@ -429,10 +429,8 @@ static void change(int d,int activate)
     switch(r) {
     case ENGINE: {
         const char *next=editions_next(s->flight_version,d);
-        if(strcmp(next,s->flight_version)) {
-            strcpy(s->flight_version,next);
-            s->flight_update_rate=!strcmp(next,"xw98")?XW_FLIGHT_UPDATE_RATE_UNLOCKED:XW_FLIGHT_UPDATE_RATE_NATIVE;
-        }
+        // The flight clock is a separate preference shared across editions.
+        if(strcmp(next,s->flight_version)) strcpy(s->flight_version,next);
         break;
     }
     case TIMING: s->flight_update_rate=!s->flight_update_rate; break;

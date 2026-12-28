@@ -31,6 +31,21 @@ static uint8_t covered[W*H], original[W*H];
 static uint32_t transient[WORDS], marks[WORDS], dirty[H/TH];
 static unsigned used;
 static int collecting, ready, rebuild=1, fresh;
+int dos_fast_visibility;
+unsigned dos_sky_rows, dos_simple_rows, dos_ordered_rows;
+static uint64_t sweep_us;
+#ifdef XW_CAPTURE
+static int reference;
+#endif
+void dos_visibility_report(void)
+{
+    unsigned total=dos_sky_rows+dos_simple_rows+dos_ordered_rows;
+    if (total)
+        fprintf(stderr,"DOS visibility: %u sky, %u simple, %u ordered rows, %llu us total\n",
+                dos_sky_rows,dos_simple_rows,dos_ordered_rows,(unsigned long long)sweep_us);
+    dos_sky_rows=dos_simple_rows=dos_ordered_rows=0;
+    sweep_us=0;
+}
 static uint8_t background;
 static Dos94Display *owner;
 static XwLayoutTransform layout;
@@ -139,7 +154,7 @@ void dos_hd_write(unsigned at, unsigned color)
 int dos_hd_occluded(unsigned at)
 {
 #ifdef XW_CAPTURE
-    if (getenv("XW_DOS_REFERENCE")) return 0;
+    if (reference) return 0;
 #endif
     return collecting && covered[at]==MESH;
 }
@@ -266,7 +281,7 @@ int dos_hd_span(unsigned row, unsigned start, unsigned end, unsigned current, un
     }
 #ifdef XW_CAPTURE
     // Reference mode writes the original indexed hull for readback tests.
-    if (kind==MESH && getenv("XW_DOS_REFERENCE")) {
+    if (kind==MESH && reference) {
         saved_count=defer_shade=0;
         return 0;
     }
@@ -277,7 +292,15 @@ int dos_hd_span(unsigned row, unsigned start, unsigned end, unsigned current, un
 void __real_Dos94_XTRANS2_drawxtrans(void);
 void __wrap_Dos94_XTRANS2_drawxtrans(void)
 {
+    dos_fast_visibility=collecting;
+#ifdef XW_CAPTURE
+    reference=getenv("XW_DOS_REFERENCE")!=NULL;
+    if (reference || getenv("XW_DOS_ORDERED")) dos_fast_visibility=0;
+#endif
+    uint64_t stamp=Aeron_NowUs();
     __real_Dos94_XTRANS2_drawxtrans();
+    sweep_us+=Aeron_NowUs()-stamp;
+    dos_fast_visibility=0;
     if (!collecting) return;
     background=owner->raster.backgroundColor;
     fresh=ready=1;

@@ -40,7 +40,7 @@ export XW_COLLECTION_HEIGHT=${pnd_h:-480}
     fi
     edition=(-e 's/resolution_index: 2/resolution_index: 3/')
 else
-    edition=(-e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')
+    edition=(-e 's/version: xw98/version: xw94/g' -e 's/arrangement: windows/arrangement: gmid/')
 fi
 sed "${edition[@]}" -e 's/hdr_output: true/hdr_output: false/' \
     -e '/^# Flight starts in modern mode/d' "$x/resources/config.yaml" > "$out/resources/config.yaml"
@@ -57,11 +57,11 @@ if [ "$gl" = ON ]; then
     fi
     mkdir -p "$out/resources94/aeron"
     cp "$out/resources/aeron/scene3d_defaults.yaml" "$out/resources94/aeron/"
-    sed -e 's/update_rate: unlocked/update_rate: native/' -e 's/version: xw98/version: xw94/g' \
+    sed -e 's/version: xw98/version: xw94/g' \
         "$out/resources-both/config.yaml" >"$out/resources94/config.yaml"
     mkdir -p "$out/resources93/aeron"
     install -m 644 "$x/aeron/config/scene3d_defaults.yaml" "$out/resources93/aeron/"
-    sed -e 's/update_rate: unlocked/update_rate: native/' -e '/^frontend:/,/^flight:/s/version: xw98/version: xw94/' \
+    sed -e '/^frontend:/,/^flight:/s/version: xw98/version: xw94/' \
         -e '/^flight:/,/^paths:/s/version: xw98/version: xw93/' \
         -e 's/arrangement: windows/arrangement: adlb/' -e 's/skip_intro: false/skip_intro: true/' \
         "$out/resources/config.yaml" > "$out/resources93/config.yaml"
