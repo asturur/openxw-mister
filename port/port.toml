@@ -1,0 +1,797 @@
+#:schema ../config/ports/port.schema.json
+id = "openxw"
+programs = ["openxw"]
+
+[port]
+engine = "OpenXW"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/openxw-mister"]
+installed-file = "openxw"
+
+[[game]]
+title = "Star Wars - X-Wing"
+platform = ["PC"]
+developers = ["Totally Games"]
+publishers = ["LucasArts", "U.S. Gold"]
+year = 1993
+blurb = """
+Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. Use a keyboard to register your first pilot.
+Select or F11 opens settings. Choose the flight engine and renderer on Game.
+OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. https://github.com/asturur/openxw-mister
+"""
+size-mb = 262
+cores = [{ name = "p_X-Wing" }]
+
+[game.data]
+missing-msg = "one or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)"
+editions = [
+  { edition = "1998", file = "1998/XWINGCD/TALK/ACKBAR/ACKBAR.P02" },
+  { edition = "1994 CD", file = "1994/game.gog" },
+  { edition = "1993", file = "1993/TOUR5.XID" },
+]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_star_warstm_x-wing_(1998)_1.0_(46351).exe"
+prerequisites = "X-Wing Special Edition on GOG and Steam includes three editions."
+prerequisites-short = "the 1994 game.gog or folders named 1993 (B-Wing), 1994 (CD files) or 1998 (Windows)"
+
+# The CD image replaces all the extracted 1994 files. Keep this rule first for XW_CD_IMAGE.
+[[game.install.file]]
+match = "game.gog"
+target-folder = "1994"
+case = "lower"
+releases = [{ size = 89526528 }]
+
+# 1993 files are required only when installing this edition.
+
+[[game.install.file]]
+match = "TINY.FNT"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "MICRO.FNT"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "VGA.PAC"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "*.XID"
+in = "1993"
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "SPECIES.LFD"
+in = "1993/RESOURCE"
+required = true
+target-folder = "1993/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "BWING.CFT"
+in = "1993/RESOURCE"
+required = true
+target-folder = "1993/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "ADLIB.LFD"
+in = "1993/RESOURCE"
+required = true
+target-folder = "1993/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1993/RESOURCE"
+target-folder = "1993/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "XWING.INT"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "YWING.INT"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "AWING.INT"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "BWING.INT"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "XWINGP.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "YWINGP.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "AWINGP.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "BWINGP.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "PARTS.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "CAMERAP.PNL"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "CAMERA.LFD"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "FILM.LFD"
+in = "1993/CP"
+required = true
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1993/CP"
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.PNL"
+in = "1993/CP"
+target-folder = "1993/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1993/MISSION"
+required = true
+target-folder = "1993/MISSION"
+case = "upper"
+
+[[game.install.file]]
+match = "SMALL.FNT"
+in = "1993"
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "SHIP1.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "SHIP2.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "SHIP3.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "SHIP4.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "TOUR1.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "TOUR2.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "TOUR3.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+match = "BMISSION.LFD"
+in = "1993/RESOURCE"
+required = true
+target-folder = "1993/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "TOUR5.XID"
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+# 1994 files are required only when installing this edition.
+
+[[game.install.file]]
+match = "TINY.FNT"
+in = "1994"
+required = true
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+match = "MICRO.FNT"
+in = "1994"
+required = true
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+match = "VGA.PAC"
+in = "1994"
+required = true
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+match = "*.XID"
+in = "1994"
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+match = "SPECIES.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "BWING.CFT"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "ADLIB.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1994/RESOURCE"
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "XWING.INT"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "YWING.INT"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "AWING.INT"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "BWING.INT"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "XWINGP.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "YWINGP.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "AWINGP.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "BWINGP.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "PARTS.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "CAMERAP.PNL"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "CAMERA.LFD"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "FILM.LFD"
+in = "1994/CP"
+required = true
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1994/CP"
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.PNL"
+in = "1994/CP"
+target-folder = "1994/CP"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1994/MISSION"
+required = true
+target-folder = "1994/MISSION"
+case = "upper"
+
+[[game.install.file]]
+match = "BLAST.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "SFX.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEECH.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "XWING.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "ROLAND.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "GMIDI.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "LGMUSIC.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "TLMUSIC.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "INMUSIC.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "MISSIONS.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "MAINMENU.LFD"
+in = "1994/RESOURCE"
+required = true
+target-folder = "1994/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1994/CLASSIC"
+required = true
+target-folder = "1994/CLASSIC"
+case = "upper"
+
+# 1998 files are required only when installing this edition.
+
+[[game.install.file]]
+match = "XWING.OPT"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "*.OPT"
+in = "1998/IVFiles"
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "*.ACT"
+in = "1998/IVFiles"
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LST"
+in = "1998/IVFiles"
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC320.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC640.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC2320.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC2640.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC3320.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "SPEC3640.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "DSTAR320.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "DSTAR640.LST"
+in = "1998/IVFiles"
+required = true
+target-folder = "1998/IVFiles"
+case = "upper"
+
+[[game.install.file]]
+match = "*.XID"
+in = "1998/X-Wing Data"
+required = true
+target-folder = "1998/X-Wing Data"
+case = "upper"
+
+[[game.install.file]]
+match = "*.FNT"
+in = "1998/X-Wing Data"
+required = true
+target-folder = "1998/X-Wing Data"
+case = "upper"
+
+[[game.install.file]]
+match = "VGA.PAC"
+in = "1998/X-Wing Data"
+required = true
+target-folder = "1998/X-Wing Data"
+case = "upper"
+
+[[game.install.file]]
+match = "*.PNL"
+in = "1998/X-Wing Data/CP640"
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "XWINGP.PNL"
+in = "1998/X-Wing Data/CP640"
+required = true
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "YWINGP.PNL"
+in = "1998/X-Wing Data/CP640"
+required = true
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "AWINGP.PNL"
+in = "1998/X-Wing Data/CP640"
+required = true
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "BWINGP.PNL"
+in = "1998/X-Wing Data/CP640"
+required = true
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "PARTS.PNL"
+in = "1998/X-Wing Data/CP640"
+required = true
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1998/X-Wing Data/CP640"
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "*.INT"
+in = "1998/X-Wing Data/CP640"
+target-folder = "1998/X-Wing Data/CP640"
+case = "upper"
+
+[[game.install.file]]
+match = "*.ICO"
+in = "1998/X-Wing Data/RESOURCE"
+target-folder = "1998/X-Wing Data/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1998/X-Wing Data/RESOURCE"
+target-folder = "1998/X-Wing Data/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "MAINMENU.LFD"
+in = "1998/X-Wing Data/RESOURCE"
+required = true
+target-folder = "1998/X-Wing Data/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "XWING.LFD"
+in = "1998/X-Wing Data/RESOURCE"
+required = true
+target-folder = "1998/X-Wing Data/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "BLAST.LFD"
+in = "1998/X-Wing Data/RESOURCE"
+required = true
+target-folder = "1998/X-Wing Data/RESOURCE"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1998/X-Wing Data/MISSION"
+required = true
+target-folder = "1998/X-Wing Data/MISSION"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1998/X-Wing Data/CLASSIC"
+required = true
+target-folder = "1998/X-Wing Data/CLASSIC"
+case = "upper"
+
+[[game.install.file]]
+match = "*.WAV"
+in = "1998/XWINGCD/MUSIC"
+target-folder = "1998/XWINGCD/MUSIC"
+case = "upper"
+
+[[game.install.file]]
+match = "MAINMENU.WAV"
+in = "1998/XWINGCD/MUSIC"
+required = true
+target-folder = "1998/XWINGCD/MUSIC"
+case = "upper"
+
+[[game.install.file]]
+match = "ACKBAR.P02"
+in = "1998/XWINGCD/TALK/ACKBAR"
+required = true
+target-folder = "1998/XWINGCD/TALK/ACKBAR"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1998/XWINGCD/TALK/ACKBAR"
+target-folder = "1998/XWINGCD/TALK/ACKBAR"
+case = "upper"
+
+[[game.install.file]]
+match = "*.*"
+in = "1998/XWINGCD/TALK/DODONNA"
+target-folder = "1998/XWINGCD/TALK/DODONNA"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "1998/XWINGCD/X-WING DATA/RESOURCE"
+target-folder = "1998/XWINGCD/X-WING DATA/RESOURCE"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480", "720x540", "800x600", "960x720", "1440x1080"]
+row = "none"
+
+[game.settings.window-size]
+files = ["user/config.yaml"]
+format = "openxw-yaml"
+height = "output_height"
+
+[game.catalogue]
+name = "Star Wars: X-Wing"
+linked = true
+description = "[OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL"
+prerequisites = "1993 with B-Wing, 1994 CD or 1998 Windows, separately or together"
+
+[documents]
+guide-entry = """
+- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
+"""
+guide = """
+X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
+setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
+For extracted files, X-Wing accepts one or more editions in year folders
+in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
+for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
+`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
+Select or F11 opens the settings panel.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "X-Wing"
+work = "OpenXW with the MiSTer port"
+from = "github.com/elyosh/OpenXW and github.com/asturur/openxw-mister"
+licence = "GPL 3"

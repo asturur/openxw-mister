@@ -1,42 +1,8 @@
-diff --git a/NOTICE.md b/NOTICE.md
-index a50e0eb53469b3c9d12596fd263fc385b7934914..663116c7f5a3af0b3ee1355ec8d1c25b97f6a2b8 100644
---- a/NOTICE.md
-+++ b/NOTICE.md
-@@ -36,6 +36,7 @@ folder. The patches are changes to those projects and are under the same licence
- | TUMIKI Fighters | Kenta Cho's TUMIKI Fighters in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/tumiki_fighters, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/tumiki/LICENSES-libraries.txt`) |
- | PARSEC47 | Kenta Cho's PARSEC47 in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/parsec47, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/parsec47/LICENSES-libraries.txt`) |
- | Torus Trooper | Kenta Cho's Torus Trooper in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/M-HT/torus_trooper, github.com/ledyba/noiz2sa (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/torustrooper/LICENSES-libraries.txt`) |
-+| X-Wing | OpenXW with the MiSTer port | github.com/elyosh/OpenXW and github.com/asturur/openxw-mister | GPL 3 |
- | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
- | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
- | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
-diff --git a/ports/README.md b/ports/README.md
-index 28b6aa2417f1d0f9dc576a220c27ef2ef95801e0..ad982c829f5a1ef9c671530ea6e4141a358e62bb 100644
---- a/ports/README.md
-+++ b/ports/README.md
-@@ -58,6 +58,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
- | [Maldita Castilla](maldita/) (`maldita`) | `maldita` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | freeware: Get the game downloads it from the game's MiSTer release (v0.4.2) |
- | [Cursed Castilla](cursedcastilla/) (`cursedcastilla`) | `cursedcastilla` | gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core | your Steam copy: `data.win` of one build (depot 534291, manifest 8142126060031850682) |
- | [Bar Hop](barhop/) (`barhop`) | `barhop` | gmloader-next ([`gmloader`](gmloader/), shared) with the game's own GameMaker runner; on the ES2 profile's core | free: Get the game takes the game and GameMaker's runner from PortMaster's port |
-+| [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL | 1993 with B-Wing, 1994 CD or 1998 Windows, separately or together |
- | [Donut Dodo](donutdodo/) (`donutdodo`) | `donutdodo` | Godot 3.5.2 with FRT 2.1.0, [gmcnaught's port](https://github.com/gmcnaught/donut.dodo-mister); on the ES2 profile's core | your copy of the RetroPie Edition (itch.io): `DonutDodo.pck`, one version (SHA-256 in `config/install.c`) |
- | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
- | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
 diff --git a/ports/config/config.c b/ports/config/config.c
-index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac5115b4b4243 100644
+index fe500e5dfc4fccb0a359bf34ca6ef5e4f62e1ed6..c506527655733ee62c66ca2948cd8a620abd0906 100644
 --- a/ports/config/config.c
 +++ b/ports/config/config.c
-@@ -235,6 +235,9 @@ static const game GAMES[] = {
-       NULL, NULL },
-     { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
-       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
-+    { "openxw", "Star Wars - X-Wing", "openxw", "run", "openxw", "OpenXW",
-+      { "1998/XWINGCD/TALK/ACKBAR/ACKBAR.P02", "1994/game.gog", "1993/TOUR5.XID" }, { "1998", "1994 CD", "1993" }, "",
-+      "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
-     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
-       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
-     /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
-@@ -752,8 +755,11 @@ static void games_scan(void)
+@@ -460,8 +460,11 @@ static void games_scan(void)
          snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
          ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
          gs[i].data = -1;
@@ -49,7 +15,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
                  gs[i].data = k;
                  break;
              }
-@@ -2316,6 +2322,8 @@ static int del_spawn(int go)
+@@ -2024,6 +2027,8 @@ static int del_spawn(int go)
   * shareware episode or Quake II's demo) */
  static int data_in_folder(int h)
  {
@@ -58,26 +24,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
      char p[1100];
      for (int k = 0; k < 3 && GAMES[h].data[k]; k++) {
          snprintf(p, sizeof p, "%.511s/%s", gdata[h], GAMES[h].data[k]);
-@@ -4098,6 +4106,9 @@ static int res_ok(int g, int k)
-     if (!strcmp(GAMES[g].id, "cavestory"))
-         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
-                || !strcmp(RES[k], "1280x720");
-+    if (!strcmp(GAMES[g].id, "openxw"))
-+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
-+               || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1440x1080");
-     if (!strcmp(GAMES[g].id, "abuse"))
-         return !strcmp(RES[k], "640x480");
-     /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
-@@ -4198,7 +4209,7 @@ static void size_scan(int g)
-  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
- static int set_own(int g)
- {
--    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "lumines", "lumines2",
-+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "openxw", "darkforces", "pilotwings64", "lumines", "lumines2",
-                                   "sunstreak", "cashcowdx", "tumiki", "parsec47", "torustrooper" };
-     const char *id = GAMES[g].id;
-     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
-@@ -4946,6 +4957,12 @@ static int save_game(int g)
+@@ -4545,6 +4550,12 @@ static int save_game(int g)
      return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, addon_want(g) && addon_sel[g][0] ? extra : NULL);
  }
  
@@ -90,7 +37,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
  /* the size RES[n] (p240: as 640 x 240) into the game's file or Pinedra's settings (the Resolution
   * row's menu) */
  static int size_set(int g, int n, int p240)
-@@ -4956,8 +4973,8 @@ static int size_set(int g, int n, int p240)
+@@ -4555,8 +4566,8 @@ static int size_set(int g, int n, int p240)
      char d[1024];
      game_dir(g, d, sizeof d);
      int rw = w, rh = h;
@@ -101,7 +48,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
          pnd_area_window(&rw, &rh, area_pct());
      int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
      if (r < 0)
-@@ -4977,7 +4994,7 @@ static void area_games(void)
+@@ -4576,7 +4587,7 @@ static void area_games(void)
  {
      for (int g = 0; g < NGAMES; g++) {
          gsize *z = &gsz[g];
@@ -110,7 +57,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
              continue;
          int rw = z->w, rh = z->h;
          pnd_area_window(&rw, &rh, area_pct());
-@@ -5887,7 +5904,8 @@ static void install_state(void)
+@@ -5591,7 +5602,8 @@ static void install_state(void)
          /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
           * alone, no install folder */
          can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
@@ -120,18 +67,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
          found_inst[g] = found_usb[g] = 0;
          addon_inst[g] = 0;
          if (can_inst[g] && install_known(GAMES[g].id)) {
-@@ -9489,6 +9507,10 @@ static const struct { const char *id, *text; } DESCS[] = {
-              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
-              "Set resolution, FPS cap and filtering in Options > Video. "
-              "https://github.com/asturur/mdk-sdl" },
-+    { "openxw", "Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. "
-+                "Select or F11 opens settings. Choose the flight engine and renderer on Game. "
-+                "OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
-+                "https://github.com/asturur/openxw-mister" },
-     { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
-                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
-                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
-@@ -9995,6 +10017,14 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
+@@ -9427,6 +9439,14 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
      /* what its data is; gibletto's ports: the versions there */
      char kinds[128];
      const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
@@ -147,7 +83,7 @@ index aec558077291d1e5057719a431227fee7dde9a7a..174d99984554752a41d4acd0dc3ac511
          kd = "Arcade (NAOMI) and Dreamcast";
      if (main_game(g) && gs[g].data >= 0) {
 diff --git a/ports/config/gamecfg.c b/ports/config/gamecfg.c
-index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940bbd0cbab4 100644
+index 6a664a5173192610847305c4a8aa4622f67bd612..d66a8cf06ad58abcafd6fa64e687e2d38ead23ac 100644
 --- a/ports/config/gamecfg.c
 +++ b/ports/config/gamecfg.c
 @@ -12,6 +12,7 @@
@@ -158,15 +94,7 @@ index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940b
      PERSIST,                    /* persistent extern INDEX name=(INDEX)value; */
  };
  
-@@ -65,6 +66,7 @@ static const gcfg CFGS[] = {
-     { "q3", { "home/baseq3/q3config.cfg", "home/demoq3/q3config.cfg" }, CVAR, "seta ", "r_customwidth",
-       "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 },
-     Q3("teamarena", "home/missionpack/q3config.cfg"),
-+    { "openxw", { "user/config.yaml" }, XW_YAML, "", NULL, "output_height", NULL, NULL, 0, 0 },
-     { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
-     { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
- #ifdef PND_OVERLAY
-@@ -117,11 +119,23 @@ static char *load(const char *path, size_t *len)
+@@ -86,11 +87,23 @@ static char *load(const char *path, size_t *len)
  static int find(const char *buf, const gcfg *c, const char *key, size_t *s, size_t *e)
  {
      size_t kl = strlen(key);
@@ -191,7 +119,7 @@ index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940b
              if (!strncmp(p, "set", 3) && (p[3] == ' ' || (p[3] && strchr("asu", p[3]) && p[4] == ' ')))
                  for (p += 3; p < end && *p != ' '; p++)
                      ;
-@@ -176,9 +190,24 @@ static void path_of(char *p, size_t n, const char *dir, const char *id, int data
+@@ -145,9 +158,24 @@ static void path_of(char *p, size_t n, const char *dir, const char *id, int data
      snprintf(p, n, "%s/%s", dir, gamecfg_file(id, data));
  }
  
@@ -216,7 +144,7 @@ index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940b
      /* MDK SDL stores both dimensions in a single key. */
      if (c->w && !c->h) {
          size_t s, e;
-@@ -268,6 +297,10 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
+@@ -237,6 +265,10 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
      char *buf = load(p, &len);
      if (!buf)
          return 0;
@@ -228,135 +156,10 @@ index 7101185cc2bb9a6fdc47a44cabb006751e574790..e3f1b700be284606e939fa1151f1940b
          free(buf);
          return 0;
 diff --git a/ports/config/install.c b/ports/config/install.c
-index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f30a56a14a 100644
+index e3c693f790032bbf44e065c9eae88fe7f5c90780..dcb9fe451a231c851b434f19f48cc18c3d689d9a 100644
 --- a/ports/config/install.c
 +++ b/ports/config/install.c
-@@ -844,6 +844,59 @@ static const rule MDK[] = {
- };
- #undef MDK_LEVEL
- #undef MDK_FILE
-+/* Several editions can be present at once. Require year folders so the
-+ * identically named resources never overwrite one another or a pilot. */
-+#define XW(dir, file, need) R(dir, file, dir, need, 2, PAK_ANY, NULL, NULL)
-+#define XW_DOS(year) \
-+    XW(year, "TINY.FNT", 1), XW(year, "MICRO.FNT", 1), XW(year, "VGA.PAC", 1), XW(year, "*.XID", 0), \
-+    XW(year "/RESOURCE", "SPECIES.LFD", 1), XW(year "/RESOURCE", "BWING.CFT", 1), \
-+    XW(year "/RESOURCE", "ADLIB.LFD", 1), XW(year "/RESOURCE", "*.LFD", 0), \
-+    XW(year "/CP", "XWING.INT", 1), XW(year "/CP", "YWING.INT", 1), \
-+    XW(year "/CP", "AWING.INT", 1), XW(year "/CP", "BWING.INT", 1), \
-+    XW(year "/CP", "XWINGP.PNL", 1), XW(year "/CP", "YWINGP.PNL", 1), \
-+    XW(year "/CP", "AWINGP.PNL", 1), XW(year "/CP", "BWINGP.PNL", 1), \
-+    XW(year "/CP", "PARTS.PNL", 1), XW(year "/CP", "CAMERAP.PNL", 1), \
-+    XW(year "/CP", "CAMERA.LFD", 1), XW(year "/CP", "FILM.LFD", 1), \
-+    XW(year "/CP", "*.LFD", 0), XW(year "/CP", "*.PNL", 0), XW(year "/MISSION", "*.*", 1)
-+static const long long xw_cd_sizes[] = { 89526528, 0 };
-+enum { XW_CD_IMAGE = 0 };
-+static const rule OPENXW[] = {
-+    [XW_CD_IMAGE] = RS(xw_cd_sizes, "", "game.gog", "1994", 0, 1, PAK_ANY, NULL, NULL),
-+    XW_DOS("1993"),
-+    XW("1993", "SMALL.FNT", 0),
-+    XW("1993", "SHIP1.XID", 1), XW("1993", "SHIP2.XID", 1),
-+    XW("1993", "SHIP3.XID", 1), XW("1993", "SHIP4.XID", 1),
-+    XW("1993", "TOUR1.XID", 1), XW("1993", "TOUR2.XID", 1), XW("1993", "TOUR3.XID", 1),
-+    XW("1993/RESOURCE", "BMISSION.LFD", 1), XW("1993", "TOUR5.XID", 1),
-+    XW_DOS("1994"),
-+    XW("1994/RESOURCE", "BLAST.LFD", 1), XW("1994/RESOURCE", "SFX.LFD", 1),
-+    XW("1994/RESOURCE", "SPEECH.LFD", 1), XW("1994/RESOURCE", "XWING.LFD", 1),
-+    XW("1994/RESOURCE", "ROLAND.LFD", 1), XW("1994/RESOURCE", "GMIDI.LFD", 1),
-+    XW("1994/RESOURCE", "LGMUSIC.LFD", 1), XW("1994/RESOURCE", "TLMUSIC.LFD", 1),
-+    XW("1994/RESOURCE", "INMUSIC.LFD", 1), XW("1994/RESOURCE", "MISSIONS.LFD", 1),
-+    XW("1994/RESOURCE", "MAINMENU.LFD", 1), XW("1994/CLASSIC", "*.*", 1),
-+    XW("1998/IVFiles", "XWING.OPT", 1), XW("1998/IVFiles", "*.OPT", 0),
-+    XW("1998/IVFiles", "*.ACT", 0), XW("1998/IVFiles", "*.LST", 0),
-+    XW("1998/IVFiles", "SPEC320.LST", 1), XW("1998/IVFiles", "SPEC640.LST", 1),
-+    XW("1998/IVFiles", "SPEC2320.LST", 1), XW("1998/IVFiles", "SPEC2640.LST", 1),
-+    XW("1998/IVFiles", "SPEC3320.LST", 1), XW("1998/IVFiles", "SPEC3640.LST", 1),
-+    XW("1998/IVFiles", "DSTAR320.LST", 1), XW("1998/IVFiles", "DSTAR640.LST", 1),
-+    XW("1998/X-Wing Data", "*.XID", 1), XW("1998/X-Wing Data", "*.FNT", 1),
-+    XW("1998/X-Wing Data", "VGA.PAC", 1), XW("1998/X-Wing Data/CP640", "*.PNL", 0),
-+    XW("1998/X-Wing Data/CP640", "XWINGP.PNL", 1), XW("1998/X-Wing Data/CP640", "YWINGP.PNL", 1),
-+    XW("1998/X-Wing Data/CP640", "AWINGP.PNL", 1), XW("1998/X-Wing Data/CP640", "BWINGP.PNL", 1),
-+    XW("1998/X-Wing Data/CP640", "PARTS.PNL", 1),
-+    XW("1998/X-Wing Data/CP640", "*.LFD", 0), XW("1998/X-Wing Data/CP640", "*.INT", 0),
-+    XW("1998/X-Wing Data/RESOURCE", "*.ICO", 0), XW("1998/X-Wing Data/RESOURCE", "*.LFD", 0),
-+    XW("1998/X-Wing Data/RESOURCE", "MAINMENU.LFD", 1), XW("1998/X-Wing Data/RESOURCE", "XWING.LFD", 1),
-+    XW("1998/X-Wing Data/RESOURCE", "BLAST.LFD", 1), XW("1998/X-Wing Data/MISSION", "*.*", 1),
-+    XW("1998/X-Wing Data/CLASSIC", "*.*", 1), XW("1998/XWINGCD/MUSIC", "*.WAV", 0),
-+    XW("1998/XWINGCD/MUSIC", "MAINMENU.WAV", 1), XW("1998/XWINGCD/TALK/ACKBAR", "ACKBAR.P02", 1),
-+    XW("1998/XWINGCD/TALK/ACKBAR", "*.*", 0), XW("1998/XWINGCD/TALK/DODONNA", "*.*", 0),
-+    XW("1998/XWINGCD/X-WING DATA/RESOURCE", "*.LFD", 0),
-+};
-+#undef XW_DOS
-+#undef XW
- 
- static const rule DARKFORCES[] = {
-     R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-@@ -989,6 +1042,9 @@ static const game_rules GAMES[] = {
-       "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
-     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
-       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
-+    GS("openxw", OPENXW, "setup_star_warstm_x-wing_(1998)_1.0_(46351).exe",
-+      "X-Wing Special Edition on GOG and Steam includes three editions.",
-+      "the 1994 game.gog or folders named 1993 (B-Wing), 1994 (CD files) or 1998 (Windows)"),
-     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
-       "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
- #ifdef PND_OVERLAY
-@@ -1398,6 +1454,54 @@ static int dst_has(const char *dir, const char *name)
-     return r;
- }
- 
-+/* Use the same requirements for Launch and Install. A directory or the first
-+ * file copied during an interrupted install does not make an edition playable. */
-+static unsigned xw_bit(const rule *r)
-+{
-+    return r->dest[3] == '8' ? 1u : r->dest[3] == '4' ? 2u : 4u;
-+}
-+
-+static int xw_has(const char *dir, const rule *r)
-+{
-+    struct stat st;
-+    char path[PATHLEN + 300];
-+    if (!strchr(r->pattern, '*')) {
-+        snprintf(path, sizeof path, "%s/%s", dir, r->pattern);
-+        return !stat(path, &st) && S_ISREG(st.st_mode) && (!r->sizes || st.st_size == r->sizes[0]);
-+    }
-+    DIR *d = opendir(dir);
-+    if (!d)
-+        return 0;
-+    struct dirent *e;
-+    int found = 0;
-+    while (!found && (e = readdir(d))) {
-+        if (fnmatch(r->pattern, e->d_name, FNM_CASEFOLD | FNM_PERIOD))
-+            continue;
-+        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
-+        found = !stat(path, &st) && S_ISREG(st.st_mode);
-+    }
-+    closedir(d);
-+    return found;
-+}
-+
-+unsigned install_openxw_versions(const char *dir)
-+{
-+    unsigned mask = 7u;
-+    char path[PATHLEN];
-+    snprintf(path, sizeof path, "%s/1994", dir);
-+    int image = xw_has(path, &OPENXW[XW_CD_IMAGE]);
-+    for (size_t i = 0; i < sizeof OPENXW / sizeof OPENXW[0]; i++) {
-+        const rule *r = &OPENXW[i];
-+        unsigned bit = xw_bit(r);
-+        if (!r->need || !(mask & bit) || (image && bit == 2u))
-+            continue;
-+        snprintf(path, sizeof path, "%s/%s", dir, r->dest);
-+        if (!xw_has(path, r))
-+            mask &= ~bit;
-+    }
-+    return mask;
-+}
-+
- /* whether the directory path ends in the anchor's components (any case) */
- static int ends_with_ci(const char *dir, const char *anchor)
- {
-@@ -1692,13 +1796,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1039,13 +1039,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
  {
      char gdir[PATHLEN];
      game_path(gdir, sizeof gdir, root, dir);
@@ -381,7 +184,7 @@ index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f3
              satisfied[k] = 1;
          char **bases = NULL;
          int nb = 0;
-@@ -1744,6 +1858,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1091,6 +1101,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                  int placed = ends_with_ci(parent, r->anchor) && (!r->beside || beside_ok(parent, r->beside)) &&
                               (r->pak == PAK_ANY ||
                                (fl[i].inst >= 0 ? setups[fl[i].inst].kind : pak_kind(fl[i].path)) == r->pak);
@@ -397,7 +200,7 @@ index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f3
                  if (r->sizes) {         /* a file of the name and another size is not the rule's at all */
                      const long long *z = r->sizes;
                      while (*z && *z != fl[i].size)
-@@ -1794,6 +1917,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1119,6 +1138,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                  continue;
              int had = p->nfiles;
              add(p, &fl[i], dst);
@@ -406,7 +209,7 @@ index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f3
              if (r->shared && p->nfiles > had && fl[i].inst < 0)
                  p->files[had].keep = 1;
              if (pass && p->nfiles > had)
-@@ -1819,6 +1944,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
+@@ -1144,6 +1165,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
      }
      if (keep)
          return;
@@ -430,15 +233,6 @@ index 8caca26e2f5c8cdea2c1bfcab2a9a14a1453f1cc..12ce1e80f8f3b14dd882865d8330e6f3
      p->complete = 1;
      int needs = 0, any = 0;
      for (int k = 0; k < g->n; k++) {
-@@ -2687,7 +2829,7 @@ int install_size_mb(const char *game_id)
-         { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
-         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
-         { "abuse", 170 }, { "homeworld", 320 },
--        { "mdk", 155 },
-+        { "mdk", 155 }, { "openxw", 262 },
-         { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
-         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
-         { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
 diff --git a/ports/config/install.h b/ports/config/install.h
 index 4ecacf73147f601653e0c6db3fe4c7031d2f9f9b..2cd9f6c50a611c0aacc74a7451031bcbe0256dbe 100644
 --- a/ports/config/install.h
@@ -454,121 +248,51 @@ index 4ecacf73147f601653e0c6db3fe4c7031d2f9f9b..2cd9f6c50a611c0aacc74a7451031bcb
  
  #define INST_MAX 8              /* setup files in one plan */
  #define INST_CDS 3              /* CD images in one plan: Quake's and its two packs' */
-diff --git a/ports/config/tests/openxw_install.sh b/ports/config/tests/openxw_install.sh
-new file mode 100644
-index 0000000000000000000000000000000000000000..ee35650a08afb46acb77d5236626bfef26354596
---- /dev/null
-+++ b/ports/config/tests/openxw_install.sh
-@@ -0,0 +1,109 @@
-+#!/bin/bash
-+set -eu
-+cd "$(dirname "$0")/.."
-+T=$(mktemp -d "${TMPDIR:-/tmp}/openxw.XXXXXX")
-+trap 'rm -rf "$T"' EXIT
-+${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
-+${CC:-cc} -O1 -o "$T/openxwcfg" tests/openxwcfg.c
-+cat > "$T/versions.c" <<'EOF'
-+#include "install.h"
-+#include <stdio.h>
-+int main(int argc, char **argv) { printf("%u\n", install_openxw_versions(argv[1])); }
-+EOF
-+${CC:-cc} -O1 -w -I. -o "$T/versions" "$T/versions.c" install.c tr1psx.c -lpthread
-+versions() { test "$("$T/versions" "$T/openxw")" = "$1"; }
-+mkdir -p "$T"/{tools,openxw/{1994,1998/IVFiles,user},install/other,install/1994/{Resource,cp,mission,classic}}
-+cd "$T/openxw"
-+"$T/openxwcfg"
-+touch 1998/IVFiles/XWING.OPT
-+versions 0
-+cd "$T/install/1994"
-+touch Resource/{mainmenu,blast,sfx,speech,xwing,species,adlib,roland,gmidi,lgmusic,tlmusic,inmusic,missions,intro}.lfd
-+touch Resource/bwing.cft cp/{xwing,ywing,awing,bwing}{p.pnl,.int} cp/{parts,camerap}.pnl cp/{camera,film}.lfd
-+touch tiny.fnt micro.fnt vga.pac mission/test.xwi classic/test.xwi ../other/unused.xid
-+plan() { "$T/insttest" "$T" openxw openxw "$T/tools" "$@" > "$T/plan"; }
-+mv cp/bwing.int "$T/held"
-+plan
-+grep -q "complete 0, missing '1994/CP/BWING.INT'" "$T/plan" || { cat "$T/plan"; exit 1; }
-+mv "$T/held" cp/bwing.int
-+plan install
-+grep -q "complete 1, missing ''" "$T/plan"
-+test -f "$T/openxw/1994/RESOURCE/INTRO.LFD"
-+test -f "$T/openxw/1994/CP/BWING.INT"
-+test -f "$T/openxw/1994/CLASSIC/TEST.XWI"
-+test ! -e "$T/openxw/UNUSED.XID"
-+
-+versions 2
-+# Floppy resources with the same names land alongside the CD, never on top.
-+cp -R "$T/openxw/1994" "$T/install/1993"
-+echo floppy > "$T/install/1993/RESOURCE/INTRO.LFD"
-+touch "$T/install/1993/"{RESOURCE/bmission.lfd,tour5.xid,TOPACE.PLT}
-+plan
-+grep -q "complete 0, missing '1993/SHIP1.XID" "$T/plan"
-+grep -q "1993/TOUR3.XID" "$T/plan"
-+touch "$T/install/1993/"{SHIP{1..4},TOUR{1..3}}.XID
-+plan install
-+versions 6
-+mkdir -p "$T/install/1998/"{IVFiles,"X-Wing Data"/{RESOURCE,MISSION,CLASSIC,CP640},XWINGCD/{MUSIC,TALK/ACKBAR}}
-+cd "$T/install/1998"
-+touch IVFiles/{xwing.opt,spec640.lst} "X-Wing Data"/{tiny.fnt,ship1.xid,vga.pac,CP640/xwingp.pnl,RESOURCE/mainmenu.lfd,MISSION/m.xwi,CLASSIC/c.xwi}
-+touch XWINGCD/{MUSIC/mainmenu.wav,TALK/ACKBAR/ackbar.p02}
-+plan
-+grep -q "complete 0, missing '1998/IVFiles/SPEC320.LST" "$T/plan"
-+touch IVFiles/{spec,spec2,spec3,dstar}{320,640}.lst
-+plan
-+grep -q '1998/X-Wing Data/CP640/YWINGP.PNL' "$T/plan"
-+touch "X-Wing Data"/{CP640/{ywingp,awingp,bwingp,parts}.pnl,RESOURCE/{xwing,blast}.lfd}
-+mv XWINGCD/MUSIC/mainmenu.wav "$T/held"
-+plan
-+grep -q "complete 0, missing '1998/XWINGCD/MUSIC/MAINMENU.WAV'" "$T/plan"
-+mv "$T/held" XWINGCD/MUSIC/mainmenu.wav
-+
-+# The Windows GOG setup lacks the 1998 wrapper.
-+echo '1 XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD' > "$T/list"
-+find . -type f -printf '1 %P\n' >> "$T/list"
-+cat > "$T/tools/innoextract" <<'EOF'
-+#!/bin/sh
-+case "$*" in
-+    *setup_other.exe*) echo '1 IVFiles/UNRELATED.OPT' ;;
-+    *) cat "$(dirname "$0")/../list" ;;
-+esac
-+EOF
-+chmod +x "$T/tools/innoextract"
-+cd "$T"
-+mv install/1998 extracted
-+touch install/setup_xwing.exe install/setup_other.exe
-+plan
-+grep -q "complete 1, missing '', setups 1" plan
-+if grep -q UNRELATED.OPT plan; then exit 1; fi
-+grep -q "/openxw/1998/X-Wing Data/CP640/YWINGP.PNL" plan
-+grep -qi '^  X-Wing Data/RESOURCE/mainmenu.lfd -> /openxw/1998/X-Wing Data/RESOURCE/MAINMENU.LFD' plan
-+grep -q 'XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD -> /openxw/1998/XWINGCD/' plan
-+mv install/setup_xwing.exe .
-+mv extracted install/1998
-+plan install
-+versions 7
-+mv openxw/1998/IVFiles/DSTAR640.LST install/1998/IVFiles/
-+versions 6
-+plan install
-+versions 7
-+grep -q "complete 1, missing ''" "$T/plan"
-+grep -q floppy "$T/openxw/1993/RESOURCE/INTRO.LFD"
-+test ! -s "$T/openxw/1994/RESOURCE/INTRO.LFD"
-+test ! -e "$T/openxw/1993/TOPACE.PLT"
-+test -f "$T/openxw/1998/IVFiles/XWING.OPT"
-+test -f "$T/openxw/1998/X-Wing Data/CP640/XWINGP.PNL"
-+# A random GOG disc is not enough. Accept the tested 1994 image on its own.
-+cd "$T"
-+if [ -d install ]; then mv install folders; fi
-+mv openxw installed
-+mkdir -p install/1994 openxw
-+touch install/1994/game.gog
-+plan
-+grep -q "complete 0" plan
-+mv install/1994/game.gog install/
-+truncate -s 89526528 install/game.gog
-+plan install
-+versions 2
-+grep -q "complete 1, missing ''" plan
-+grep -q "/openxw/1994/game.gog" plan
+diff --git a/ports/config/ports/GUIDE.md b/ports/config/ports/GUIDE.md
+index ab7c8d23e8e0cf9a683d3df024e85457e45e9d30..db54a9488852e64a3987e377e09178c9755263d3 100644
+--- a/ports/config/ports/GUIDE.md
++++ b/ports/config/ports/GUIDE.md
+@@ -779,7 +779,7 @@ The engine's configuration file that keeps the window's size, and its keys there
+ | Key | Value | What |
+ |---|---|---|
+ | **`files`** | texts | The file, and the same file of the data's second edition, such as the demo. |
+-| **`format`** | `"cvar"`, `"ini"` | The file's lines.<br>cvar: name "value", as the Quakes write it<br>ini: name=value |
++| **`format`** | `"cvar"`, `"ini"`, `"openxw-yaml"` | The file's lines.<br>cvar: name "value", as the Quakes write it<br>ini: name=value<br>openxw-yaml: OpenXW stores the 4:3 output height under pinedra |
+ | `command` | `"set"`, `"seta"` | With cvar: the word before a line that is added. |
+ | `width` | text | The width's key. |
+ | `height` | text | The height's key. |
+diff --git a/ports/config/ports/SOURCES.md b/ports/config/ports/SOURCES.md
+index 7cdcce3ecf2f26683b08678e7bca4d1b70b188b6..37acfd507d26f392f1ccc636b2eb302c38d4590d 100644
+--- a/ports/config/ports/SOURCES.md
++++ b/ports/config/ports/SOURCES.md
+@@ -63,6 +63,9 @@ differ. A distributor is not a publisher.
+ | Bar Hop (`barhop`) | `publishers` | Hypnotic Owl | [itch.io](https://hypnoticowl.itch.io/bar-hop) | Released on the author's own page |
+ | MechWarrior 2 (`mw2`) | `developers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
+ | MechWarrior 2 (`mw2`) | `publishers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
++| Star Wars - X-Wing (`openxw`) | `developers` | Totally Games | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars%3A_X-Wing_%28video_game%29) | DOS |
++| Star Wars - X-Wing (`openxw`) | `publishers` | LucasArts, U.S. Gold | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars%3A_X-Wing_%28video_game%29) | DOS |
++| Star Wars - X-Wing (`openxw`) | `year` | 1993 | [wikipedia.org](https://en.wikipedia.org/wiki/Star_Wars%3A_X-Wing_%28video_game%29) | DOS |
+ 
+ The platforms are from the titles' own texts and READMEs here, and from the pages above.
+ 
+diff --git a/ports/config/ports/port.schema.json b/ports/config/ports/port.schema.json
+index 008c7a05d1407d0e7a42dcb4d5dd1cd4251d17d8..e5684734d4b4d3885cbbf7bc3c7bf5572ce2d76c 100644
+--- a/ports/config/ports/port.schema.json
++++ b/ports/config/ports/port.schema.json
+@@ -1057,10 +1057,11 @@
+           }
+         },
+         "format": {
+-          "description": "The file's lines.\n- cvar: name \"value\", as the Quakes write it\n- ini: name=value",
++          "description": "The file's lines.\n- cvar: name \"value\", as the Quakes write it\n- ini: name=value\n- openxw-yaml: OpenXW stores the 4:3 output height under pinedra",
+           "enum": [
+             "cvar",
+-            "ini"
++            "ini",
++            "openxw-yaml"
+           ]
+         },
+         "command": {
 diff --git a/ports/config/tests/openxwcfg.c b/ports/config/tests/openxwcfg.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..70df9500cd78ca665465b278b8b3aabfae9fdac3
@@ -602,43 +326,6 @@ index 0000000000000000000000000000000000000000..70df9500cd78ca665465b278b8b3aabf
 +    free(buf);
 +    return 0;
 +}
-diff --git a/ports/config/tests/run.sh b/ports/config/tests/run.sh
-index 1338cb348a8614b3bd1555da877f7a852d2a4e0f..15a0ca4223333d8ad7ef93a3e7162de2c91a8f35 100644
---- a/ports/config/tests/run.sh
-+++ b/ports/config/tests/run.sh
-@@ -38,6 +38,7 @@ run hh_install bash tests/hh_install.sh
- run openlara_install bash tests/openlara_install.sh
- run homeworld_install bash tests/homeworld_install.sh
- run mdk_install bash tests/mdk_install.sh
-+run openxw_install bash tests/openxw_install.sh
- run usb_install bash tests/usb_install.sh
- run proxy bash tests/proxy.sh
- run darkforces_install bash tests/darkforces_install.sh
-diff --git a/ports/launcher/cores.txt b/ports/launcher/cores.txt
-index 672823be5628ee21d54e5e7095fbbbd5beb71c55..f873afad060305656aa157661599d20061f9e1d9 100644
---- a/ports/launcher/cores.txt
-+++ b/ports/launcher/cores.txt
-@@ -54,6 +54,7 @@ p_TUMIKI Fighters|tumiki|run
- p_PARSEC47|parsec47|run
- p_Torus Trooper|torustrooper|run
- p_MDK|mdk|run
-+p_X-Wing|openxw|run
- p_Dark Forces|darkforces|run
- p_Pilotwings 64|pilotwings64|run
- p_Lumines|lumines|run
-diff --git a/ports/launcher/pinedrad.sh b/ports/launcher/pinedrad.sh
-index 5619493b1a7a01d922ab7e473d4015281f0182b8..3dea9a467774682802058f5fdcede874292dcb83 100644
---- a/ports/launcher/pinedrad.sh
-+++ b/ports/launcher/pinedrad.sh
-@@ -1082,7 +1082,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
- since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
- keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
- if keeps_bit; then
--    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3"
-+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk openxw darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd gunroar rrootage noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3"
-     [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
-     _pnd_f=
-     for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 diff --git a/ports/openxw/CMakeLists.txt b/ports/openxw/CMakeLists.txt
 new file mode 100644
 index 0000000000000000000000000000000000000000..d45f646de1e87886b0fe6252f5ca69c5d2cb4d6b
@@ -1275,10 +962,10 @@ index 0000000000000000000000000000000000000000..2cfac176218ce5f1c2eb5852a4904ab4
 +void audio_report(double seconds);
 diff --git a/ports/openxw/build.sh b/ports/openxw/build.sh
 new file mode 100755
-index 0000000000000000000000000000000000000000..b7f6eda96936b4046a13f3b4a2b0d77c7541249e
+index 0000000000000000000000000000000000000000..51a8f26dc3b52e21f1145dbd26a96dfe14ae248f
 --- /dev/null
 +++ b/ports/openxw/build.sh
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +#!/bin/bash
 +# Isolate the ARM toolchain from the network and from any uncommitted upstream edits.
 +set -euo pipefail
@@ -1307,6 +994,7 @@ index 0000000000000000000000000000000000000000..b7f6eda96936b4046a13f3b4a2b0d77c
 +export_source elyosh/landru "$LANDRU_REV" landru "$x/src/landru"
 +export_source libsdl-org/SDL "$SDL_REV" sdl "$d/build/SDL" --depth 1 --branch release-3.4.0
 +bash "$here/compile.sh" "$d" "$work" collection
++test -x "$work/openxw-mister/openxw"
 diff --git a/ports/openxw/capture.c b/ports/openxw/capture.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..ae689e7a30db980fd2ebdfe802a2a25eb0e41853
@@ -4622,6 +4310,177 @@ index 0000000000000000000000000000000000000000..5281c4002e3023c1cb1856a8455f336e
 +#include "aperture.h"
 +const Aperture *gl98_aperture(void);
 +void hud_invalidate(void);
+diff --git a/ports/openxw/install_code.inc b/ports/openxw/install_code.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..a77829e0e420d604e6b335b1b562c03d4296176e
+--- /dev/null
++++ b/ports/openxw/install_code.inc
+@@ -0,0 +1,50 @@
++/* The first rule in port.toml accepts the 1994 CD image. */
++enum { XW_CD_IMAGE = 0 };
++
++/* Use the same requirements for Launch and Install. A directory or the first
++ * file copied during an interrupted install does not make an edition playable. */
++static unsigned xw_bit(const rule *r)
++{
++    return r->dest[3] == '8' ? 1u : r->dest[3] == '4' ? 2u : 4u;
++}
++
++static int xw_has(const char *dir, const rule *r)
++{
++    struct stat st;
++    char path[PATHLEN + 300];
++    if (!strchr(r->pattern, '*')) {
++        snprintf(path, sizeof path, "%s/%s", dir, r->pattern);
++        return !stat(path, &st) && S_ISREG(st.st_mode) && (!r->sizes || st.st_size == r->sizes[0]);
++    }
++    DIR *d = opendir(dir);
++    if (!d)
++        return 0;
++    struct dirent *e;
++    int found = 0;
++    while (!found && (e = readdir(d))) {
++        if (fnmatch(r->pattern, e->d_name, FNM_CASEFOLD | FNM_PERIOD))
++            continue;
++        snprintf(path, sizeof path, "%s/%s", dir, e->d_name);
++        found = !stat(path, &st) && S_ISREG(st.st_mode);
++    }
++    closedir(d);
++    return found;
++}
++
++unsigned install_openxw_versions(const char *dir)
++{
++    unsigned mask = 7u;
++    char path[PATHLEN];
++    snprintf(path, sizeof path, "%s/1994", dir);
++    int image = xw_has(path, &OPENXW[XW_CD_IMAGE]);
++    for (size_t i = 0; i < sizeof OPENXW / sizeof OPENXW[0]; i++) {
++        const rule *r = &OPENXW[i];
++        unsigned bit = xw_bit(r);
++        if (!r->need || !(mask & bit) || (image && bit == 2u))
++            continue;
++        snprintf(path, sizeof path, "%s/%s", dir, r->dest);
++        if (!xw_has(path, r))
++            mask &= ~bit;
++    }
++    return mask;
++}
+diff --git a/ports/openxw/install_test.sh b/ports/openxw/install_test.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..42af43b663220732649b4bdce4880a69b064290b
+--- /dev/null
++++ b/ports/openxw/install_test.sh
+@@ -0,0 +1,109 @@
++#!/bin/bash
++set -eu
++cd "$(dirname "$0")/../config"
++T=$(mktemp -d "${TMPDIR:-/tmp}/openxw.XXXXXX")
++trap 'rm -rf "$T"' EXIT
++${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
++${CC:-cc} -O1 -o "$T/openxwcfg" tests/openxwcfg.c
++cat > "$T/versions.c" <<'EOF'
++#include "install.h"
++#include <stdio.h>
++int main(int argc, char **argv) { printf("%u\n", install_openxw_versions(argv[1])); }
++EOF
++${CC:-cc} -O1 -w -I. -o "$T/versions" "$T/versions.c" install.c tr1psx.c -lpthread
++versions() { test "$("$T/versions" "$T/openxw")" = "$1"; }
++mkdir -p "$T"/{tools,openxw/{1994,1998/IVFiles,user},install/other,install/1994/{Resource,cp,mission,classic}}
++cd "$T/openxw"
++"$T/openxwcfg"
++touch 1998/IVFiles/XWING.OPT
++versions 0
++cd "$T/install/1994"
++touch Resource/{mainmenu,blast,sfx,speech,xwing,species,adlib,roland,gmidi,lgmusic,tlmusic,inmusic,missions,intro}.lfd
++touch Resource/bwing.cft cp/{xwing,ywing,awing,bwing}{p.pnl,.int} cp/{parts,camerap}.pnl cp/{camera,film}.lfd
++touch tiny.fnt micro.fnt vga.pac mission/test.xwi classic/test.xwi ../other/unused.xid
++plan() { "$T/insttest" "$T" openxw openxw "$T/tools" "$@" > "$T/plan"; }
++mv cp/bwing.int "$T/held"
++plan
++grep -q "complete 0, missing '1994/CP/BWING.INT'" "$T/plan" || { cat "$T/plan"; exit 1; }
++mv "$T/held" cp/bwing.int
++plan install
++grep -q "complete 1, missing ''" "$T/plan"
++test -f "$T/openxw/1994/RESOURCE/INTRO.LFD"
++test -f "$T/openxw/1994/CP/BWING.INT"
++test -f "$T/openxw/1994/CLASSIC/TEST.XWI"
++test ! -e "$T/openxw/UNUSED.XID"
++
++versions 2
++# Floppy resources with the same names land alongside the CD, never on top.
++cp -R "$T/openxw/1994" "$T/install/1993"
++echo floppy > "$T/install/1993/RESOURCE/INTRO.LFD"
++touch "$T/install/1993/"{RESOURCE/bmission.lfd,tour5.xid,TOPACE.PLT}
++plan
++grep -q "complete 0, missing '1993/SHIP1.XID" "$T/plan"
++grep -q "1993/TOUR3.XID" "$T/plan"
++touch "$T/install/1993/"{SHIP{1..4},TOUR{1..3}}.XID
++plan install
++versions 6
++mkdir -p "$T/install/1998/"{IVFiles,"X-Wing Data"/{RESOURCE,MISSION,CLASSIC,CP640},XWINGCD/{MUSIC,TALK/ACKBAR}}
++cd "$T/install/1998"
++touch IVFiles/{xwing.opt,spec640.lst} "X-Wing Data"/{tiny.fnt,ship1.xid,vga.pac,CP640/xwingp.pnl,RESOURCE/mainmenu.lfd,MISSION/m.xwi,CLASSIC/c.xwi}
++touch XWINGCD/{MUSIC/mainmenu.wav,TALK/ACKBAR/ackbar.p02}
++plan
++grep -q "complete 0, missing '1998/IVFiles/SPEC320.LST" "$T/plan"
++touch IVFiles/{spec,spec2,spec3,dstar}{320,640}.lst
++plan
++grep -q '1998/X-Wing Data/CP640/YWINGP.PNL' "$T/plan"
++touch "X-Wing Data"/{CP640/{ywingp,awingp,bwingp,parts}.pnl,RESOURCE/{xwing,blast}.lfd}
++mv XWINGCD/MUSIC/mainmenu.wav "$T/held"
++plan
++grep -q "complete 0, missing '1998/XWINGCD/MUSIC/MAINMENU.WAV'" "$T/plan"
++mv "$T/held" XWINGCD/MUSIC/mainmenu.wav
++
++# The Windows GOG setup lacks the 1998 wrapper.
++echo '1 XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD' > "$T/list"
++find . -type f -printf '1 %P\n' >> "$T/list"
++cat > "$T/tools/innoextract" <<'EOF'
++#!/bin/sh
++case "$*" in
++    *setup_other.exe*) echo '1 IVFiles/UNRELATED.OPT' ;;
++    *) cat "$(dirname "$0")/../list" ;;
++esac
++EOF
++chmod +x "$T/tools/innoextract"
++cd "$T"
++mv install/1998 extracted
++touch install/setup_xwing.exe install/setup_other.exe
++plan
++grep -q "complete 1, missing '', setups 1" plan
++if grep -q UNRELATED.OPT plan; then exit 1; fi
++grep -q "/openxw/1998/X-Wing Data/CP640/YWINGP.PNL" plan
++grep -qi '^  X-Wing Data/RESOURCE/mainmenu.lfd -> /openxw/1998/X-Wing Data/RESOURCE/MAINMENU.LFD' plan
++grep -q 'XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD -> /openxw/1998/XWINGCD/' plan
++mv install/setup_xwing.exe .
++mv extracted install/1998
++plan install
++versions 7
++mv openxw/1998/IVFiles/DSTAR640.LST install/1998/IVFiles/
++versions 6
++plan install
++versions 7
++grep -q "complete 1, missing ''" "$T/plan"
++grep -q floppy "$T/openxw/1993/RESOURCE/INTRO.LFD"
++test ! -s "$T/openxw/1994/RESOURCE/INTRO.LFD"
++test ! -e "$T/openxw/1993/TOPACE.PLT"
++test -f "$T/openxw/1998/IVFiles/XWING.OPT"
++test -f "$T/openxw/1998/X-Wing Data/CP640/XWINGP.PNL"
++# A random GOG disc is not enough. Accept the tested 1994 image on its own.
++cd "$T"
++if [ -d install ]; then mv install folders; fi
++mv openxw installed
++mkdir -p install/1994 openxw
++touch install/1994/game.gog
++plan
++grep -q "complete 0" plan
++mv install/1994/game.gog install/
++truncate -s 89526528 install/game.gog
++plan install
++versions 2
++grep -q "complete 1, missing ''" plan
++grep -q "/openxw/1994/game.gog" plan
 diff --git a/ports/openxw/io.c b/ports/openxw/io.c
 new file mode 100644
 index 0000000000000000000000000000000000000000..0f1139ae761957c36eb3d3fa0b4d060f6103a2f2
@@ -6742,6 +6601,809 @@ index 0000000000000000000000000000000000000000..b6c5fa20843e4d8b45678940462a488f
 +file(CONFIGURE OUTPUT storage.c CONTENT "${storage_code}" @ONLY)
 +set_source_files_properties("${storage_src}" PROPERTIES HEADER_FILE_ONLY TRUE)
 +target_sources(openxw PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/storage.c")
+diff --git a/ports/openxw/port.toml b/ports/openxw/port.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..28e322e2b3163b7acf69bf3a448be238229f6f20
+--- /dev/null
++++ b/ports/openxw/port.toml
+@@ -0,0 +1,797 @@
++#:schema ../config/ports/port.schema.json
++id = "openxw"
++programs = ["openxw"]
++
++[port]
++engine = "OpenXW"
++authors = ["Andrea Bogazzi"]
++repo = ["https://github.com/asturur/openxw-mister"]
++installed-file = "openxw"
++
++[[game]]
++title = "Star Wars - X-Wing"
++platform = ["PC"]
++developers = ["Totally Games"]
++publishers = ["LucasArts", "U.S. Gold"]
++year = 1993
++blurb = """
++Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. Use a keyboard to register your first pilot.
++Select or F11 opens settings. Choose the flight engine and renderer on Game.
++OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. https://github.com/asturur/openxw-mister
++"""
++size-mb = 262
++cores = [{ name = "p_X-Wing" }]
++
++[game.data]
++missing-msg = "one or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)"
++editions = [
++  { edition = "1998", file = "1998/XWINGCD/TALK/ACKBAR/ACKBAR.P02" },
++  { edition = "1994 CD", file = "1994/game.gog" },
++  { edition = "1993", file = "1993/TOUR5.XID" },
++]
++
++[game.install]
++source = "gog-setup"
++setup-file = "setup_star_warstm_x-wing_(1998)_1.0_(46351).exe"
++prerequisites = "X-Wing Special Edition on GOG and Steam includes three editions."
++prerequisites-short = "the 1994 game.gog or folders named 1993 (B-Wing), 1994 (CD files) or 1998 (Windows)"
++
++# The CD image replaces all the extracted 1994 files. Keep this rule first for XW_CD_IMAGE.
++[[game.install.file]]
++match = "game.gog"
++target-folder = "1994"
++case = "lower"
++releases = [{ size = 89526528 }]
++
++# 1993 files are required only when installing this edition.
++
++[[game.install.file]]
++match = "TINY.FNT"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "MICRO.FNT"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "VGA.PAC"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "*.XID"
++in = "1993"
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "SPECIES.LFD"
++in = "1993/RESOURCE"
++required = true
++target-folder = "1993/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "BWING.CFT"
++in = "1993/RESOURCE"
++required = true
++target-folder = "1993/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "ADLIB.LFD"
++in = "1993/RESOURCE"
++required = true
++target-folder = "1993/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1993/RESOURCE"
++target-folder = "1993/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "XWING.INT"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "YWING.INT"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "AWING.INT"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "BWING.INT"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "XWINGP.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "YWINGP.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "AWINGP.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "BWINGP.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "PARTS.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "CAMERAP.PNL"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "CAMERA.LFD"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "FILM.LFD"
++in = "1993/CP"
++required = true
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1993/CP"
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.PNL"
++in = "1993/CP"
++target-folder = "1993/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1993/MISSION"
++required = true
++target-folder = "1993/MISSION"
++case = "upper"
++
++[[game.install.file]]
++match = "SMALL.FNT"
++in = "1993"
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "SHIP1.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "SHIP2.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "SHIP3.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "SHIP4.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "TOUR1.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "TOUR2.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "TOUR3.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++[[game.install.file]]
++match = "BMISSION.LFD"
++in = "1993/RESOURCE"
++required = true
++target-folder = "1993/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "TOUR5.XID"
++in = "1993"
++required = true
++target-folder = "1993"
++case = "upper"
++
++# 1994 files are required only when installing this edition.
++
++[[game.install.file]]
++match = "TINY.FNT"
++in = "1994"
++required = true
++target-folder = "1994"
++case = "upper"
++
++[[game.install.file]]
++match = "MICRO.FNT"
++in = "1994"
++required = true
++target-folder = "1994"
++case = "upper"
++
++[[game.install.file]]
++match = "VGA.PAC"
++in = "1994"
++required = true
++target-folder = "1994"
++case = "upper"
++
++[[game.install.file]]
++match = "*.XID"
++in = "1994"
++target-folder = "1994"
++case = "upper"
++
++[[game.install.file]]
++match = "SPECIES.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "BWING.CFT"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "ADLIB.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1994/RESOURCE"
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "XWING.INT"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "YWING.INT"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "AWING.INT"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "BWING.INT"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "XWINGP.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "YWINGP.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "AWINGP.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "BWINGP.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "PARTS.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "CAMERAP.PNL"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "CAMERA.LFD"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "FILM.LFD"
++in = "1994/CP"
++required = true
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1994/CP"
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.PNL"
++in = "1994/CP"
++target-folder = "1994/CP"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1994/MISSION"
++required = true
++target-folder = "1994/MISSION"
++case = "upper"
++
++[[game.install.file]]
++match = "BLAST.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "SFX.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEECH.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "XWING.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "ROLAND.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "GMIDI.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "LGMUSIC.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "TLMUSIC.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "INMUSIC.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "MISSIONS.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "MAINMENU.LFD"
++in = "1994/RESOURCE"
++required = true
++target-folder = "1994/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1994/CLASSIC"
++required = true
++target-folder = "1994/CLASSIC"
++case = "upper"
++
++# 1998 files are required only when installing this edition.
++
++[[game.install.file]]
++match = "XWING.OPT"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "*.OPT"
++in = "1998/IVFiles"
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "*.ACT"
++in = "1998/IVFiles"
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LST"
++in = "1998/IVFiles"
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC320.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC640.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC2320.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC2640.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC3320.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "SPEC3640.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "DSTAR320.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "DSTAR640.LST"
++in = "1998/IVFiles"
++required = true
++target-folder = "1998/IVFiles"
++case = "upper"
++
++[[game.install.file]]
++match = "*.XID"
++in = "1998/X-Wing Data"
++required = true
++target-folder = "1998/X-Wing Data"
++case = "upper"
++
++[[game.install.file]]
++match = "*.FNT"
++in = "1998/X-Wing Data"
++required = true
++target-folder = "1998/X-Wing Data"
++case = "upper"
++
++[[game.install.file]]
++match = "VGA.PAC"
++in = "1998/X-Wing Data"
++required = true
++target-folder = "1998/X-Wing Data"
++case = "upper"
++
++[[game.install.file]]
++match = "*.PNL"
++in = "1998/X-Wing Data/CP640"
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "XWINGP.PNL"
++in = "1998/X-Wing Data/CP640"
++required = true
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "YWINGP.PNL"
++in = "1998/X-Wing Data/CP640"
++required = true
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "AWINGP.PNL"
++in = "1998/X-Wing Data/CP640"
++required = true
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "BWINGP.PNL"
++in = "1998/X-Wing Data/CP640"
++required = true
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "PARTS.PNL"
++in = "1998/X-Wing Data/CP640"
++required = true
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1998/X-Wing Data/CP640"
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "*.INT"
++in = "1998/X-Wing Data/CP640"
++target-folder = "1998/X-Wing Data/CP640"
++case = "upper"
++
++[[game.install.file]]
++match = "*.ICO"
++in = "1998/X-Wing Data/RESOURCE"
++target-folder = "1998/X-Wing Data/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1998/X-Wing Data/RESOURCE"
++target-folder = "1998/X-Wing Data/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "MAINMENU.LFD"
++in = "1998/X-Wing Data/RESOURCE"
++required = true
++target-folder = "1998/X-Wing Data/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "XWING.LFD"
++in = "1998/X-Wing Data/RESOURCE"
++required = true
++target-folder = "1998/X-Wing Data/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "BLAST.LFD"
++in = "1998/X-Wing Data/RESOURCE"
++required = true
++target-folder = "1998/X-Wing Data/RESOURCE"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1998/X-Wing Data/MISSION"
++required = true
++target-folder = "1998/X-Wing Data/MISSION"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1998/X-Wing Data/CLASSIC"
++required = true
++target-folder = "1998/X-Wing Data/CLASSIC"
++case = "upper"
++
++[[game.install.file]]
++match = "*.WAV"
++in = "1998/XWINGCD/MUSIC"
++target-folder = "1998/XWINGCD/MUSIC"
++case = "upper"
++
++[[game.install.file]]
++match = "MAINMENU.WAV"
++in = "1998/XWINGCD/MUSIC"
++required = true
++target-folder = "1998/XWINGCD/MUSIC"
++case = "upper"
++
++[[game.install.file]]
++match = "ACKBAR.P02"
++in = "1998/XWINGCD/TALK/ACKBAR"
++required = true
++target-folder = "1998/XWINGCD/TALK/ACKBAR"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1998/XWINGCD/TALK/ACKBAR"
++target-folder = "1998/XWINGCD/TALK/ACKBAR"
++case = "upper"
++
++[[game.install.file]]
++match = "*.*"
++in = "1998/XWINGCD/TALK/DODONNA"
++target-folder = "1998/XWINGCD/TALK/DODONNA"
++case = "upper"
++
++[[game.install.file]]
++match = "*.LFD"
++in = "1998/XWINGCD/X-WING DATA/RESOURCE"
++target-folder = "1998/XWINGCD/X-WING DATA/RESOURCE"
++case = "upper"
++
++[[game.install.step]]
++do = "place-files"
++
++[game.settings]
++sizes = ["640x480", "720x540", "800x600", "960x720", "1440x1080"]
++row = "none"
++
++[game.settings.window-size]
++files = ["user/config.yaml"]
++format = "openxw-yaml"
++height = "output_height"
++
++[game.catalogue]
++name = "Star Wars: X-Wing"
++linked = true
++description = "[OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL"
++prerequisites = "1993 with B-Wing, 1994 CD or 1998 Windows, separately or together"
++
++[documents]
++guide-entry = """
++- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
++"""
++guide = """
++X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
++setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
++For extracted files, X-Wing accepts one or more editions in year folders
++in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
++for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
++`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
++Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
++Select or F11 opens the settings panel.
++"""
++
++[[documents.notice]]
++table = "engine"
++for = "X-Wing"
++work = "OpenXW with the MiSTer port"
++from = "github.com/elyosh/OpenXW and github.com/asturur/openxw-mister"
++licence = "GPL 3"
 diff --git a/ports/openxw/run.sh b/ports/openxw/run.sh
 new file mode 100755
 index 0000000000000000000000000000000000000000..c1bdec89d88db07a347e29c319706aa4ab5bd497
@@ -7386,44 +8048,18 @@ index 0000000000000000000000000000000000000000..35d6e225884235ad6a3d2494639f6ad6
 +        frames -= n;
 +    }
 +}
-diff --git a/release/README.md b/release/README.md
-index d0d6b8a2af835abca5b6ee4676f068d48a924e8f..6273a3379fb26e8f52340d1b1cb674f9393b38f2 100644
---- a/release/README.md
-+++ b/release/README.md
-@@ -33,6 +33,7 @@ This release has:
- - Tomb Raider (OpenLara)
- - Duke Nukem 3D (EDuke32)
- - Homeworld (Gardens of Kadesh, ported by jschulbach)
-+- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
- - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
-   decompiled)
- - MDK (MDK SDL, ported by Andrea Bogazzi)
-@@ -348,6 +349,15 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
- detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
- https://github.com/Turbochop/pilotwings64-pinedra
- 
-+X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
-+setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
-+For extracted files, X-Wing accepts one or more editions in year folders
-+in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
-+for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
-+`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
-+Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
-+Select or F11 opens the settings panel.
-+
- Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
- Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
- the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
-diff --git a/release/install.sh b/release/install.sh
-index 76bbd68d6663f0a4d306e4eb5ac210b818e76b7d..69e74a8bfb81a40c9cdcafb7395e9789166c3c6f 100755
---- a/release/install.sh
-+++ b/release/install.sh
-@@ -61,7 +61,7 @@ STAGE=$FAT/.pinedra_stage
- STARTUP=$FAT/linux/user-startup.sh
- LOG=$PND/install.log
- GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
--       SuperGeometryDust-pinedra voodoo-lights homeworld mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
-+       SuperGeometryDust-pinedra voodoo-lights homeworld openxw mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 chaosfield-vr2
-        chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3 pinedra-config"
- 
- say() {
+diff --git a/tools/titles.py b/tools/titles.py
+index d6e24082a59cef0f3f8ac1bcf5ef1d633823d118..4004c4b3a61af2685fc558966dccec9f9e495ad5 100755
+--- a/tools/titles.py
++++ b/tools/titles.py
+@@ -576,7 +576,9 @@ class Package:
+                 n.done()
+         n = node.table('window-size', False)
+         if n:
+-            files, kind = n.need('files', list), n.pick('format', {'cvar': 'CVAR', 'ini': 'INI'})
++            files, kind = n.need('files', list), n.pick('format', {'cvar': 'CVAR', 'ini': 'INI', 'openxw-yaml': 'XW_YAML'})
++            if kind == 'XW_YAML' and not n.values.get('height'):
++                n.fail('openxw-yaml requires a height key')
+             command, modes = n.get('command'), n.get('modes')
+             if modes and modes not in self.modes:
+                 n.fail('no [[window-modes]] with id = "%s"' % modes)

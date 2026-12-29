@@ -26,3 +26,4 @@ export_source elyosh/imuse "$IMUSE_REV" imuse "$x/src/imuse"
 export_source elyosh/landru "$LANDRU_REV" landru "$x/src/landru"
 export_source libsdl-org/SDL "$SDL_REV" sdl "$d/build/SDL" --depth 1 --branch release-3.4.0
 bash "$here/compile.sh" "$d" "$work" collection
+test -x "$work/openxw-mister/openxw"
