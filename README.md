@@ -46,6 +46,7 @@ Run `bash /media/fat/pinedra/openxw-gl98/run.sh --check-installation` to
 list detected installations. A standalone floppy installation also works
 at the root. The DOS frontend and AdLib music use the CD when installed. Otherwise
 they use the floppy adapter when the 1993 data is available.
+Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Some floppy sound effects are missing because the banks differ.
 
 All engines use `user/` under the game data folder. Back up `user/` and

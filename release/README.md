@@ -1,9 +1,11 @@
 # Collection integration
 
-[PR #126](https://github.com/pinedra-collection/collection/pull/126)
-tracks the unified 1993, 1994 and 1998 port on `asturur/collection:codex/openxw`.
+[PR #291](https://github.com/pinedra-collection/collection/pull/291)
+tracks the OpenXW 0.2.1 installer and frontend follow-up on
+`asturur/collection:codex/openxw-install-recovery`. The unified port
+merged in [PR #126](https://github.com/pinedra-collection/collection/pull/126).
 The [Collection change](pinedra-collection.patch) applies to
-[main at bb0c065](https://github.com/pinedra-collection/collection/tree/bb0c0656e1ca1c72e9407c28b3266bcbfbad7239).
+[main at bfe39fd](https://github.com/pinedra-collection/collection/tree/bfe39fd493ebe839e2249425fd51a98a10378117).
 The recipe builds only the title. Collection generates the catalogue,
 installer rules and launcher entry from `port/port.toml`. Config checks
 each installed edition and reads the saved 4:3 height from OpenXW’s YAML
@@ -17,7 +19,7 @@ Use a fresh destination and a host with Docker, Python 3.11 or newer, GNU sha256
 
 ```sh
 gh repo clone pinedra-collection/collection build/review
-git -C build/review switch -c codex/openxw bb0c0656e1ca1c72e9407c28b3266bcbfbad7239
+git -C build/review switch -c codex/openxw-install-recovery bfe39fd493ebe839e2249425fd51a98a10378117
 git -C build/review apply --index "$PWD/release/pinedra-collection.patch"
 git -C build/review diff --cached --check
 diff -qr -x mister port build/review/ports/openxw
@@ -28,9 +30,22 @@ cmp build/openxw-gl98-mister/openxw build/check/openxw-mister/openxw
 
 On Linux run `bash ports/config/tests/run.sh` inside the Collection checkout.
 After changes, commit the Collection branch and regenerate the patch from the
-backup root with `git -C build/collection diff --binary --full-index bb0c0656e1ca1c72e9407c28b3266bcbfbad7239 HEAD > release/pinedra-collection.patch`.
+backup root with `git -C build/collection diff --binary --full-index bfe39fd493ebe839e2249425fd51a98a10378117 HEAD > release/pinedra-collection.patch`.
 
 ## Verification
+
+The 0.2.1 Collection build used runtime 0.5.88 and produced an executable
+identical to the standalone build. All 84 Linux host tests passed. In ARM
+emulation the installer recovered a 1998 copy stopped after 585 of 2,155
+files. The engine rejected the partial copy and accepted the remaining
+1,570 files on retry. Adding both DOS editions then passed validation.
+
+With a fixed 60 Hz simulation the DOS rooms uploaded 12 backgrounds per
+60 idle ticks. The 1998 room and combat briefing each uploaded 8. The
+cursor moved on all 24 movement ticks in each replay. Physical USB
+interruption and live input latency still need hardware testing.
+
+## Earlier verification
 
 The standalone build uses runtime 0.5.83. The updated Collection recipe
 built with its pinned 0.5.86 runtime, with a 640 × 480 first start for CRTs. The Collection
